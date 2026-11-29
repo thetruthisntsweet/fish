@@ -1,6 +1,6 @@
 // Where the seats sit (D134): every seat has its own place from every seat's side, no two seats
-// overlap in either layout, and the ask arrow ends at the edge of the target's seat, not under
-// it.
+// overlap in either layout, and the ask arrow ends at the middle of the target seat's facing
+// edge, not under it or at a corner beside a neighbour's seat.
 import { describe, expect, test } from "vitest";
 import { SEATS } from "./cards.ts";
 import { NARROW, WIDE, arrowPath, slotOf, type Layout, type Slot } from "./layout.ts";
@@ -64,7 +64,7 @@ describe.each([
     }
   });
 
-  test("every ask's arrow ends just outside the target's seat", () => {
+  test("every ask's arrow ends at the middle of the target seat's edge that faces the asker", () => {
     const far: Slot[] = ["far-left", "far-middle", "far-right"];
     const near: Slot[] = ["left", "right", "near"];
     for (const [from, to] of [
@@ -76,12 +76,8 @@ describe.each([
       const [x0, y0, , , x, y] = numbers as [number, number, number, number, number, number];
       expect([x0, y0]).toEqual([layout.slots[from].x, layout.slots[from].y]);
       const target = box(to);
-      const outside =
-        x <= target.left || x >= target.right || y <= target.top || y >= target.bottom;
-      expect(outside, `${from} to ${to}`).toBe(true);
-      expect(Math.hypot(x - layout.slots[to].x, y - layout.slots[to].y)).toBeLessThan(
-        Math.hypot(layout.seat.x, layout.seat.y) + 12,
-      );
+      const asked = far.includes(to) ? target.bottom + 6 : target.top - 6;
+      expect([x, y], `${from} to ${to}`).toEqual([layout.slots[to].x, asked]);
     }
   });
 });

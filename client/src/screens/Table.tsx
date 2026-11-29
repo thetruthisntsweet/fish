@@ -120,46 +120,48 @@ export function Table({ update, drawn, rejected = null, send = () => false }: Pr
 
   return (
     <div className="table" data-updates={drawn}>
-      <div className="table-top">
-        <div className="table-bar">
-          <p className="score" aria-label="Score">
-            Your team <strong>{ours}</strong> · Other team <strong>{theirs}</strong>
-          </p>
-          <Scored view={view} />
-        </div>
-
-        <div className="felt">
-          {view.last_event?.type === "AskEvent" && <AskArrow own={own} event={view.last_event} />}
-
-          <ul className="seats" aria-label="The other team">
-            {opponents(own).map(seat)}
-          </ul>
-          <ul className="seats" aria-label="Your team">
-            {teammates(own).map(seat)}
-          </ul>
-
-          <section className={`now phase-${view.phase}`} aria-label="Now">
-            {view.last_event !== null && <LatestEvent own={own} event={view.last_event} />}
-            <p className="phase" role="status">
-              {phaseSentence(view)}
-              {others.map((timer) => (
-                <Countdown
-                  key={keyFor(update, timer.name)}
-                  msLeft={timer.ms_left}
-                  label={TIMER_NAMES[timer.name]}
-                />
-              ))}
+      <div className="table-layout">
+        <div className="table-top">
+          <div className="table-bar">
+            <p className="score" aria-label="Score">
+              Your team <strong>{ours}</strong> · Other team <strong>{theirs}</strong>
             </p>
-            {view.window?.own_declaration != null && (
-              <p className="quiet">You declared {setLabel(view.window.own_declaration)}.</p>
-            )}
-          </section>
-        </div>
-      </div>
+            <Scored view={view} />
+          </div>
 
-      <div className="table-lower">
-        <Hand cards={view.hand} />
-        <Actions update={update} rejected={rejected} send={send} />
+          <div className="felt">
+            {view.last_event?.type === "AskEvent" && <AskArrow own={own} event={view.last_event} />}
+
+            <ul className="seats" aria-label="The other team">
+              {opponents(own).map(seat)}
+            </ul>
+            <ul className="seats" aria-label="Your team">
+              {teammates(own).map(seat)}
+            </ul>
+
+            <section className={`now phase-${view.phase}`} aria-label="Now">
+              {view.last_event !== null && <LatestEvent own={own} event={view.last_event} />}
+              <p className="phase" role="status">
+                {phaseSentence(view)}
+                {others.map((timer) => (
+                  <Countdown
+                    key={keyFor(update, timer.name)}
+                    msLeft={timer.ms_left}
+                    label={TIMER_NAMES[timer.name]}
+                  />
+                ))}
+              </p>
+              {view.window?.own_declaration != null && (
+                <p className="quiet">You declared {setLabel(view.window.own_declaration)}.</p>
+              )}
+            </section>
+          </div>
+        </div>
+
+        <div className="table-lower">
+          <Actions update={update} rejected={rejected} send={send} />
+          <Hand cards={view.hand} />
+        </div>
       </div>
     </div>
   );

@@ -58,6 +58,13 @@ pytestmark = pytest.mark.browser
 CLIENT: Final = Path(__file__).resolve().parents[3] / "client" / "dist"
 PHONE: Final[ViewportSize] = {"width": 390, "height": 664}
 """An iPhone's width, and the height its browser leaves for the page with its bars showing."""
+ASKING_SCREENS: Final[list[ViewportSize]] = [
+    {"width": 1280, "height": 800},
+    {"width": 390, "height": 844},
+    PHONE,
+]
+"""A laptop's screen, a phone's whole screen and a phone with its browser bars showing, on
+which an ask needs no scrolling (D134)."""
 
 type Site = tuple[str, MemoryMailer, Engine]
 
@@ -588,5 +595,51 @@ def test_every_update_is_on_the_page_before_the_next_message_is_read(
         assert drawn["late"] == [], f"player {i}: updates drawn late: {drawn['late'][:5]}"
         assert drawn["updates"] >= 5, f"player {i} saw only {drawn['updates']} updates"
     assert pressed, "nobody pressed Call: the game barely moved"
+    for page in pages:
+        page.context.close()
+
+
+def test_an_ask_needs_no_scrolling_on_a_laptop_or_a_phone(site: Site, browser: Browser) -> None:
+    """D134: at a laptop's 1280 by 800 and a phone's 390 by 844, the player whose turn it is
+    sees the latest event, the opponents to ask, every card they may ask for and the button
+    that asks, all without scrolling; on a phone with its browser bars showing, all but the
+    picker's last lines. Response times set the bots' delays (R.8.8), so a scroll that depends
+    on the screen should not be part of an ask."""
+    base, mail, _ = site
+    pages = [sign_up(browser, base, mail, f"asker{i}@example.org") for i in range(6)]
+    pages[0].get_by_role("button", name="Make a room for friends").click()
+    code = pages[0].get_by_label("Room code").inner_text()
+    for page in pages[1:]:
+        page.get_by_placeholder("Room code").fill(code)
+        page.get_by_role("button", name="Join").click()
+    for page in pages:
+        expect(page.get_by_role("region", name="Your hand")).to_be_visible()
+    asker = next(p for p in pages if p.get_by_role("status").inner_text().startswith("Your turn"))
+    asking = asker.get_by_role("region", name="Ask for a card")
+    for screen in ASKING_SCREENS:
+        asker.set_viewport_size(screen)
+        asker.evaluate("window.scrollTo(0, 0)")
+        asking.get_by_role("button", name=re.compile(r"^Opponent ")).first.click()
+        asking.get_by_role("group").first.get_by_role("button").first.click()
+        confirm = asking.get_by_role("button", name=re.compile(r"^Ask "))
+        must_show = [
+            asker.get_by_role("region", name="Now"),
+            *asking.get_by_role("button", name=re.compile(r"^Opponent ")).all(),
+            confirm,
+        ]
+        if screen != PHONE:
+            # With the bars showing, the picker's last lines may run under the bar that holds
+            # the button; the button itself stays in view.
+            must_show += asking.get_by_role("group").get_by_role("button").all()
+        assert len(must_show) > 3
+        for item in must_show:
+            box = item.bounding_box()
+            assert box is not None
+            assert box["y"] >= 0, f"{screen}: {item} is above the screen at {box}"
+            assert box["y"] + box["height"] <= screen["height"], (
+                f"{screen}: {item} is below the screen at {box}"
+            )
+        assert asker.evaluate("window.scrollY") == 0, f"{screen}: the page scrolled"
+        assert asker.evaluate("document.documentElement.scrollWidth") <= screen["width"]
     for page in pages:
         page.context.close()
