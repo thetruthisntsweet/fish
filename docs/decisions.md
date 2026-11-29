@@ -1649,3 +1649,29 @@ weekly checks, and every fault and exclusion with its decision.
 T4.4 is built on the T4.3 branch and reaches main with it, at `docs/runbooks/launch.md` §1
 step 4. What remains is to run it: once on the pilot's games (6 or 7 December), then every
 Monday from 14 December to 15 February, and a last time before the freeze (T4.5).
+
+
+**D134 · 2026-11-28 · The table is drawn as seats around a felt table, on a phone too; this
+replaces D90's layout and keeps its rules.**
+The six seats sit around an oval table: the other team's three along the far side, your
+teammates to your left and right, and you at the near side; on a phone your team sits in one
+row along the near side, so the table is short enough to leave room below it. Seat
+names, hand sizes, the "bot" label (never which kind) and the turn timer at the current
+player's seat are as D90 sets out, and so is everything shown: the latest event only (R.2.2),
+with a call's six true holders (R.2.3). The latest ask is also drawn as an arrow from asker to
+target, and the sets already scored stay shown as a row of tiles (R.2.2). Your hand is drawn
+as cards grouped by set. Tapping an opponent opens the cards you may ask for, so an ask is
+still an opponent, a card and a confirmation (D91). The Call window and a caller's assignment
+keep their present steps and buttons, restyled only. Nothing moves: the arrow appears with the
+event, and the client still has no transition or animation (T3.7). The pilot's response times
+set the study's bot delays (R.8.8), so an ask must need no scrolling that depends on the
+screen: at 1280×800 and 390×844 the opponents, the cards and the confirm button are all on
+screen, and on a phone with its browser bars showing the confirm button stays at the bottom of
+the screen (a browser test holds both). For the same reason pilot and study must be played on
+the same layout: this
+one is live before the pilot's first night, and the client changes after that only to fix
+faults. Every game's `server_commit` names the client it was played on, since the client is
+built into the same image. D90's reason against an oval table, that six names, hand sizes and
+a timer don't fit a phone, no longer holds: the phone layout fits them at 390 px wide.
+Alternative: keeping D90's stacked rows. They fit, but we judged that the site read as a
+form, not a card game.

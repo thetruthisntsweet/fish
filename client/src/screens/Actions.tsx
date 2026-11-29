@@ -18,7 +18,7 @@ import {
 import type { ClientMessage, Notice } from "../game/connection.ts";
 import { rejection, seatName } from "../game/describe.ts";
 import { offered, offers } from "../game/offers.ts";
-import { CardFace } from "./CardFace.tsx";
+import { CardFace, PlayingCard } from "./CardFace.tsx";
 
 interface Props {
   update: Update;
@@ -139,7 +139,7 @@ function Ask({
   const cards = target === null ? [] : (asks.get(target) ?? []);
   const sets = [...new Set(cards.map(setOf))];
   return (
-    <section className="move" aria-label="Ask for a card">
+    <section className="move ask-move" aria-label="Ask for a card">
       <h2>Ask for a card</h2>
       <p className="quiet">Whom do you ask?</p>
       <div className="choices">
@@ -161,26 +161,28 @@ function Ask({
       {target !== null && (
         <>
           <p className="quiet">For which card?</p>
-          {sets.map((set) => (
-            <div key={set} className="choices" role="group" aria-label={setLabel(set)}>
-              {cards
-                .filter((c) => setOf(c) === set)
-                .map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    className="card-button"
-                    aria-pressed={c === card}
-                    disabled={disabled}
-                    onClick={() => {
-                      setCard(c);
-                    }}
-                  >
-                    <CardFace card={c} />
-                  </button>
-                ))}
-            </div>
-          ))}
+          <div className="pick">
+            {sets.map((set) => (
+              <span key={set} className="pick-set" role="group" aria-label={setLabel(set)}>
+                {cards
+                  .filter((c) => setOf(c) === set)
+                  .map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      className="card-button"
+                      aria-pressed={c === card}
+                      disabled={disabled}
+                      onClick={() => {
+                        setCard(c);
+                      }}
+                    >
+                      <PlayingCard card={c} small />
+                    </button>
+                  ))}
+              </span>
+            ))}
+          </div>
         </>
       )}
       {target !== null && card !== null && (
@@ -225,6 +227,7 @@ function SetChoice({
       <div className="actions">
         <button
           type="button"
+          className="call-open"
           disabled={disabled}
           onClick={() => {
             setOpen(true);
@@ -236,7 +239,7 @@ function SetChoice({
     );
   }
   return (
-    <section className="move" aria-label={title}>
+    <section className="move set-move" aria-label={title}>
       <h2>{title}</h2>
       {hint !== undefined && <p className="quiet">{hint}</p>}
       <div className="choices">
@@ -304,7 +307,7 @@ function Assign({
   );
   const complete = holders.every((holder) => holder !== null);
   return (
-    <section className="move" aria-label="Assign your call">
+    <section className="move assign-move" aria-label="Assign your call">
       <h2>Who holds each card of {setLabel(set)}?</h2>
       <div className="assign" role="presentation">
         <div className="assign-row assign-head" aria-hidden="true">
@@ -320,7 +323,7 @@ function Assign({
             role="group"
             aria-label={`Who holds the ${cardLabel(card)}`}
           >
-            <CardFace card={card} />
+            <PlayingCard card={card} small />
             {mates.map((mate) => (
               <button
                 key={mate}
@@ -372,7 +375,7 @@ function Nominate({
   onNominate: (seat: Seat) => void;
 }) {
   return (
-    <section className="move" aria-label={vote ? "Vote" : "Choose"}>
+    <section className="move nominate-move" aria-label={vote ? "Vote" : "Choose"}>
       <h2>{vote ? "Vote for who takes the turn" : "Who takes the turn?"}</h2>
       {ownVote !== null && <p className="quiet">You voted for {seatName(own, ownVote)}.</p>}
       <div className="choices">

@@ -276,86 +276,599 @@ button.danger {
   margin: 0.25rem 0 0.75rem;
 }
 
-/* The table (T3.4): the other team above, the player's team below, then what is happening
-   now, the player's hand and the sets scored. Three seats to a row fit a phone. */
+/* The table (T3.4, D134): the seats around a felt table, the other team's along the far side,
+   the player's teammates to the left and right, the player at the near side; the latest event
+   in the middle; then the actions and the player's hand. The table is drawn in its own colours,
+   the same in light and dark, so the felt reads as a card table. It switches to the narrow
+   layout by its own width (a phone); game/layout.ts holds both layouts' seat positions, which
+   the seats carry as --wide-x and so on, and the ask arrow is drawn from the same numbers.
+   Nothing moves: every part appears with the update that brings it (T3.7). */
+.site:has(.table) {
+  max-width: 76rem;
+}
+
+.panel:has(.table) {
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+}
+
+.table {
+  --room: #0e1a15;
+  --felt: #1d6b48;
+  --felt-light: #2a8a5f;
+  --felt-dark: #14503a;
+  --rim: #5b3a22;
+  --seat: #13241c;
+  --seat-line: #2c4337;
+  --table-ink: #eef3ef;
+  --table-quiet: #a9bdb2;
+  --ours: #5aa9e6;
+  --theirs: #e8925a;
+  --gold: #f4d58d;
+  --card-ink: #1a1a1a;
+  --card-red: #c62828;
+  --card-face: #fdfcf8;
+  --card-edge: #d8d2c4;
+
+  container-type: inline-size;
+  color: var(--table-ink);
+  background: var(--room);
+  border-radius: 0.75rem;
+  padding: 0.75rem;
+}
+
 .table h2 {
-  margin-top: 1.25rem;
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.table .quiet {
+  color: var(--table-quiet);
+}
+
+.table .problem {
+  color: #ff8a80;
+}
+
+.table-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.5rem;
 }
 
 .score {
-  margin: 0 0 0.75rem;
+  margin: 0;
+  color: var(--table-quiet);
 }
 
-.seats {
+.score strong {
+  color: var(--table-ink);
+  font-size: 1.35rem;
+  margin: 0 0.15rem;
+}
+
+/* The sets, each a tile marked by who scored it (R.2.2). Unscored tiles are dashed; their
+   outline and letters pass WCAG AA against the room. */
+.tiles {
   list-style: none;
+  margin: 0;
   padding: 0;
-  margin: 0 0 0.5rem;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
 }
 
-.seats li + li {
+.tiles li + li {
+  margin-top: 0;
+}
+
+.tile {
+  min-width: 2.1rem;
+  height: 1.9rem;
+  padding: 0 0.3rem;
+  border-radius: 0.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.tile.open {
+  color: #94ad9f;
+  border: 1px dashed #5f8270;
+}
+
+.tile.ours {
+  color: #bfe0fa;
+  background: rgba(90, 169, 230, 0.22);
+  border: 1px solid var(--ours);
+}
+
+.tile.theirs {
+  color: #f6c9a8;
+  background: rgba(232, 146, 90, 0.22);
+  border: 1px solid var(--theirs);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* The felt: an oval with a wooden rim, seats placed on it by percentage. */
+.felt {
+  position: relative;
+  aspect-ratio: 960 / 620;
+}
+
+.felt::before {
+  content: "";
+  position: absolute;
+  inset: 11% 6% 8%;
+  border-radius: 50%;
+  border: 0.8rem solid var(--rim);
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    var(--felt-light) 0%,
+    var(--felt) 55%,
+    var(--felt-dark) 100%
+  );
+}
+
+.felt .seats {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.felt .seats li + li {
   margin-top: 0;
 }
 
 .seat {
+  position: absolute;
+  left: var(--wide-x);
+  top: var(--wide-y);
+  transform: translate(-50%, -50%);
+  width: 10rem;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.1rem;
-  min-width: 0;
-  padding: 0.45rem 0.5rem;
-  border: 1px solid var(--line);
-  border-radius: 0.5rem;
-  background: var(--paper);
-  font-size: 0.9rem;
-}
-
-.seat.opponent {
-  border-style: dashed;
-}
-
-.seat.you .seat-name {
-  font-weight: 700;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--seat-line);
+  border-radius: 0.8rem;
+  background: var(--seat);
+  font-size: 0.85rem;
+  line-height: 1.3;
 }
 
 .seat.current {
-  border: 2px solid var(--accent);
-  padding: calc(0.45rem - 1px) calc(0.5rem - 1px);
+  border: 2px solid var(--gold);
+  box-shadow: 0 0 0 5px rgba(244, 213, 141, 0.15);
+}
+
+.avatar {
+  position: relative;
+  flex: none;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: var(--room);
+  background: var(--ours);
+}
+
+.avatar::before {
+  content: attr(data-number);
+}
+
+.seat.opponent .avatar {
+  background: var(--theirs);
+}
+
+.ring {
+  position: absolute;
+  inset: -0.3rem;
+  width: calc(100% + 0.6rem);
+  height: calc(100% + 0.6rem);
+}
+
+.ring circle {
+  fill: none;
+  stroke-width: 3.5;
+}
+
+.ring-track {
+  stroke: var(--seat-line);
+}
+
+.ring-left {
+  stroke: var(--gold);
+}
+
+.ring.low .ring-left {
+  stroke: #ff8a80;
+}
+
+.seat-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .seat-name {
-  font-weight: 600;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.seat-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.4rem;
+  color: var(--table-quiet);
+  font-size: 0.8rem;
+}
+
+.seat-size {
+  white-space: nowrap;
+}
+
+.backs {
+  display: flex;
+  padding-right: 0.3rem;
+}
+
+.back {
+  width: 0.6rem;
+  height: 0.9rem;
+  margin-right: -0.3rem;
+  border-radius: 0.12rem;
+  border: 1px solid #e8d9c4;
+  background: repeating-linear-gradient(45deg, #7a2e2e 0 3px, #9a3b3b 3px 6px);
+}
+
+.badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0 0.3rem;
+  border-radius: 0.25rem;
+  color: #cfe0d6;
+  background: #33473d;
 }
 
 .seat .countdown {
   margin-left: 0;
-}
-
-.badge {
+  color: var(--gold);
   font-size: 0.8rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  padding: 0 0.35rem;
-  border-radius: 0.25rem;
-  background: var(--line);
 }
 
-.now {
-  margin: 1rem 0 0;
-  padding: 0.6rem 0.9rem;
-  border-radius: 0.5rem;
-  background: var(--notice);
+.seat .countdown.low {
+  color: #ff8a80;
 }
 
-.now p:last-child {
+/* The ask arrow sits under the seats and the latest event. */
+.arrow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.arrow-narrow {
+  display: none;
+}
+
+.arrow-line {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 3;
+  stroke-dasharray: 8 7;
+}
+
+.arrowhead {
+  fill: var(--gold);
+}
+
+/* What happened last and what the game waits for, in the middle of the felt. */
+.table .now {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 22rem;
+  max-width: 64%;
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.9rem;
+  background: rgba(10, 30, 22, 0.82);
+  border: 1px solid rgba(244, 213, 141, 0.35);
+  text-align: center;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.table .now p {
+  margin: 0 0 0.35rem;
+}
+
+.table .now p:last-child {
   margin-bottom: 0;
+}
+
+.table .now .quiet {
+  color: var(--table-quiet);
 }
 
 .phase {
   font-weight: 600;
+}
+
+.table .now .countdown {
+  color: var(--gold);
+}
+
+.table .now .countdown.low {
+  color: #ff8a80;
+}
+
+.asked {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.35rem;
+}
+
+.asked .card {
+  min-width: 2.2rem;
+  padding: 0.35rem 0.3rem;
+  color: #1a1a1a;
+  background: #fdfcf8;
+  border-color: #d8d2c4;
+}
+
+.asked .card.red,
+.holders .card.red {
+  color: #c62828;
+}
+
+.asked-result {
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--gold);
+}
+
+.asked-result.got {
+  color: #9fe0bd;
+}
+
+.holders {
+  list-style: none;
+  margin: 0.4rem 0 0.4rem;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.holders li + li {
+  margin-top: 0;
+}
+
+.holders li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.holders .card {
+  min-width: 2rem;
+  padding: 0.3rem 0.2rem;
+  color: #1a1a1a;
+  background: #fdfcf8;
+  border-color: #d8d2c4;
+}
+
+.holder {
+  font-size: 0.7rem;
+  color: #f6c9a8;
+  white-space: nowrap;
+}
+
+/* The narrow felt, on a phone or beside the ask panel on a small laptop: the other team in a
+   row along the far side, the player's team in a row along the near side, the latest event
+   between them. Seats are small and the felt short, so the ask panel under it fits on a
+   phone's screen. */
+@container (max-width: 68rem) {
+  .felt {
+    aspect-ratio: 320 / 280;
+    max-width: 30rem;
+    margin: 0 auto;
+  }
+
+  .felt::before {
+    inset: 9% 1% 9%;
+    border-radius: 45%;
+    border-width: 0.5rem;
+  }
+
+  .seat {
+    left: var(--narrow-x);
+    top: var(--narrow-y);
+    width: 31%;
+    flex-direction: column;
+    gap: 0.1rem;
+    padding: 0.25rem 0.2rem 0.3rem;
+    text-align: center;
+    font-size: 0.72rem;
+    line-height: 1.2;
+  }
+
+  .seat.current {
+    box-shadow: 0 0 0 3px rgba(244, 213, 141, 0.15);
+  }
+
+  .avatar {
+    width: 1.45rem;
+    height: 1.45rem;
+    font-size: 0.75rem;
+  }
+
+  .ring {
+    inset: -0.22rem;
+    width: calc(100% + 0.44rem);
+    height: calc(100% + 0.44rem);
+  }
+
+  .seat-line {
+    font-size: 0.68rem;
+    gap: 0 0.3rem;
+  }
+
+  .badge {
+    font-size: 0.6rem;
+    padding: 0 0.2rem;
+  }
+
+  /* The time left sits on the corner of the seat's edge facing the middle, so the seat stays
+     two lines and the ask arrow, which ends at the middle of that edge, stays clear of it. */
+  .seat .countdown {
+    position: absolute;
+    right: -0.3rem;
+    top: -0.6rem;
+    padding: 0 0.3rem;
+    border-radius: 0.5rem;
+    font-size: 0.68rem;
+    color: var(--room);
+    background: var(--gold);
+  }
+
+  .seat.opponent .countdown {
+    top: auto;
+    bottom: -0.6rem;
+  }
+
+  .seat .countdown.low {
+    color: var(--room);
+    background: #ff8a80;
+  }
+
+  .seat-text {
+    align-items: center;
+  }
+
+  .seat-line {
+    justify-content: center;
+  }
+
+  .backs {
+    display: none;
+  }
+
+  .tiles {
+    gap: 0.2rem;
+  }
+
+  .tile {
+    min-width: 1.75rem;
+    height: 1.45rem;
+    padding: 0 0.2rem;
+    font-size: 0.72rem;
+  }
+
+  .arrow-wide {
+    display: none;
+  }
+
+  .arrow-narrow {
+    display: block;
+  }
+
+  .table .now {
+    width: 74%;
+    max-width: 22rem;
+    padding: 0.4rem 0.55rem;
+    font-size: 0.8rem;
+    line-height: 1.3;
+  }
+
+  .table .now p {
+    margin-bottom: 0.2rem;
+  }
+
+  /* The sentence names the card and the answer; the picture of it is left out here. */
+  .asked {
+    display: none;
+  }
+
+  .holders {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.15rem 0.4rem;
+    margin: 0.3rem 0;
+  }
+
+  .holders li {
+    flex-direction: row;
+    gap: 0.3rem;
+  }
+
+  .holders .card {
+    min-width: 1.6rem;
+    padding: 0 0.1rem;
+    font-size: 0.75rem;
+  }
+
+  .holder {
+    font-size: 0.66rem;
+  }
+
+  .tiles {
+    gap: 0.2rem;
+  }
+}
+
+/* A small phone: the latest event's text is smaller, and while it shows a call's six holders the
+   felt is a little taller, so they fit between the rows of seats. (No arrow is drawn for a
+   call, so nothing on the felt depends on its exact shape then.) */
+@container (max-width: 21rem) {
+  .felt:has(.holders) {
+    aspect-ratio: 320 / 355;
+  }
+
+  .table .now {
+    width: 80%;
+    font-size: 0.72rem;
+  }
+
+  .holder {
+    font-size: 0.6rem;
+  }
+
+  .holders .card {
+    font-size: 0.68rem;
+  }
 }
 
 .countdown {
@@ -367,43 +880,6 @@ button.danger {
 
 .countdown.low {
   color: var(--problem);
-}
-
-.holders {
-  list-style: none;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1rem;
-  font-size: 0.9rem;
-}
-
-.holders li + li {
-  margin-top: 0;
-}
-
-.hand {
-  list-style: none;
-  padding: 0;
-}
-
-.hand li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 0.75rem;
-}
-
-.set-name {
-  flex: 0 0 9.5rem;
-  color: var(--quiet);
-  font-size: 0.9rem;
-}
-
-.cards {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
 }
 
 .card {
@@ -425,10 +901,6 @@ button.danger {
   .card.red {
     color: #ff8a80;
   }
-}
-
-.scored {
-  font-size: 0.95rem;
 }
 
 /* Taking actions: choices are rows of buttons; the one chosen is filled in. */
@@ -508,6 +980,17 @@ button .card {
 }
 
 /* After a game: how it ended, above the question or the lobby. */
+.ending {
+  margin: 1rem 0 0;
+  padding: 0.6rem 0.9rem;
+  border-radius: 0.5rem;
+  background: var(--notice);
+}
+
+.ending p:last-child {
+  margin-bottom: 0;
+}
+
 .ending h2 {
   margin-top: 0;
 }
@@ -518,4 +1001,439 @@ button .card {
   align-items: center;
   gap: 0.5rem 0.75rem;
   overflow-wrap: anywhere;
+}
+
+/* Beside the felt on a wide table, under it on a narrow one (D134): first what the player can
+   do, then the player's hand as playing cards, set by set. The ask panel's opponents, cards and
+   confirm button stay on the screen without scrolling at a laptop's 1280×800 and a phone's
+   390×844 (a browser test holds this). Buttons here are drawn in the table's colours. A playing
+   card's large suit sign is drawn here, with empty alternative text so a screen reader reads
+   the card once ("10♥"); a browser that does not know that syntax keeps the first line and
+   shows it. */
+.table-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 23rem;
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "top side"
+    "hand side";
+  gap: 0.9rem 1.25rem;
+  align-items: start;
+}
+
+.table-top {
+  grid-area: top;
+}
+
+/* A wrapper for the narrow table's order only; on a wide table its two parts take their own
+   places in the grid. */
+.table-lower {
+  display: contents;
+}
+
+.table-lower .moves {
+  grid-area: side;
+  min-width: 0;
+}
+
+.hand-area {
+  grid-area: hand;
+  min-width: 0;
+}
+
+.table-lower .choices button {
+  padding: 0.4rem 0.6rem;
+  font-size: 0.92rem;
+}
+
+.table-lower .moves:empty {
+  display: none;
+}
+
+@container (max-width: 56rem) {
+  .table-layout {
+    display: block;
+  }
+
+  .table-lower {
+    display: flex;
+    flex-direction: column;
+    margin-top: 0.45rem;
+    gap: 0.6rem;
+  }
+}
+
+.hand {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1.1rem;
+}
+
+.hand li + li {
+  margin-top: 0;
+}
+
+/* The set's name comes first for screen readers and shows under its cards. */
+.hand li {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.35rem;
+}
+
+.hand .set-name .nowrap {
+  white-space: nowrap;
+}
+
+.hand .set-name {
+  flex: none;
+  font-size: 0.75rem;
+  color: var(--table-quiet);
+  max-width: 9rem;
+}
+
+.fan {
+  display: flex;
+  padding-right: 1.35rem;
+}
+
+.fan .playing-card {
+  margin-right: -1.35rem;
+}
+
+.playing-card {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 4rem;
+  height: 5.75rem;
+  padding: 0.35rem 0.4rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--card-edge);
+  background: var(--card-face);
+  color: var(--card-ink);
+  box-shadow: 0 0.25rem 0.6rem rgba(0, 0, 0, 0.35);
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.playing-card.red {
+  color: var(--card-red);
+}
+
+.playing-card .corner {
+  font-size: 1.05rem;
+  max-width: 2.6rem;
+}
+
+.playing-card.joker .corner {
+  font-size: 0.7rem;
+}
+
+.playing-card::after {
+  content: attr(data-pip);
+  content: attr(data-pip) / "";
+  position: absolute;
+  right: 0.4rem;
+  bottom: 0.3rem;
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.playing-card.small {
+  width: 2.7rem;
+  height: 3.3rem;
+  padding: 0.25rem;
+  border-radius: 0.4rem;
+  box-shadow: none;
+}
+
+.playing-card.small .corner {
+  font-size: 0.85rem;
+}
+
+.playing-card.small.joker .corner {
+  font-size: 0.55rem;
+}
+
+.playing-card.small::after {
+  right: 0.25rem;
+  bottom: 0.2rem;
+  font-size: 1.05rem;
+}
+
+.table .move {
+  margin: 0 0 0.75rem;
+  padding: 0.75rem 0.9rem 0.25rem;
+  border: 1px solid var(--seat-line);
+  border-radius: 0.9rem;
+  background: var(--seat);
+}
+
+.table .move h2 {
+  margin: 0 0 0.25rem;
+}
+
+.table button {
+  color: var(--table-ink);
+  background: transparent;
+  border-color: #3d5a4b;
+  border-radius: 0.6rem;
+}
+
+.table button.primary {
+  color: #1b1407;
+  background: var(--gold);
+  border-color: var(--gold);
+}
+
+.table .choices button[aria-pressed="true"] {
+  border-color: var(--theirs);
+  background: rgba(232, 146, 90, 0.15);
+  box-shadow: inset 0 0 0 1px var(--theirs);
+}
+
+.table .actions {
+  margin: 0.6rem 0;
+}
+
+.table button .card {
+  color: inherit;
+}
+
+.table button.primary .card.red {
+  color: #8f1414;
+}
+
+/* The cards an opponent may be asked for, small playing cards set after set, wrapping as space
+   allows (a set's cards may wrap too, so a hand of many sets still fits); a wider gap marks
+   where one set ends. */
+.pick {
+  line-height: 0;
+  margin: 0.3rem 0 0.4rem;
+}
+
+.pick-set {
+  margin-right: 0.6rem;
+}
+
+.pick .card-button {
+  margin: 0 0.3rem 0.35rem 0;
+  vertical-align: top;
+}
+
+.table button.card-button {
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0.45rem;
+  background: none;
+}
+
+.table button.card-button[aria-pressed="true"] .playing-card {
+  border: 3px solid var(--gold);
+  box-shadow: 0 0 0 3px rgba(244, 213, 141, 0.3);
+}
+
+.table button.card-button:disabled {
+  opacity: 0.6;
+}
+
+@container (max-width: 56rem) {
+  .playing-card {
+    width: 2.9rem;
+    height: 4.1rem;
+    padding: 0.25rem 0.3rem;
+  }
+
+  .playing-card .corner {
+    font-size: 0.85rem;
+  }
+
+  .playing-card.joker .corner {
+    font-size: 0.55rem;
+  }
+
+  .playing-card::after {
+    font-size: 1.15rem;
+  }
+
+  .fan {
+    padding-right: 0.9rem;
+  }
+
+  .fan .playing-card {
+    margin-right: -0.9rem;
+  }
+
+  .hand {
+    gap: 0.6rem 0.9rem;
+  }
+
+  .hand .set-name {
+    font-size: 0.68rem;
+    max-width: 6.5rem;
+  }
+
+  .playing-card.small {
+    width: 2.15rem;
+    height: 2.5rem;
+    padding: 0.15rem 0.2rem;
+    border-radius: 0.3rem;
+  }
+
+  .playing-card.small .corner {
+    font-size: 0.76rem;
+  }
+
+  .playing-card.small.joker .corner {
+    font-size: 0.48rem;
+  }
+
+  .playing-card.small::after {
+    right: 0.18rem;
+    bottom: 0.12rem;
+    font-size: 0.85rem;
+  }
+
+  .table .move {
+    padding: 0.55rem 0.7rem 0.15rem;
+    margin-bottom: 0;
+  }
+
+  .table .move p {
+    margin: 0.15rem 0;
+  }
+
+  /* The ask panel's title and its first question share a line. */
+  .ask-move h2,
+  .ask-move h2 + .quiet {
+    display: inline;
+  }
+
+  .ask-move h2 + .quiet {
+    margin-left: 0.5rem;
+  }
+
+  .table .choices {
+    gap: 0.4rem;
+    margin: 0.25rem 0 0.4rem;
+  }
+
+  .table-lower .choices button {
+    padding: 0.4rem 0.45rem;
+    font-size: 0.85rem;
+  }
+
+  .table .actions {
+    margin: 0.2rem 0 0.4rem;
+  }
+
+  /* On a phone whose browser bars leave a short screen, the button that asks stays in view at
+     the bottom however long the picker runs, on a bar the cards pass under. Nothing moves: it
+     is simply drawn there. */
+  .ask-move .actions {
+    position: sticky;
+    bottom: 0;
+    margin: 0 -0.7rem;
+    padding: 0.4rem 0.7rem 0.5rem;
+    background: var(--seat);
+    border-radius: 0 0 0.9rem 0.9rem;
+  }
+}
+
+/* On a phone the page around the table gives up its room: the heading stays for screen readers. */
+@media (max-width: 40rem) {
+  .site:has(.table) {
+    padding: 0.4rem 0.4rem 2rem;
+  }
+
+  .panel:has(.table) {
+    margin-top: 0;
+    padding: 0.4rem;
+  }
+
+  .panel:has(.table) > h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .table {
+    padding: 0.5rem;
+  }
+
+  .table-bar {
+    gap: 0.3rem 0.75rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .score strong {
+    font-size: 1rem;
+  }
+}
+
+/* Calls, choices and votes at the table (D134): the same steps and buttons as before, in the
+   table's colours. The middle box says when a call has been declared (R.8.3) and when a call
+   is being assigned, and the panel that needs the player's answer stands out. */
+.table .now.phase-window,
+.table .now.phase-assign {
+  border: 2px solid var(--gold);
+}
+
+.table .now.phase-choose,
+.table .now.phase-vote {
+  border-color: rgba(90, 169, 230, 0.6);
+}
+
+.table button.call-open {
+  color: #bfe0fa;
+  border-color: var(--ours);
+}
+
+.table .set-move,
+.table .nominate-move {
+  border-color: var(--ours);
+}
+
+.table .assign-move {
+  border: 2px solid var(--gold);
+}
+
+.table .set-move .choices button[aria-pressed="true"],
+.table .nominate-move .choices button[aria-pressed="true"] {
+  border-color: var(--ours);
+  background: rgba(90, 169, 230, 0.18);
+  box-shadow: inset 0 0 0 1px var(--ours);
+}
+
+.table .assign-row {
+  grid-template-columns: 3rem repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin-bottom: 0.4rem;
+}
+
+.table .assign-head {
+  color: var(--table-quiet);
+}
+
+.table .assign-row button {
+  min-height: 2.75rem;
+  color: var(--gold);
+  font-size: 1.2rem;
+}
+
+.table .assign-row button[aria-pressed="true"] {
+  border-color: var(--gold);
+  background: rgba(244, 213, 141, 0.14);
+  box-shadow: inset 0 0 0 1px var(--gold);
 }

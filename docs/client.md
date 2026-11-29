@@ -53,14 +53,23 @@ through the emailed link, which opens a fresh page: they open the room link agai
 the code.) The screen says how many of the six are
 here, and *Leave* stops waiting. The server's refusals are shown in its own words.
 
-**The table** (D90). Seats are numbered 1 to 6 on screen and named from the player's side:
-"You", "Teammate 3", "Opponent 5". The other team sits above the player's. Each seat shows its
-hand size, and **BOT** where a bot plays it, never which kind (Research Plan §5). The current
-player's seat is outlined and carries the turn timer (R.2.6). Below are the latest event in
-one sentence, with a call's six true holders (R.2.3), and nothing older (R.2.2); what the game
-waits for, where an open window says only that a call was declared (R.8.3); the player's
-hand, by set; and the sets scored. Timers count down on the device's clock from the server's
-latest figure.
+**The table** (D90, D134). Seats are numbered 1 to 6 on screen and named from the player's
+side: "You", "Teammate 3", "Opponent 5". They sit around a felt table: the other team's three
+along the far side, the player's teammates to the left and right, and the player at the near
+side; on a narrow table the player's team sits in one row along the near side
+(`game/layout.ts` holds where, for a wide table and a narrow one, and the stylesheet picks
+by the table's own width). Each seat shows its number, its hand size, and **BOT** where a bot
+plays it, never which kind (Research Plan §5). The current player's seat is outlined and
+carries the turn timer, with a ring round its number (R.2.6). Above the table are the score and
+a tile for each set, marked by the team that scored it (R.2.2). In the middle are the latest
+event in one sentence, with a call's six true holders (R.2.3), and nothing older (R.2.2); an
+ask is also drawn as an arrow from asker to target. Below it is what the game waits for, where
+an open window says only that a call was declared (R.8.3). On a wide table the actions sit
+beside the felt and the player's hand, by set, under it; on a narrow one both sit under the
+felt, actions first. At 1280×800 and 390×844 an ask's opponents, cards and confirm button are
+on screen without scrolling, and on a phone with its browser bars showing the confirm button
+stays at the bottom of the screen (a browser test holds this). Timers count down on the
+device's clock from the server's latest figure.
 
 **Acting** (D91). Every action is chosen, then confirmed:
 
