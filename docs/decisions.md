@@ -1418,3 +1418,23 @@ T4.2's code and runbooks are done:
 What remains is to run them: the rehearsal by 22 November, the three pilot nights from 1 to
 5 December, and on 6 and 7 December the report, M3's game length, the bots' table and
 `docs/mde.md` §3, all before the study opens on 8 December.
+
+**D134 · 2026-11-28 · The table is drawn as seats around a felt table, on a phone too; this
+replaces D90's layout and keeps its rules.**
+The six seats sit around an oval table: the other team's three along the far side, your
+teammates to your left and right, and you at the near side, on a laptop and on a phone. Seat
+names, hand sizes, the "bot" label (never which kind) and the turn timer at the current
+player's seat are as D90 sets out, and so is everything shown: the latest event only (R.2.2),
+with a call's six true holders (R.2.3). The latest ask is also drawn as an arrow from asker to
+target, and the sets already scored stay shown as a row of tiles (R.2.2). Your hand is drawn
+as cards grouped by set. Tapping an opponent opens the cards you may ask for, so an ask is
+still an opponent, a card and a confirmation (D91). The Call window and a caller's assignment
+keep their present steps and buttons, restyled only. Nothing moves: the arrow appears with the
+event, and the client still has no transition or animation (T3.7). The pilot's response times
+set the study's bot delays (R.8.8), so pilot and study must be played on the same layout: this
+one is live before the pilot's first night, and the client changes after that only to fix
+faults. Every game's `server_commit` names the client it was played on, since the client is
+built into the same image. D90's reason against an oval table, that six names, hand sizes and
+a timer don't fit a phone, no longer holds: the phone layout fits them at 390 px wide.
+Alternative: keeping D90's stacked rows. They fit, but we judged that the site read as a
+form, not a card game.
