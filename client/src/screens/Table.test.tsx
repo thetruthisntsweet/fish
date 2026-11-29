@@ -36,7 +36,7 @@ test("a bot's seat says bot, and nothing about which kind", () => {
   expect(document.body.textContent).not.toMatch(/B0|B1|B2|B3|random|stand-in/);
 });
 
-test("the player's hand, set by set, red cards marked", () => {
+test("the player's hand, as playing cards set by set, red cards marked", () => {
   render(<Table update={update()} />);
   const region = screen.getByRole("region", { name: "Your hand" });
   const hand = within(region);
@@ -50,9 +50,12 @@ test("the player's hand, set by set, red cards marked", () => {
     "High hearts (9–A)10♥",
     "Eights and jokers8♣Red jokerBlack joker",
   ]);
-  expect(hand.getByText("10♥")).toHaveClass("red");
-  expect(hand.getByText("Black joker")).not.toHaveClass("red");
-  expect(hand.getByText("Red joker")).toHaveClass("red");
+  const card = (label: string) => hand.getByText(label).closest(".playing-card");
+  expect(card("10♥")).toHaveClass("red");
+  expect(card("Black joker")).not.toHaveClass("red");
+  expect(card("Red joker")).toHaveClass("red");
+  expect(card("10♥")).toHaveAttribute("data-pip", "♥"); // drawn by the stylesheet, not read
+  expect(card("Red joker")).toHaveAttribute("data-pip", "★");
 });
 
 test("only the most recent event is shown, never an earlier one (R.2.2, R.2.5)", () => {

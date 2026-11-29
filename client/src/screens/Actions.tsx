@@ -18,7 +18,7 @@ import {
 import type { ClientMessage, Notice } from "../game/connection.ts";
 import { rejection, seatName } from "../game/describe.ts";
 import { offered, offers } from "../game/offers.ts";
-import { CardFace } from "./CardFace.tsx";
+import { CardFace, PlayingCard } from "./CardFace.tsx";
 
 interface Props {
   update: Update;
@@ -162,23 +162,28 @@ function Ask({
         <>
           <p className="quiet">For which card?</p>
           {sets.map((set) => (
-            <div key={set} className="choices" role="group" aria-label={setLabel(set)}>
-              {cards
-                .filter((c) => setOf(c) === set)
-                .map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    className="card-button"
-                    aria-pressed={c === card}
-                    disabled={disabled}
-                    onClick={() => {
-                      setCard(c);
-                    }}
-                  >
-                    <CardFace card={c} />
-                  </button>
-                ))}
+            <div key={set} className="pick-row" role="group" aria-label={setLabel(set)}>
+              <span className="pick-set" aria-hidden="true">
+                {setLabel(set)}
+              </span>
+              <span className="pick-cards">
+                {cards
+                  .filter((c) => setOf(c) === set)
+                  .map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      className="card-button"
+                      aria-pressed={c === card}
+                      disabled={disabled}
+                      onClick={() => {
+                        setCard(c);
+                      }}
+                    >
+                      <PlayingCard card={c} small />
+                    </button>
+                  ))}
+              </span>
             </div>
           ))}
         </>

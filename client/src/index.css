@@ -293,14 +293,6 @@ button.danger {
 }
 
 .table {
-  container-type: inline-size;
-}
-
-.table h2 {
-  margin-top: 1.25rem;
-}
-
-.table-top {
   --room: #0e1a15;
   --felt: #1d6b48;
   --felt-light: #2a8a5f;
@@ -313,11 +305,29 @@ button.danger {
   --ours: #5aa9e6;
   --theirs: #e8925a;
   --gold: #f4d58d;
+  --card-ink: #1a1a1a;
+  --card-red: #c62828;
+  --card-face: #fdfcf8;
+  --card-edge: #d8d2c4;
 
+  container-type: inline-size;
   color: var(--table-ink);
   background: var(--room);
   border-radius: 0.75rem;
   padding: 0.75rem;
+}
+
+.table h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.table .quiet {
+  color: var(--table-quiet);
+}
+
+.table .problem {
+  color: #ff8a80;
 }
 
 .table-bar {
@@ -784,30 +794,6 @@ button.danger {
   color: var(--problem);
 }
 
-.hand {
-  list-style: none;
-  padding: 0;
-}
-
-.hand li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 0.75rem;
-}
-
-.set-name {
-  flex: 0 0 9.5rem;
-  color: var(--quiet);
-  font-size: 0.9rem;
-}
-
-.cards {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-}
-
 .card {
   display: inline-block;
   min-width: 2.4rem;
@@ -916,4 +902,258 @@ button .card {
   align-items: center;
   gap: 0.5rem 0.75rem;
   overflow-wrap: anywhere;
+}
+
+/* Below the felt (D134): the player's hand as playing cards, set by set, and beside it on a
+   wide table, or under it on a narrow one, what the player can do. Buttons here are drawn in
+   the table's colours. A playing card's large suit sign is drawn here, with empty alternative
+   text so a screen reader reads the card once ("10♥"); a browser that does not know that
+   syntax keeps the first line and shows it. */
+.table-lower {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1rem 1.5rem;
+  margin-top: 0.9rem;
+}
+
+.hand-area {
+  flex: 1 1 22rem;
+  min-width: 0;
+}
+
+.table-lower .moves {
+  flex: 1 1 20rem;
+  min-width: 0;
+}
+
+.table-lower .moves:empty {
+  display: none;
+}
+
+.hand {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1.1rem;
+}
+
+.hand li + li {
+  margin-top: 0;
+}
+
+/* The set's name comes first for screen readers and shows under its cards. */
+.hand li {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.35rem;
+}
+
+.hand .set-name {
+  flex: none;
+  font-size: 0.75rem;
+  color: var(--table-quiet);
+  max-width: 9rem;
+}
+
+.fan {
+  display: flex;
+  padding-right: 1.35rem;
+}
+
+.fan .playing-card {
+  margin-right: -1.35rem;
+}
+
+.playing-card {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 4rem;
+  height: 5.75rem;
+  padding: 0.35rem 0.4rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--card-edge);
+  background: var(--card-face);
+  color: var(--card-ink);
+  box-shadow: 0 0.25rem 0.6rem rgba(0, 0, 0, 0.35);
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.playing-card.red {
+  color: var(--card-red);
+}
+
+.playing-card .corner {
+  font-size: 1.05rem;
+  max-width: 2.6rem;
+}
+
+.playing-card.joker .corner {
+  font-size: 0.7rem;
+}
+
+.playing-card::after {
+  content: attr(data-pip);
+  content: attr(data-pip) / "";
+  position: absolute;
+  right: 0.4rem;
+  bottom: 0.3rem;
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.playing-card.small {
+  width: 2.7rem;
+  height: 3.7rem;
+  padding: 0.25rem;
+  border-radius: 0.4rem;
+  box-shadow: none;
+}
+
+.playing-card.small .corner {
+  font-size: 0.85rem;
+}
+
+.playing-card.small.joker .corner {
+  font-size: 0.55rem;
+}
+
+.playing-card.small::after {
+  right: 0.25rem;
+  bottom: 0.2rem;
+  font-size: 1.05rem;
+}
+
+.table .move {
+  margin: 0 0 0.75rem;
+  padding: 0.75rem 0.9rem 0.25rem;
+  border: 1px solid var(--seat-line);
+  border-radius: 0.9rem;
+  background: var(--seat);
+}
+
+.table .move h2 {
+  margin: 0 0 0.25rem;
+}
+
+.table button {
+  color: var(--table-ink);
+  background: transparent;
+  border-color: #3d5a4b;
+  border-radius: 0.6rem;
+}
+
+.table button.primary {
+  color: #1b1407;
+  background: var(--gold);
+  border-color: var(--gold);
+}
+
+.table .choices button[aria-pressed="true"] {
+  border-color: var(--theirs);
+  background: rgba(232, 146, 90, 0.15);
+  box-shadow: inset 0 0 0 1px var(--theirs);
+}
+
+.table .actions {
+  margin: 0.6rem 0;
+}
+
+.table button .card {
+  color: inherit;
+}
+
+.table button.primary .card.red {
+  color: #8f1414;
+}
+
+/* The cards an opponent may be asked for: a row per set, each card a small playing card. */
+.pick-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+  margin: 0.4rem 0;
+}
+
+.pick-set {
+  flex: 0 0 9rem;
+  font-size: 0.8rem;
+  color: var(--table-quiet);
+}
+
+.pick-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.table button.card-button {
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0.45rem;
+  background: none;
+}
+
+.table button.card-button[aria-pressed="true"] .playing-card {
+  border: 3px solid var(--gold);
+  box-shadow: 0 0 0 3px rgba(244, 213, 141, 0.3);
+}
+
+.table button.card-button:disabled {
+  opacity: 0.6;
+}
+
+@container (max-width: 44rem) {
+  .playing-card {
+    width: 2.9rem;
+    height: 4.1rem;
+    padding: 0.25rem 0.3rem;
+  }
+
+  .playing-card .corner {
+    font-size: 0.85rem;
+  }
+
+  .playing-card.joker .corner {
+    font-size: 0.55rem;
+  }
+
+  .playing-card::after {
+    font-size: 1.15rem;
+  }
+
+  .fan {
+    padding-right: 0.9rem;
+  }
+
+  .fan .playing-card {
+    margin-right: -0.9rem;
+  }
+
+  .hand {
+    gap: 0.6rem 0.9rem;
+  }
+
+  .hand .set-name {
+    font-size: 0.68rem;
+    max-width: 6.5rem;
+  }
+
+  .pick-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.2rem;
+  }
+
+  .pick-set {
+    flex: none;
+  }
 }

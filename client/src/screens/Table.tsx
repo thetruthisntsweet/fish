@@ -34,7 +34,7 @@ import { NARROW, WIDE, arrowPath, percent, slotOf, type Layout } from "../game/l
 import type { Rejected } from "../generated/Rejected.ts";
 import type { ClientMessage, Notice } from "../game/connection.ts";
 import { Actions } from "./Actions.tsx";
-import { CardFace } from "./CardFace.tsx";
+import { CardFace, PlayingCard } from "./CardFace.tsx";
 import { Countdown, CountdownRing } from "./Countdown.tsx";
 
 type Timer = Update["timers"][number];
@@ -156,8 +156,10 @@ export function Table({ update, drawn, rejected = null, send = () => false }: Pr
         </div>
       </div>
 
-      <Actions update={update} rejected={rejected} send={send} />
-      <Hand cards={view.hand} />
+      <div className="table-lower">
+        <Hand cards={view.hand} />
+        <Actions update={update} rejected={rejected} send={send} />
+      </div>
     </div>
   );
 }
@@ -230,10 +232,11 @@ function LatestEvent({ own, event }: { own: Seat; event: LastEvent }) {
   );
 }
 
+/** The player's own hand, as playing cards grouped by set, each set named under its cards. */
 function Hand({ cards }: { cards: readonly Card[] }) {
   const sets = [...new Set(cards.map(setOf))];
   return (
-    <section aria-label="Your hand">
+    <section className="hand-area" aria-label="Your hand">
       <h2>Your hand</h2>
       {cards.length === 0 ? (
         <p className="quiet">You have no cards.</p>
@@ -242,11 +245,11 @@ function Hand({ cards }: { cards: readonly Card[] }) {
           {sets.map((set) => (
             <li key={set}>
               <span className="set-name">{setLabel(set)}</span>
-              <span className="cards">
+              <span className="fan">
                 {cards
                   .filter((card) => setOf(card) === set)
                   .map((card) => (
-                    <CardFace key={card} card={card} />
+                    <PlayingCard key={card} card={card} />
                   ))}
               </span>
             </li>
