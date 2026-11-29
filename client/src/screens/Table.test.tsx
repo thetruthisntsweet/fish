@@ -97,9 +97,11 @@ test("a call's result shows where all six cards were (R.2.3)", () => {
     within(screen.getByRole("list", { name: "Where the cards were" })).getAllByRole("listitem"),
   ).toHaveLength(6);
   expect(screen.getByLabelText("Score")).toHaveTextContent("Your team 1 · Other team 0");
-  expect(screen.getByRole("region", { name: "Sets scored" })).toHaveTextContent(
-    "Low clubs (2–7): your team",
-  );
+  const tiles = within(screen.getByRole("list", { name: "Sets scored" })).getAllByRole("listitem");
+  expect(tiles).toHaveLength(9);
+  expect(tiles[0]).toHaveTextContent("Low clubs (2–7): your team");
+  expect(tiles[0]).toHaveClass("ours");
+  expect(tiles[1]).toHaveTextContent("Low diamonds (2–7): not scored yet");
 });
 
 test("a window says a call was declared, and shows only the player's own declaration", () => {
@@ -125,6 +127,8 @@ test("the turn timer runs at the current player's seat, from the server's figure
   expect(within(current as HTMLElement).getByRole("timer", { name: "Turn" })).toHaveTextContent(
     "60s",
   );
+  expect((current as HTMLElement).querySelector("svg.ring")).not.toBeNull(); // the ring, hidden
+  expect(screen.getAllByRole("timer")).toHaveLength(1);
   act(() => {
     vi.advanceTimersByTime(50_250);
   });
@@ -145,5 +149,66 @@ test("the turn timer runs at the current player's seat, from the server's figure
 test("an empty hand says so", () => {
   render(<Table update={update({ hand: [], hand_sizes: [9, 0, 9, 9, 9, 9] })} />);
   expect(screen.getByText("You have no cards.")).toBeInTheDocument();
-  expect(screen.queryByRole("region", { name: "Sets scored" })).toBeNull();
+});
+
+test("every set has a tile, marked by the team that scored it (R.2.2)", () => {
+  render(
+    <Table update={update({ scored_by: [null, 0, null, null, 1, null, null, null, null] })} />,
+  );
+  const tiles = within(screen.getByRole("list", { name: "Sets scored" })).getAllByRole("listitem");
+  expect(tiles.map((tile) => tile.className)).toEqual([
+    "tile open",
+    "tile ours",
+    "tile open",
+    "tile open",
+    "tile theirs",
+    "tile open",
+    "tile open",
+    "tile open",
+    "tile open",
+  ]);
+  expect(tiles[4]).toHaveTextContent("High clubs (9–A): the other team");
+  expect(tiles.map((tile) => tile.querySelector("[aria-hidden]")?.textContent)).toEqual([
+    "L♣",
+    "L♦",
+    "L♥",
+    "L♠",
+    "H♣",
+    "H♦",
+    "H♥",
+    "H♠",
+    "8J",
+  ]);
+});
+
+test("an ask is drawn as an arrow from asker to target; nothing else is", () => {
+  const ask = update({
+    last_event: { type: "AskEvent", number: 0, asker: 4, target: 1, card: 0, success: false },
+  });
+  const { rerender, container } = render(<Table update={ask} />);
+  const arrows = container.querySelectorAll("svg.arrow");
+  expect([...arrows].map((arrow) => arrow.getAttribute("data-arrow"))).toEqual([
+    "far-middle near",
+    "far-middle near",
+  ]);
+  expect([...arrows].every((arrow) => arrow.getAttribute("aria-hidden") === "true")).toBe(true);
+  expect(screen.getByText("Not there")).toBeInTheDocument();
+  rerender(
+    <Table update={update({ last_event: { type: "ChoiceEvent", number: 3, team: 0, seat: 1 } })} />,
+  );
+  expect(container.querySelectorAll("svg.arrow")).toHaveLength(0);
+});
+
+test("the seats sit around the table from the player's side", () => {
+  render(<Table update={update({}, { bots: [] })} />);
+  const place = (name: string) => {
+    const seat = screen.getByText(name).closest("li") as HTMLElement;
+    return [seat.style.getPropertyValue("--wide-x"), seat.style.getPropertyValue("--wide-y")];
+  };
+  expect(place("Opponent 4")[0]).toBe("18.23%");
+  expect(place("Opponent 5")[0]).toBe("50%");
+  expect(place("Opponent 6")[0]).toBe("81.77%");
+  expect(place("Teammate 1")[0]).toBe("11.46%");
+  expect(place("Teammate 3")[0]).toBe("88.54%");
+  expect(place("You")).toEqual(["50%", "88.85%"]);
 });
