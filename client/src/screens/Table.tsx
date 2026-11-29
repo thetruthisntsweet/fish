@@ -19,6 +19,7 @@ import {
   teammates,
   type Card,
   type Seat,
+  type SetId,
 } from "../game/cards.ts";
 import {
   callHolders,
@@ -233,6 +234,19 @@ function LatestEvent({ own, event }: { own: Seat; event: LastEvent }) {
 }
 
 /** The player's own hand, as playing cards grouped by set, each set named under its cards. */
+// A set's name with its range kept on one line, so "High diamonds (9–A)" never breaks
+// inside "(9–A)" under a narrow fan.
+function SetName({ set }: { set: SetId }) {
+  const label = setLabel(set);
+  const open = label.indexOf(" (");
+  if (open < 0) return <span className="set-name">{label}</span>;
+  return (
+    <span className="set-name">
+      {label.slice(0, open)} <span className="nowrap">{label.slice(open + 1)}</span>
+    </span>
+  );
+}
+
 function Hand({ cards }: { cards: readonly Card[] }) {
   const sets = [...new Set(cards.map(setOf))];
   return (
@@ -244,7 +258,7 @@ function Hand({ cards }: { cards: readonly Card[] }) {
         <ul className="hand">
           {sets.map((set) => (
             <li key={set}>
-              <span className="set-name">{setLabel(set)}</span>
+              <SetName set={set} />
               <span className="fan">
                 {cards
                   .filter((card) => setOf(card) === set)

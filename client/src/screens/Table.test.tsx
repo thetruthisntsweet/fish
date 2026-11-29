@@ -56,6 +56,14 @@ test("the player's hand, as playing cards set by set, red cards marked", () => {
   expect(card("Red joker")).toHaveClass("red");
   expect(card("10♥")).toHaveAttribute("data-pip", "♥"); // drawn by the stylesheet, not read
   expect(card("Red joker")).toHaveAttribute("data-pip", "★");
+  // A set's range stays on one line under a narrow fan; names without one are left whole.
+  expect([...region.querySelectorAll(".set-name .nowrap")].map((s) => s.textContent)).toEqual([
+    "(2–7)",
+    "(2–7)",
+    "(2–7)",
+    "(9–A)",
+    "(9–A)",
+  ]);
 });
 
 test("only the most recent event is shown, never an earlier one (R.2.2, R.2.5)", () => {

@@ -590,7 +590,7 @@ button.danger {
 }
 
 /* What happened last and what the game waits for, in the middle of the felt. */
-.now {
+.table .now {
   position: absolute;
   left: 50%;
   top: 50%;
@@ -606,15 +606,15 @@ button.danger {
   line-height: 1.4;
 }
 
-.now p {
+.table .now p {
   margin: 0 0 0.35rem;
 }
 
-.now p:last-child {
+.table .now p:last-child {
   margin-bottom: 0;
 }
 
-.now .quiet {
+.table .now .quiet {
   color: var(--table-quiet);
 }
 
@@ -622,11 +622,11 @@ button.danger {
   font-weight: 600;
 }
 
-.now .countdown {
+.table .now .countdown {
   color: var(--gold);
 }
 
-.now .countdown.low {
+.table .now .countdown.low {
   color: #ff8a80;
 }
 
@@ -756,7 +756,7 @@ button.danger {
     display: block;
   }
 
-  .now {
+  .table .now {
     top: 42%;
     width: 68%;
     max-width: none;
@@ -892,6 +892,17 @@ button .card {
 }
 
 /* After a game: how it ended, above the question or the lobby. */
+.ending {
+  margin: 1rem 0 0;
+  padding: 0.6rem 0.9rem;
+  border-radius: 0.5rem;
+  background: var(--notice);
+}
+
+.ending p:last-child {
+  margin-bottom: 0;
+}
+
 .ending h2 {
   margin-top: 0;
 }
@@ -950,6 +961,10 @@ button .card {
   display: flex;
   flex-direction: column-reverse;
   gap: 0.35rem;
+}
+
+.hand .set-name .nowrap {
+  white-space: nowrap;
 }
 
 .hand .set-name {
@@ -1161,13 +1176,13 @@ button .card {
 /* Calls, choices and votes at the table (D134): the same steps and buttons as before, in the
    table's colours. The middle box says when a call has been declared (R.8.3) and when a call
    is being assigned, and the panel that needs the player's answer stands out. */
-.now.phase-window,
-.now.phase-assign {
+.table .now.phase-window,
+.table .now.phase-assign {
   border: 2px solid var(--gold);
 }
 
-.now.phase-choose,
-.now.phase-vote {
+.table .now.phase-choose,
+.table .now.phase-vote {
   border-color: rgba(90, 169, 230, 0.6);
 }
 
