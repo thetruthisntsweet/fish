@@ -1333,6 +1333,18 @@ button .card {
   .table .actions {
     margin: 0.2rem 0 0.4rem;
   }
+
+  /* On a phone whose browser bars leave a short screen, the button that asks stays in view at
+     the bottom however long the picker runs, on a bar the cards pass under. Nothing moves: it
+     is simply drawn there. */
+  .ask-move .actions {
+    position: sticky;
+    bottom: 0;
+    margin: 0 -0.7rem;
+    padding: 0.4rem 0.7rem 0.5rem;
+    background: var(--seat);
+    border-radius: 0 0 0.9rem 0.9rem;
+  }
 }
 
 /* On a phone the page around the table gives up its room: the heading stays for screen readers. */

@@ -61,8 +61,10 @@ PHONE: Final[ViewportSize] = {"width": 390, "height": 664}
 ASKING_SCREENS: Final[list[ViewportSize]] = [
     {"width": 1280, "height": 800},
     {"width": 390, "height": 844},
+    PHONE,
 ]
-"""A laptop's screen and a phone's whole screen, on which an ask needs no scrolling (D134)."""
+"""A laptop's screen, a phone's whole screen and a phone with its browser bars showing, on
+which an ask needs no scrolling (D134)."""
 
 type Site = tuple[str, MemoryMailer, Engine]
 
@@ -600,8 +602,9 @@ def test_every_update_is_on_the_page_before_the_next_message_is_read(
 def test_an_ask_needs_no_scrolling_on_a_laptop_or_a_phone(site: Site, browser: Browser) -> None:
     """D134: at a laptop's 1280 by 800 and a phone's 390 by 844, the player whose turn it is
     sees the latest event, the opponents to ask, every card they may ask for and the button
-    that asks, all without scrolling. Response times set the bots' delays (R.8.8), so a scroll
-    that depends on the screen must not be part of an ask."""
+    that asks, all without scrolling; on a phone with its browser bars showing, all but the
+    picker's last lines. Response times set the bots' delays (R.8.8), so a scroll that depends
+    on the screen should not be part of an ask."""
     base, mail, _ = site
     pages = [sign_up(browser, base, mail, f"asker{i}@example.org") for i in range(6)]
     pages[0].get_by_role("button", name="Make a room for friends").click()
@@ -622,10 +625,13 @@ def test_an_ask_needs_no_scrolling_on_a_laptop_or_a_phone(site: Site, browser: B
         must_show = [
             asker.get_by_role("region", name="Now"),
             *asking.get_by_role("button", name=re.compile(r"^Opponent ")).all(),
-            *asking.get_by_role("group").get_by_role("button").all(),
             confirm,
         ]
-        assert len(must_show) > 5
+        if screen != PHONE:
+            # With the bars showing, the picker's last lines may run under the bar that holds
+            # the button; the button itself stays in view.
+            must_show += asking.get_by_role("group").get_by_role("button").all()
+        assert len(must_show) > 3
         for item in must_show:
             box = item.bounding_box()
             assert box is not None
