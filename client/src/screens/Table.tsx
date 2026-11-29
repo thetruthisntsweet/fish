@@ -137,7 +137,7 @@ export function Table({ update, drawn, rejected = null, send = () => false }: Pr
             {teammates(own).map(seat)}
           </ul>
 
-          <section className="now" aria-label="Now">
+          <section className={`now phase-${view.phase}`} aria-label="Now">
             {view.last_event !== null && <LatestEvent own={own} event={view.last_event} />}
             <p className="phase" role="status">
               {phaseSentence(view)}

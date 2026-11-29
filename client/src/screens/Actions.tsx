@@ -230,6 +230,7 @@ function SetChoice({
       <div className="actions">
         <button
           type="button"
+          className="call-open"
           disabled={disabled}
           onClick={() => {
             setOpen(true);
@@ -241,7 +242,7 @@ function SetChoice({
     );
   }
   return (
-    <section className="move" aria-label={title}>
+    <section className="move set-move" aria-label={title}>
       <h2>{title}</h2>
       {hint !== undefined && <p className="quiet">{hint}</p>}
       <div className="choices">
@@ -309,7 +310,7 @@ function Assign({
   );
   const complete = holders.every((holder) => holder !== null);
   return (
-    <section className="move" aria-label="Assign your call">
+    <section className="move assign-move" aria-label="Assign your call">
       <h2>Who holds each card of {setLabel(set)}?</h2>
       <div className="assign" role="presentation">
         <div className="assign-row assign-head" aria-hidden="true">
@@ -325,7 +326,7 @@ function Assign({
             role="group"
             aria-label={`Who holds the ${cardLabel(card)}`}
           >
-            <CardFace card={card} />
+            <PlayingCard card={card} small />
             {mates.map((mate) => (
               <button
                 key={mate}
@@ -377,7 +378,7 @@ function Nominate({
   onNominate: (seat: Seat) => void;
 }) {
   return (
-    <section className="move" aria-label={vote ? "Vote" : "Choose"}>
+    <section className="move nominate-move" aria-label={vote ? "Vote" : "Choose"}>
       <h2>{vote ? "Vote for who takes the turn" : "Who takes the turn?"}</h2>
       {ownVote !== null && <p className="quiet">You voted for {seatName(own, ownVote)}.</p>}
       <div className="choices">

@@ -1157,3 +1157,59 @@ button .card {
     flex: none;
   }
 }
+
+/* Calls, choices and votes at the table (D134): the same steps and buttons as before, in the
+   table's colours. The middle box says when a call has been declared (R.8.3) and when a call
+   is being assigned, and the panel that needs the player's answer stands out. */
+.now.phase-window,
+.now.phase-assign {
+  border: 2px solid var(--gold);
+}
+
+.now.phase-choose,
+.now.phase-vote {
+  border-color: rgba(90, 169, 230, 0.6);
+}
+
+.table button.call-open {
+  color: #bfe0fa;
+  border-color: var(--ours);
+}
+
+.table .set-move,
+.table .nominate-move {
+  border-color: var(--ours);
+}
+
+.table .assign-move {
+  border: 2px solid var(--gold);
+}
+
+.table .set-move .choices button[aria-pressed="true"],
+.table .nominate-move .choices button[aria-pressed="true"] {
+  border-color: var(--ours);
+  background: rgba(90, 169, 230, 0.18);
+  box-shadow: inset 0 0 0 1px var(--ours);
+}
+
+.table .assign-row {
+  grid-template-columns: 3rem repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin-bottom: 0.4rem;
+}
+
+.table .assign-head {
+  color: var(--table-quiet);
+}
+
+.table .assign-row button {
+  min-height: 2.75rem;
+  color: var(--gold);
+  font-size: 1.2rem;
+}
+
+.table .assign-row button[aria-pressed="true"] {
+  border-color: var(--gold);
+  background: rgba(244, 213, 141, 0.14);
+  box-shadow: inset 0 0 0 1px var(--gold);
+}

@@ -117,6 +117,7 @@ test("a window says a call was declared, and shows only the player's own declara
     />,
   );
   expect(screen.getByRole("status")).toHaveTextContent("A call has been declared.");
+  expect(screen.getByRole("region", { name: "Now" })).toHaveClass("phase-window"); // stands out
   expect(screen.getByText("You declared Low hearts (2–7).")).toBeInTheDocument();
   expect(screen.getByRole("timer", { name: "Call window" })).toHaveTextContent("1s");
 });

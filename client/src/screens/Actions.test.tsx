@@ -95,6 +95,7 @@ test("assigning a call: the player's own cards start with them, and all six are 
   const row = (card: string) =>
     within(screen.getByRole("group", { name: `Who holds the ${card}` }));
   expect(row("2♣").getByRole("button", { name: "You" })).toHaveAttribute("aria-pressed", "true");
+  expect(row("4♣").getByText("4♣").closest(".playing-card")).not.toBeNull();
   expect(row("3♣").getByRole("button", { name: "You" })).toHaveAttribute("aria-pressed", "true");
   fireEvent.click(row("4♣").getByRole("button", { name: "Teammate 1" }));
   fireEvent.click(row("5♣").getByRole("button", { name: "Teammate 1" }));
