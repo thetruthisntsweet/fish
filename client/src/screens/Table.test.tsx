@@ -222,5 +222,5 @@ test("the seats sit around the table from the player's side", () => {
   expect(place("Opponent 6")[0]).toBe("81.77%");
   expect(place("Teammate 1")[0]).toBe("11.46%");
   expect(place("Teammate 3")[0]).toBe("88.54%");
-  expect(place("You")).toEqual(["50%", "88.85%"]);
+  expect(place("You")).toEqual(["50%", "90.32%"]);
 });

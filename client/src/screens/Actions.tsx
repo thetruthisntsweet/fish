@@ -139,7 +139,7 @@ function Ask({
   const cards = target === null ? [] : (asks.get(target) ?? []);
   const sets = [...new Set(cards.map(setOf))];
   return (
-    <section className="move" aria-label="Ask for a card">
+    <section className="move ask-move" aria-label="Ask for a card">
       <h2>Ask for a card</h2>
       <p className="quiet">Whom do you ask?</p>
       <div className="choices">
@@ -161,12 +161,9 @@ function Ask({
       {target !== null && (
         <>
           <p className="quiet">For which card?</p>
-          {sets.map((set) => (
-            <div key={set} className="pick-row" role="group" aria-label={setLabel(set)}>
-              <span className="pick-set" aria-hidden="true">
-                {setLabel(set)}
-              </span>
-              <span className="pick-cards">
+          <div className="pick">
+            {sets.map((set) => (
+              <span key={set} className="pick-set" role="group" aria-label={setLabel(set)}>
                 {cards
                   .filter((c) => setOf(c) === set)
                   .map((c) => (
@@ -184,8 +181,8 @@ function Ask({
                     </button>
                   ))}
               </span>
-            </div>
-          ))}
+            ))}
+          </div>
         </>
       )}
       {target !== null && card !== null && (

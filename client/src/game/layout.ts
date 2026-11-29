@@ -1,6 +1,9 @@
 // Where each seat sits on the table (D134), from the player's own seat: the other team's three
 // along the far side, the player's teammates to the left and right, and the player at the near
-// side. One layout for a wide table and one for a narrow one (a phone); the stylesheet picks
+// side. On a narrow table (a phone, or a felt with the ask panel beside it on a small laptop) the
+// player's team sits in one row along the near side, so the felt stays short enough to leave
+// the ask panel on screen and wide enough apart for the latest event between the rows. One
+// layout for a wide table and one for a narrow one; the stylesheet picks
 // between them by the table's width, and the ask arrow is drawn from the same numbers, so the
 // two always agree. Nothing here decides a rule; it only places what the update holds.
 import { opponents, teammates, type Seat } from "./cards.ts";
@@ -24,30 +27,30 @@ export interface Layout {
 
 export const WIDE: Layout = {
   width: 960,
-  height: 520,
+  height: 620,
   slots: {
-    "far-left": { x: 175, y: 92 },
-    "far-middle": { x: 480, y: 50 },
-    "far-right": { x: 785, y: 92 },
-    left: { x: 110, y: 275 },
-    right: { x: 850, y: 275 },
-    near: { x: 480, y: 462 },
+    "far-left": { x: 175, y: 100 },
+    "far-middle": { x: 480, y: 55 },
+    "far-right": { x: 785, y: 100 },
+    left: { x: 110, y: 330 },
+    right: { x: 850, y: 330 },
+    near: { x: 480, y: 560 },
   },
   seat: { x: 80, y: 30 },
 };
 
 export const NARROW: Layout = {
   width: 320,
-  height: 470,
+  height: 280,
   slots: {
-    "far-left": { x: 54, y: 58 },
-    "far-middle": { x: 160, y: 42 },
-    "far-right": { x: 266, y: 58 },
-    left: { x: 54, y: 340 },
-    right: { x: 266, y: 340 },
-    near: { x: 160, y: 410 },
+    "far-left": { x: 54, y: 31 },
+    "far-middle": { x: 160, y: 31 },
+    "far-right": { x: 266, y: 31 },
+    left: { x: 54, y: 249 },
+    right: { x: 266, y: 249 },
+    near: { x: 160, y: 249 },
   },
-  seat: { x: 50, y: 36 },
+  seat: { x: 50, y: 29 },
 };
 
 const FAR: readonly Slot[] = ["far-left", "far-middle", "far-right"];
@@ -73,27 +76,18 @@ export function percent(layout: Layout, slot: Slot): { x: string; y: string } {
   return { x: round((100 * x) / layout.width), y: round((100 * y) / layout.height) };
 }
 
-function along(p0: Point, p1: Point, p2: Point, t: number): Point {
-  const u = 1 - t;
-  return {
-    x: u * u * p0.x + 2 * u * t * p1.x + t * t * p2.x,
-    y: u * u * p0.y + 2 * u * t * p1.y + t * t * p2.y,
-  };
-}
-
-function inside(point: Point, centre: Point, half: Point): boolean {
-  return Math.abs(point.x - centre.x) < half.x && Math.abs(point.y - centre.y) < half.y;
-}
-
 /** The arrow for an ask, as an SVG path in the layout's units: a curve from the asker's seat
  * that bows away from the middle of the table, where the latest event is written, and ends at
- * the edge of the target's seat, where the arrowhead goes. */
+ * the middle of the target seat's edge that faces the asker, where the arrowhead goes. Ending
+ * there, not at a corner, keeps the arrowhead clear of the seats beside the target's. */
 export function arrowPath(layout: Layout, from: Slot, to: Slot): string {
   const start = layout.slots[from];
-  const end = layout.slots[to];
-  const middle = { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 };
-  const length = Math.hypot(end.x - start.x, end.y - start.y);
-  let normal = { x: -(end.y - start.y) / length, y: (end.x - start.x) / length };
+  const target = layout.slots[to];
+  const side = start.y < target.y ? -1 : 1;
+  const tip = { x: target.x, y: target.y + side * (layout.seat.y + 6) };
+  const middle = { x: (start.x + tip.x) / 2, y: (start.y + tip.y) / 2 };
+  const length = Math.hypot(tip.x - start.x, tip.y - start.y);
+  let normal = { x: -(tip.y - start.y) / length, y: (tip.x - start.x) / length };
   const centre = { x: layout.width / 2, y: layout.height / 2 };
   const outward = (middle.x - centre.x) * normal.x + (middle.y - centre.y) * normal.y;
   if (outward < 0) {
@@ -101,17 +95,6 @@ export function arrowPath(layout: Layout, from: Slot, to: Slot): string {
   }
   const bow = 0.3 * length;
   const control = { x: middle.x + bow * normal.x, y: middle.y + bow * normal.y };
-  const margin = { x: layout.seat.x + 6, y: layout.seat.y + 6 };
-  let t = 1;
-  while (t > 0.5 && inside(along(start, control, end, t), end, margin)) {
-    t -= 0.01;
-  }
-  // The curve from 0 to t has its control point a fraction t of the way to the full one.
-  const cut = {
-    x: start.x + t * (control.x - start.x),
-    y: start.y + t * (control.y - start.y),
-  };
-  const tip = along(start, control, end, t);
   const n = (value: number) => String(Math.round(value));
-  return `M ${n(start.x)} ${n(start.y)} Q ${n(cut.x)} ${n(cut.y)} ${n(tip.x)} ${n(tip.y)}`;
+  return `M ${n(start.x)} ${n(start.y)} Q ${n(control.x)} ${n(control.y)} ${n(tip.x)} ${n(tip.y)}`;
 }

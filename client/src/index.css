@@ -284,7 +284,7 @@ button.danger {
    the seats carry as --wide-x and so on, and the ask arrow is drawn from the same numbers.
    Nothing moves: every part appears with the update that brings it (T3.7). */
 .site:has(.table) {
-  max-width: 64rem;
+  max-width: 76rem;
 }
 
 .panel:has(.table) {
@@ -409,7 +409,7 @@ button.danger {
 /* The felt: an oval with a wooden rim, seats placed on it by percentage. */
 .felt {
   position: relative;
-  aspect-ratio: 960 / 520;
+  aspect-ratio: 960 / 620;
 }
 
 .felt::before {
@@ -696,16 +696,21 @@ button.danger {
   white-space: nowrap;
 }
 
-/* The narrow table: seats stacked, the latest event across the middle. */
-@container (max-width: 44rem) {
+/* The narrow felt, on a phone or beside the ask panel on a small laptop: the other team in a
+   row along the far side, the player's team in a row along the near side, the latest event
+   between them. Seats are small and the felt short, so the ask panel under it fits on a
+   phone's screen. */
+@container (max-width: 68rem) {
   .felt {
-    aspect-ratio: 320 / 470;
+    aspect-ratio: 320 / 280;
+    max-width: 30rem;
+    margin: 0 auto;
   }
 
   .felt::before {
-    inset: 8% 2% 4%;
-    border-radius: 40%;
-    border-width: 0.6rem;
+    inset: 9% 1% 9%;
+    border-radius: 45%;
+    border-width: 0.5rem;
   }
 
   .seat {
@@ -713,16 +718,60 @@ button.danger {
     top: var(--narrow-y);
     width: 31%;
     flex-direction: column;
-    gap: 0.2rem;
-    padding: 0.4rem 0.3rem;
+    gap: 0.1rem;
+    padding: 0.25rem 0.2rem 0.3rem;
     text-align: center;
-    font-size: 0.78rem;
+    font-size: 0.72rem;
+    line-height: 1.2;
+  }
+
+  .seat.current {
+    box-shadow: 0 0 0 3px rgba(244, 213, 141, 0.15);
   }
 
   .avatar {
-    width: 1.9rem;
-    height: 1.9rem;
-    font-size: 0.85rem;
+    width: 1.45rem;
+    height: 1.45rem;
+    font-size: 0.75rem;
+  }
+
+  .ring {
+    inset: -0.22rem;
+    width: calc(100% + 0.44rem);
+    height: calc(100% + 0.44rem);
+  }
+
+  .seat-line {
+    font-size: 0.68rem;
+    gap: 0 0.3rem;
+  }
+
+  .badge {
+    font-size: 0.6rem;
+    padding: 0 0.2rem;
+  }
+
+  /* The time left sits on the corner of the seat's edge facing the middle, so the seat stays
+     two lines and the ask arrow, which ends at the middle of that edge, stays clear of it. */
+  .seat .countdown {
+    position: absolute;
+    right: -0.3rem;
+    top: -0.6rem;
+    padding: 0 0.3rem;
+    border-radius: 0.5rem;
+    font-size: 0.68rem;
+    color: var(--room);
+    background: var(--gold);
+  }
+
+  .seat.opponent .countdown {
+    top: auto;
+    bottom: -0.6rem;
+  }
+
+  .seat .countdown.low {
+    color: var(--room);
+    background: #ff8a80;
   }
 
   .seat-text {
@@ -743,7 +792,7 @@ button.danger {
 
   .tile {
     min-width: 1.75rem;
-    height: 1.6rem;
+    height: 1.45rem;
     padding: 0 0.2rem;
     font-size: 0.72rem;
   }
@@ -757,11 +806,20 @@ button.danger {
   }
 
   .table .now {
-    top: 42%;
-    width: 68%;
-    max-width: none;
-    padding: 0.55rem 0.6rem;
-    font-size: 0.85rem;
+    width: 74%;
+    max-width: 22rem;
+    padding: 0.4rem 0.55rem;
+    font-size: 0.8rem;
+    line-height: 1.3;
+  }
+
+  .table .now p {
+    margin-bottom: 0.2rem;
+  }
+
+  /* The sentence names the card and the answer; the picture of it is left out here. */
+  .asked {
+    display: none;
   }
 
   .holders {
@@ -780,6 +838,36 @@ button.danger {
     min-width: 1.6rem;
     padding: 0 0.1rem;
     font-size: 0.75rem;
+  }
+
+  .holder {
+    font-size: 0.66rem;
+  }
+
+  .tiles {
+    gap: 0.2rem;
+  }
+}
+
+/* A small phone: the latest event's text is smaller, and while it shows a call's six holders the
+   felt is a little taller, so they fit between the rows of seats. (No arrow is drawn for a
+   call, so nothing on the felt depends on its exact shape then.) */
+@container (max-width: 21rem) {
+  .felt:has(.holders) {
+    aspect-ratio: 320 / 355;
+  }
+
+  .table .now {
+    width: 80%;
+    font-size: 0.72rem;
+  }
+
+  .holder {
+    font-size: 0.6rem;
+  }
+
+  .holders .card {
+    font-size: 0.68rem;
   }
 }
 
@@ -915,31 +1003,64 @@ button .card {
   overflow-wrap: anywhere;
 }
 
-/* Below the felt (D134): the player's hand as playing cards, set by set, and beside it on a
-   wide table, or under it on a narrow one, what the player can do. Buttons here are drawn in
-   the table's colours. A playing card's large suit sign is drawn here, with empty alternative
-   text so a screen reader reads the card once ("10♥"); a browser that does not know that
-   syntax keeps the first line and shows it. */
-.table-lower {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 1rem 1.5rem;
-  margin-top: 0.9rem;
+/* Beside the felt on a wide table, under it on a narrow one (D134): first what the player can
+   do, then the player's hand as playing cards, set by set. The ask panel's opponents, cards and
+   confirm button stay on the screen without scrolling at a laptop's 1280×800 and a phone's
+   390×844 (a browser test holds this). Buttons here are drawn in the table's colours. A playing
+   card's large suit sign is drawn here, with empty alternative text so a screen reader reads
+   the card once ("10♥"); a browser that does not know that syntax keeps the first line and
+   shows it. */
+.table-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 23rem;
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "top side"
+    "hand side";
+  gap: 0.9rem 1.25rem;
+  align-items: start;
 }
 
-.hand-area {
-  flex: 1 1 22rem;
-  min-width: 0;
+.table-top {
+  grid-area: top;
+}
+
+/* A wrapper for the narrow table's order only; on a wide table its two parts take their own
+   places in the grid. */
+.table-lower {
+  display: contents;
 }
 
 .table-lower .moves {
-  flex: 1 1 20rem;
+  grid-area: side;
   min-width: 0;
+}
+
+.hand-area {
+  grid-area: hand;
+  min-width: 0;
+}
+
+.table-lower .choices button {
+  padding: 0.4rem 0.6rem;
+  font-size: 0.92rem;
 }
 
 .table-lower .moves:empty {
   display: none;
+}
+
+@container (max-width: 56rem) {
+  .table-layout {
+    display: block;
+  }
+
+  .table-lower {
+    display: flex;
+    flex-direction: column;
+    margin-top: 0.45rem;
+    gap: 0.6rem;
+  }
 }
 
 .hand {
@@ -1025,7 +1146,7 @@ button .card {
 
 .playing-card.small {
   width: 2.7rem;
-  height: 3.7rem;
+  height: 3.3rem;
   padding: 0.25rem;
   border-radius: 0.4rem;
   box-shadow: none;
@@ -1088,24 +1209,21 @@ button .card {
   color: #8f1414;
 }
 
-/* The cards an opponent may be asked for: a row per set, each card a small playing card. */
-.pick-row {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem 0.75rem;
-  margin: 0.4rem 0;
+/* The cards an opponent may be asked for, small playing cards set after set, wrapping as space
+   allows (a set's cards may wrap too, so a hand of many sets still fits); a wider gap marks
+   where one set ends. */
+.pick {
+  line-height: 0;
+  margin: 0.3rem 0 0.4rem;
 }
 
 .pick-set {
-  flex: 0 0 9rem;
-  font-size: 0.8rem;
-  color: var(--table-quiet);
+  margin-right: 0.6rem;
 }
 
-.pick-cards {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
+.pick .card-button {
+  margin: 0 0.3rem 0.35rem 0;
+  vertical-align: top;
 }
 
 .table button.card-button {
@@ -1126,7 +1244,7 @@ button .card {
   opacity: 0.6;
 }
 
-@container (max-width: 44rem) {
+@container (max-width: 56rem) {
   .playing-card {
     width: 2.9rem;
     height: 4.1rem;
@@ -1162,14 +1280,93 @@ button .card {
     max-width: 6.5rem;
   }
 
-  .pick-row {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.2rem;
+  .playing-card.small {
+    width: 2.15rem;
+    height: 2.5rem;
+    padding: 0.15rem 0.2rem;
+    border-radius: 0.3rem;
   }
 
-  .pick-set {
-    flex: none;
+  .playing-card.small .corner {
+    font-size: 0.76rem;
+  }
+
+  .playing-card.small.joker .corner {
+    font-size: 0.48rem;
+  }
+
+  .playing-card.small::after {
+    right: 0.18rem;
+    bottom: 0.12rem;
+    font-size: 0.85rem;
+  }
+
+  .table .move {
+    padding: 0.55rem 0.7rem 0.15rem;
+    margin-bottom: 0;
+  }
+
+  .table .move p {
+    margin: 0.15rem 0;
+  }
+
+  /* The ask panel's title and its first question share a line. */
+  .ask-move h2,
+  .ask-move h2 + .quiet {
+    display: inline;
+  }
+
+  .ask-move h2 + .quiet {
+    margin-left: 0.5rem;
+  }
+
+  .table .choices {
+    gap: 0.4rem;
+    margin: 0.25rem 0 0.4rem;
+  }
+
+  .table-lower .choices button {
+    padding: 0.4rem 0.45rem;
+    font-size: 0.85rem;
+  }
+
+  .table .actions {
+    margin: 0.2rem 0 0.4rem;
+  }
+}
+
+/* On a phone the page around the table gives up its room: the heading stays for screen readers. */
+@media (max-width: 40rem) {
+  .site:has(.table) {
+    padding: 0.4rem 0.4rem 2rem;
+  }
+
+  .panel:has(.table) {
+    margin-top: 0;
+    padding: 0.4rem;
+  }
+
+  .panel:has(.table) > h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .table {
+    padding: 0.5rem;
+  }
+
+  .table-bar {
+    gap: 0.3rem 0.75rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .score strong {
+    font-size: 1rem;
   }
 }
 
