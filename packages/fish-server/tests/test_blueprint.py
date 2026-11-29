@@ -36,7 +36,7 @@ SETTINGS: Final = (
     "FISH_TABLES_OPEN",
 )
 """Settings a test clears first, so only the Blueprint's values count."""
-ADDRESS_PENDING: Final[set[str]] = {"fish-production"}
+ADDRESS_PENDING: Final[set[str]] = set()
 """Services whose own address is not yet verified, so whose `onrender.com` address is still on:
 Render switches it off only once the custom one works. Emptied by docs/runbooks/launch.md §1
 step 7, in the same change that adds `renderSubdomainPolicy: disabled`."""
