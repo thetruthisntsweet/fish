@@ -40,16 +40,19 @@ games started on or after `--since`, and prints the table in §3. It names no ga
 
 ## 3. From the pilot
 
-To be filled in from `python -m fish_server.mde --since 2026-12-01` in `fish-staging`'s Shell,
-on 6 or 7 December ([runbooks/pilot.md](runbooks/pilot.md) §4 step 4).
+From `python -m fish_server.mde --since 2026-12-01` in `fish-staging`'s Shell, on
+7 December 2026, before the study opened ([runbooks/pilot.md](runbooks/pilot.md) §4 step 4).
 
-Pilot games used:
+Pilot games used: 17 corpus games, all finished, started from 1 December 2026 (Eastern).
 
 | Primary metric | Proxy | Pilot value (SE) | MDE at 150 games | MDE at 1,000 games |
 |---|---|---|---|---|
-| RQ1 information gain | Layer 1 log loss | | | |
-| RQ2 mean leakage | hand-count policy, asks | | | |
-| RQ3 cross-play gap | win rate, team 0 | | | |
+| RQ1 information gain | Layer 1 log loss | 1.4766 (0.0148) | 0.0140 bits/card | 0.0054 bits/card |
+| RQ2 mean leakage | hand-count policy, asks | 0.2036 (0.0066) | 0.0062 bits/ask | 0.0024 bits/ask |
+| RQ3 cross-play gap | win rate, team 0 | 0.529 (17 finished) | 0.161 | 0.063 |
+
+Two-sided 5%, 80% power (z sum 2.802); game-level bootstrap, 10,000 resamples, seed 20261208.
+RQ3: two arms of that many finished games each.
 
 ## 4. When B2 and B3 exist
 
