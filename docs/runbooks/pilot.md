@@ -146,6 +146,9 @@ In this order:
 
 | Night | Tables | Completed games | What went wrong | By |
 |---|---|---|---|---|
+| Tue 1 Dec | 3 | 9 | Sanjeev |
+| Thu 3 Dec | 2 | 4 | Sanjeev |
+| Sat 5 Dec | 2 | 4 | Sanjeev |
 
 ## 6. What the pilot found
 
@@ -153,9 +156,9 @@ Filled in from the report on 6 or 7 December.
 
 | Figure | Value |
 |---|---|
-| Completed games (from 1 Dec) | |
-| Game length: median (interquartile range) | |
-| Share of game time in call windows | |
-| Response times: median by kind | |
-| Round trip: median (95th percentile) | |
-| Games with a bot handover / abandoned | |
+| Completed games (from 1 Dec) | 17 |
+| Game length: median (interquartile range) | 24.2 min (22.1 – 27.5) |
+| Share of game time in call windows | 0.6% |
+| Response times: median by kind | turn 8.2 s, press 5.5 s, assignment 12.1 s, choice 4.2 s |
+| Round trip: median (95th percentile) | 42 ms (113 ms) |
+| Games with a bot handover / abandoned | 0 / 0 |
