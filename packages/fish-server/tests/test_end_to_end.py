@@ -32,6 +32,7 @@ import uvicorn
 import websockets
 from sqlalchemy import Engine, create_engine, func, pool, select
 
+from fish_agents.delays import UNIFORM
 from fish_rules.action_index import encode
 from fish_rules.cards import SEATS, Seat, set_of, team_of
 from fish_rules.codec import action_from_data
@@ -47,7 +48,12 @@ from fish_server.corpus_export import export
 from fish_server.game import PING_US
 from fish_server.mailer import MemoryMailer, mailer
 from fish_server.protocol import PROTOCOL_VERSION
-from fish_server.settings import COHORT_SEED_VAR, CONSENT_VERSION_VAR, database_url
+from fish_server.settings import (
+    BOT_DELAYS_VAR,
+    COHORT_SEED_VAR,
+    CONSENT_VERSION_VAR,
+    database_url,
+)
 
 PRESS_ODDS = 0.04
 """A scripted player presses Call on a random set after this share of updates, besides
@@ -68,6 +74,9 @@ type Site = tuple[str, Callable[[], None], MemoryMailer]
 def app(server_env: str, monkeypatch: pytest.MonkeyPatch) -> Iterator[Engine]:
     monkeypatch.setenv(COHORT_SEED_VAR, "99")
     monkeypatch.delenv(CONSENT_VERSION_VAR, raising=False)
+    # These tests check the mechanics, not the study's table: a bot waits 1.5 to 4 seconds
+    # here, so a game with a handover stays short whatever BOT_DELAYS is (R.8.8).
+    monkeypatch.setenv(BOT_DELAYS_VAR, UNIFORM)
     engine = create_engine(database_url(), poolclass=pool.NullPool)
     yield engine
     engine.dispose()
