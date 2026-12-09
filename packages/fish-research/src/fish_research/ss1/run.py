@@ -515,7 +515,18 @@ def markdown(summary: dict[str, Any]) -> str:
         lines += ["", f"Use: **{shift['use']}**."]
     lines += ["", "## Checks of the simulation (item 6)", "", "```"]
     lines += [f"{key}: {value}" for key, value in summary["checks"].items()]
-    lines += ["```", "", "## Coverage by setting", ""]
+    lines += [
+        "```",
+        "",
+        "## Coverage by setting",
+        "",
+        "MC SE is the Monte Carlo standard error of the coverage, in points. RMS SE is the root "
+        "mean square of each interval's standard error. It is left blank for the pigeonhole "
+        "bootstrap: reweighting players and games separately means a game's shares no longer "
+        "sum to its card-decisions, so a few resamples have a denominator near zero and a huge "
+        "ratio. Its percentiles, and so its coverage and width, are not affected.",
+        "",
+    ]
     for name, setting in summary["settings"].items():
         players = ", ".join(f"{k} {v:.0f}" for k, v in setting["players"].items())
         lines += [
@@ -530,9 +541,10 @@ def markdown(summary: dict[str, Any]) -> str:
         negative = setting["negative_v"]
         for cell, c in setting["coverage"].items():
             share = negative.get(cell)
+            rms = "" if "pigeonhole" in cell else f"{c['se2'] ** 0.5:.5f}"
             lines.append(
                 f"| {cell} | {_pct(c['coverage'])} | {100 * c['mc_se']:.1f} | "
-                f"{c['width']:.5f} | {c['se2'] ** 0.5:.5f} | "
+                f"{c['width']:.5f} | {rms} | "
                 f"{_pct(share[0]) if share else ''} |"
             )
         lines.append("")
