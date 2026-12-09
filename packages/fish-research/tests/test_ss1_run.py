@@ -9,8 +9,12 @@ import numpy as np
 import pytest
 
 from fish_research.ss1.corpus import TEST_SETS
+from fish_research.ss1.model import mean_sizes
 from fish_research.ss1.run import (
     CELLS,
+    SHIFT_PAIRS,
+    STRESS_KIND_FACTOR,
+    STRESS_MIX,
     Coverage,
     Paired,
     Rows,
@@ -28,7 +32,7 @@ from fish_research.ss1.run import (
     shift_decision,
     summarize,
 )
-from fish_research.ss1.settings import Settings
+from fish_research.ss1.settings import RATES, SEATS, Settings
 from fish_research.ss1.truth import population_truths
 
 ROOT = 20261208
@@ -58,12 +62,42 @@ def _rows(corpora: int, covered: dict[int, list[bool]] | None = None) -> Rows:
 
 def test_the_grid() -> None:
     settings = grid()
-    assert len(settings) == 34
+    assert len(settings) == 39
     central = [name for name in settings if name.startswith("central/")]
     assert len(central) == 20
     assert settings["central/p2.5/rho0.2"] == Settings(participation=2.5, rho=0.2)
     assert settings["shift-by-kind/rho0.0"].shift_by_kind
     assert settings["fresh/rho0.2"].fresh_players
+    assert [settings[f"carry{c}/rho0.1"].carry for c in ("-0.1", "-0.2", "")] == [0.1, 0.2, 0.5]
+    for name in ("stress/mix/rho0.0", *SHIFT_PAIRS["stress"][:2]):
+        assert settings[name].kind_factor == STRESS_KIND_FACTOR
+        assert settings[name].mix == STRESS_MIX
+    for name in SHIFT_PAIRS["plausible"][:2]:
+        assert settings[name].kind_factor == Settings().kind_factor
+
+
+def test_the_stress_shifts_are_stress_cases() -> None:
+    """Every stress calibration's by-kind truth is at least 5% from its proportional truth, so
+    the comparison can tell the shares apart. The plausible pair is not checked: its truths are
+    0.3% apart, and that gap is reported as a finding."""
+    settings = grid()
+    stress = [pair for name, pair in SHIFT_PAIRS.items() if name.startswith("stress")]
+    assert stress
+    for proportional_name, by_kind_name, _ in stress:
+        proportional = settings[proportional_name].cohort_mu()
+        by_kind = settings[by_kind_name].cohort_mu()
+        assert abs(by_kind - proportional) / proportional >= 0.05
+
+
+def test_the_stress_calibration_changes_only_the_kinds() -> None:
+    """Point 2 of the 9 December review: the stress kind factors keep the plausible total gain
+    and observation size within 5%, so the game's remainder stays positive and r_val about as
+    precise, and a change in coverage is not a change in how often the fallback applies."""
+    plausible, stress = Settings(), Settings(kind_factor=STRESS_KIND_FACTOR)
+    assert stress.asks_share() == pytest.approx(0.5, abs=0.01)
+    for sizes in (lambda s: float(RATES @ s.gain_weights()), lambda s: mean_sizes(s)[0]):
+        assert sizes(stress) == pytest.approx(sizes(plausible), rel=0.05)
+    assert stress.game_length - SEATS * float(RATES @ stress.gain_weights()) > 0
 
 
 # ---------------------------------------------------------------- one corpus
@@ -234,6 +268,9 @@ def test_summary_report_and_files(tmp_path: Path) -> None:
         "fresh/rho0.2",
         "shift-proportional/rho0.0",
         "shift-by-kind/rho0.0",
+        "stress/mix/rho0.0",
+        "stress/shift-proportional/rho0.0",
+        "stress/shift-by-kind/rho0.0",
     )
     results = {name: run_setting(settings[name], ROOT, 3, 19) for name in names}
     summary = summarize(results)
@@ -244,6 +281,10 @@ def test_summary_report_and_files(tmp_path: Path) -> None:
     assert shift["truth_gap"] == pytest.approx(0.02675833558012043 / 0.02666666666666666 - 1)
     assert shift["near_proportional"]  # asks carry about all the gain in this calibration
     assert shift["asks_share"] == pytest.approx(4512 / 4450.8)
+    stress = summary["shift"]["stress"]
+    assert stress["truth_gap"] > 0.05
+    assert not stress["near_proportional"]
+    assert stress["asks_share"] == pytest.approx(0.5, abs=0.01)
     assert set(summary["checks"]) == {
         "rho0_game_bootstrap",
         "rho0_variance_ratio",
@@ -251,6 +292,7 @@ def test_summary_report_and_files(tmp_path: Path) -> None:
         "fresh_game_bootstrap",
         "cohort_worse_than_in_population",
         "mix_width_estimated_over_fallback",
+        "stress_mix_width_estimated_over_fallback",
     }
     assert summary["decision"]["cohort/rq1"]["worst"][1] == "central/p1.0/rho0.1"
     text = markdown(summary)
@@ -262,6 +304,8 @@ def test_summary_report_and_files(tmp_path: Path) -> None:
     assert "### Calibration: plausible" in text
     assert "so a shift confined to asks is nearly proportional here" in text
     assert "Asks carry 101.4% of the expected gain." in text
+    assert "### Calibration: stress" in text
+    assert "Asks carry 50.5% of the expected gain." in text
     json.dumps(summary)  # plain data throughout
     path = tmp_path / "rows.npz"
     save(results[names[0]], str(path), {"root": ROOT})
