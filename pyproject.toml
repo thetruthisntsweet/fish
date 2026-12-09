@@ -36,6 +36,9 @@ dev = [
 line-length = 100
 target-version = "py314"
 src = ["packages/*/src", "packages/*/tests"]
+# Prototypes are dated scratch code kept as the record behind cited figures (D133); they are
+# run by hand, never linted, type-checked or tested.
+extend-exclude = ["packages/*/prototypes"]
 
 [tool.ruff.lint]
 select = [
@@ -63,6 +66,7 @@ addopts = [
     "--strict-config",    # a mistyped setting in this block is an error
     "-ra",                # summary of skipped/failed tests at the end
     "-m", "not browser",  # browser tests need the built client: `pytest -m browser` (check.sh)
+    "--ignore-glob=packages/*/prototypes",  # run by hand, never collected (D133)
 ]
 markers = [
     "browser: drives the built web client in Chromium; run after `npm --prefix client run build` with `pytest -m browser`",
@@ -74,7 +78,7 @@ filterwarnings = ["error"]  # any warning fails the test run
 [tool.pyright]
 pythonVersion = "3.14"
 include = ["packages", "examples"]
-exclude = ["**/__pycache__", "**/.venv"]
+exclude = ["**/__pycache__", "**/.venv", "packages/*/prototypes"]  # prototypes: D133
 venvPath = "."
 venv = ".venv"
 typeCheckingMode = "standard"
