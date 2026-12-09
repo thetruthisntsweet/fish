@@ -146,9 +146,9 @@ In this order:
 
 | Night | Tables | Completed games | What went wrong | By |
 |---|---|---|---|---|
-| Tue 1 Dec | 3 | 9 | Sanjeev |
-| Thu 3 Dec | 2 | 4 | Sanjeev |
-| Sat 5 Dec | 2 | 4 | Sanjeev |
+| Tue 1 Dec | 3 | 9 | — | Sanjeev |
+| Thu 3 Dec | 2 | 4 | — | Sanjeev |
+| Sat 5 Dec | 2 | 4 | — | Sanjeev |
 
 ## 6. What the pilot found
 
