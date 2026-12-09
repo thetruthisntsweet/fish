@@ -75,6 +75,26 @@ def test_two_way_matches_a_hand_calculation() -> None:
     assert interval.high - interval.estimate == pytest.approx(Z * interval.se)
 
 
+def test_two_way_counts_each_kind_of_cluster_separately() -> None:
+    """Four players, three games and eight seats, so each part's factor C / (C - 1) differs
+    (4/3, 3/2, 8/7): swapping two of them would fail this."""
+    d = Data(
+        y=np.array([1.0, 3.0, 2.0, 5.0, 0.0, 4.0, 2.5, 1.5]),
+        d=np.array([1.0, 2.0, 1.0, 1.5, 1.0, 2.0, 1.0, 0.5]),
+        game=np.array([0, 0, 0, 1, 1, 2, 2, 2]),
+        player=np.array([0, 1, 2, 1, 3, 0, 2, 3]),
+        game_y=np.array([0.5, -1.0, 0.2]),
+        game_d=np.array([1.0, 1.0, 1.0]),
+        games=3,
+        players=4,
+    )
+    p = parts(d)
+    assert (p.player, p.game, p.seat) == pytest.approx(_by_hand(d))
+    raw = np.array(_by_hand(d)) / np.array([4 / 3, 3 / 2, 8 / 7])
+    swapped = (raw[0] * 3 / 2, raw[1] * 4 / 3, raw[2] * 8 / 7)
+    assert (p.player, p.game, p.seat) != pytest.approx(swapped)
+
+
 def test_a_game_level_observation_enters_v_game_only() -> None:
     plain = parts(_tiny([1.0, 3.0, 2.0, 5.0, 0.0, 4.0], game_y=[2.5, 2.5, 2.5]))
     moved = parts(_tiny([1.0, 3.0, 2.0, 5.0, 0.0, 4.0], game_y=[4.0, 1.0, 2.5]))

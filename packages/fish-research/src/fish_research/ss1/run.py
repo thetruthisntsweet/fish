@@ -15,6 +15,7 @@ corpus. RQ1's pigeonhole bootstrap always uses the fallback shares (decided 9 De
 other cells were run.
 """
 
+import hashlib
 import json
 from collections.abc import Iterable
 from concurrent.futures import ProcessPoolExecutor
@@ -24,6 +25,7 @@ from typing import Any, Final
 import numpy as np
 from numpy.typing import NDArray
 
+from fish_research.ss1 import evidence
 from fish_research.ss1.corpus import TEST_SETS, generate
 from fish_research.ss1.intervals import (
     Data,
@@ -106,9 +108,24 @@ SHIFT_PAIRS: Final[dict[str, tuple[str, str, str]]] = {
 }
 """Item 6's shift comparison, by calibration: the proportional run, the by-kind run, and what
 the calibration is."""
-CONSERVATIVE: Final = 0.95
-"""Coverage at or above this in both runs of a shift pair: a drop between them is a
-conservative interval becoming less so, and the report says so."""
+EVIDENCE_SETTINGS: Final = (
+    "central/p1.0/rho0.1",
+    "central/p1.0/rho0.2",
+    "central/p1.5/rho0.2",
+    "central/p2.5/rho0.2",
+    "informative/k0.6/rho0.1",
+    "carry/rho0.1",
+    "stress/mix/rho0.0",
+)
+"""Settings whose corpus-by-corpus evidence the report shows; the JSON has every setting."""
+CENTRED_SETTINGS: Final = (
+    "central/p1.0/rho0.0",
+    "shift-proportional/rho0.0",
+    "shift-by-kind/rho0.0",
+    "stress/shift-proportional/rho0.0",
+    "stress/shift-by-kind/rho0.0",
+)
+"""Settings with no lasting traits on which the scores-centred check runs (item 6)."""
 NEAR_PROPORTIONAL: Final = 0.01
 """Cohort truths closer than this, relative, mean the by-kind shift is nearly proportional:
 the comparison cannot tell the shares apart, and the report says so."""
@@ -498,6 +515,10 @@ def shift_decision(proportional: Rows, by_kind: Rows) -> dict[str, object]:
         return Paired.of(by_kind.covered[:, index], proportional.covered[:, index])
 
     estimated, fallback = paired("estimated"), paired("fallback")
+    pigeonhole_index = column(("cohort", "rq1", "pigeonhole:fallback"))
+    pigeonhole = Paired.of(
+        by_kind.covered[:, pigeonhole_index], proportional.covered[:, pigeonhole_index]
+    )
     if not estimated.lower_by_more_than_twice:
         use = "estimated"
     elif not fallback.lower_by_more_than_twice:
@@ -515,6 +536,7 @@ def shift_decision(proportional: Rows, by_kind: Rows) -> dict[str, object]:
     return {
         "estimated": estimated,
         "fallback": fallback,
+        "pigeonhole": pigeonhole,
         "use": use,
         "truth_proportional": truth_proportional,
         "truth_by_kind": truth_by_kind,
@@ -627,6 +649,52 @@ def checks(results: dict[str, Rows]) -> dict[str, object]:
     return out
 
 
+def setting_evidence(rows: Rows) -> dict[str, Any]:
+    """The corpus-by-corpus evidence of ``evidence`` for one setting's rows."""
+    out: dict[str, Any] = {"fallback_split": {}, "where_lost": {}, "cancellation": {}}
+    for name in TEST_SETS:
+        if np.isnan(rows.width[:, column((name, "rq1", "game_bootstrap"))]).all():
+            continue
+        covered, _, se, estimate, truth = chosen(rows, name, "two_way")
+        estimated = rows.covered[:, column((name, "rq1", "two_way:estimated"))]
+        out["fallback_split"][f"{name}/rq1/two_way:chosen"] = evidence.fallback_split(
+            covered, estimated, rows.uses_fallback
+        )
+        out["where_lost"][f"{name}/rq1/two_way:chosen"] = evidence.where_lost(
+            covered, se, estimate - truth
+        )
+        crossed: tuple[tuple[Question, str], ...] = (
+            ("rq1", "pigeonhole:fallback"),
+            ("rq2", "two_way"),
+            ("rq2", "pigeonhole"),
+        )
+        for question, variant in crossed:
+            index = column((name, question, variant))
+            out["where_lost"][f"{name}/{question}/{variant}"] = evidence.where_lost(
+                rows.covered[:, index],
+                rows.se[:, index],
+                rows.estimate[:, index] - rows.truth[:, index],
+            )
+    for index in PIGEONHOLE_CELLS:
+        values = rows.cancelled[:, index]
+        if index in NOT_RUN or np.isnan(values).all():
+            continue
+        out["cancellation"][cell_name(CELLS[index])] = evidence.cancellation(
+            rows.covered[:, index], values
+        )
+    gb = column(("cohort", "rq1", "game_bootstrap"))
+    if not np.isnan(rows.width[:, gb]).all():
+        _, _, se_two_way, _, _ = chosen(rows, "cohort", "two_way")
+        out["equivalence"] = evidence.equivalence(
+            rows.estimate[:, gb],
+            rows.truth[:, gb],
+            rows.se[:, gb],
+            se_two_way,
+            rows.se[:, column(("cohort", "rq1", "pigeonhole:fallback"))],
+        )
+    return out
+
+
 def mean_players(rows: Rows) -> dict[TestSetName, float]:
     return {
         name: float(np.nanmean(rows.players[:, t]))
@@ -650,6 +718,7 @@ def summarize(results: dict[str, Rows]) -> dict[str, Any]:
                 "cancelled": cancelled_denominators(rows),
                 "players": mean_players(rows),
                 "fallback_shares": float(rows.uses_fallback.mean()),
+                "evidence": setting_evidence(rows),
             }
             for name, rows in results.items()
         },
@@ -680,6 +749,114 @@ def summarize(results: dict[str, Rows]) -> dict[str, Any]:
 
 def _pct(value: float) -> str:
     return "n/a" if value != value else f"{100 * value:.1f}%"  # NaN check
+
+
+def _over_limit(setting: dict[str, Any], cell: str) -> str:
+    found = setting.get("evidence", {}).get("cancellation", {}).get(cell)
+    if not found or not found["corpora_over_limit"]:
+        return ""
+    return (
+        f"; {found['corpora_over_limit']} corpora over 2.5%, covered "
+        f"{_pct(found['coverage_over_limit'])}"
+    )
+
+
+def _evidence_markdown(summary: dict[str, Any]) -> list[str]:
+    """The corpus-by-corpus evidence (``evidence``) for ``EVIDENCE_SETTINGS``."""
+    settings = summary["settings"]
+    shown = [name for name in EVIDENCE_SETTINGS if "evidence" in settings.get(name, {})]
+    lines: list[str] = []
+    equivalence = [
+        (name, settings[name]["evidence"]["equivalence"])
+        for name in settings
+        if name.startswith("central/") and "equivalence" in settings[name].get("evidence", {})
+    ]
+    if equivalence:
+        lines += [
+            "## The cohort's equivalence rule (Research Questions §6)",
+            "",
+            f"Cohort, RQ1: the share of corpora in which a true gain of zero passes, both 90% "
+            f"intervals inside +-{evidence.MARGIN} bits per card. The estimate's error is "
+            "shifted to a true gain of zero. The two-way 90% interval is exact from its "
+            "standard error; the game bootstrap's and the pigeonhole's are taken as normal "
+            "from their standard deviations of resampled ratios.",
+            "",
+            "| Setting | Game-level interval alone | With the two-way interval | With the "
+            "pigeonhole interval |",
+            "|---|---|---|---|",
+        ]
+        lines += [
+            f"| {name} | {_pct(e['game_level'])} | {_pct(e['with_two_way'])} | "
+            f"{_pct(e['with_pigeonhole'])} |"
+            for name, e in equivalence
+        ]
+        lines.append("")
+    if shown:
+        lines += [
+            "## The fallback shares, corpus by corpus",
+            "",
+            "The chosen two-way interval's coverage where each corpus's validation split chose "
+            "the fallback shares and where it did not, and the estimated shares' coverage in "
+            "the same fallback corpora: a difference between the last two is the share "
+            "method's; a difference between the first and the third is the corpora's.",
+            "",
+            "| Setting | Cell | Fallback corpora | Coverage there | Estimated shares there "
+            "| Other corpora | Coverage there |",
+            "|---|---|---|---|---|---|---|",
+        ]
+        for name in shown:
+            for cell, f in settings[name]["evidence"]["fallback_split"].items():
+                lines.append(
+                    f"| {name} | {cell} | {f['fallback_corpora']} | "
+                    f"{_pct(f['coverage_fallback'])} | {_pct(f['coverage_estimated_there'])} | "
+                    f"{f['other_corpora']} | {_pct(f['coverage_other'])} |"
+                )
+        lines += [
+            "",
+            "## Where the crossed intervals lose coverage",
+            "",
+            "Whether an interval is narrow where the error is large: the correlation of its "
+            "standard error with the absolute error, and its coverage in the quarter of corpora "
+            "with the smallest standard errors against the other three quarters.",
+            "",
+            "| Setting | Cell | corr(SE, abs error) | Coverage, smallest-SE quarter | Coverage, "
+            "rest |",
+            "|---|---|---|---|---|",
+        ]
+        for name in shown:
+            for cell, w in settings[name]["evidence"]["where_lost"].items():
+                if not cell.startswith("cohort/"):
+                    continue
+                lines.append(
+                    f"| {name} | {cell} | {w['corr_se_abs_error']:+.2f} | "
+                    f"{_pct(w['coverage_smallest_se_quarter'])} | {_pct(w['coverage_rest'])} |"
+                )
+        lines.append("")
+    centred = summary.get("centred")
+    if centred:
+        lines += [
+            "## Scores centred (item 6)",
+            "",
+            "With no lasting traits, a cohort player's summed RQ1 score should not grow with "
+            "the number of games they play. Slope of the summed score on games played, through "
+            "the origin, as a fraction of a player observation's mean gain, with its standard "
+            "error; noisy corpora, shares estimated on each corpus's own validation split. The "
+            "fallback shares give every card-decision to the players while the simulated "
+            "game-level observation carries some of the gain, so their scores drift down by "
+            "construction: an artefact of the simulation, since a real game's opening gain is "
+            "about zero.",
+            "",
+            "| Setting | Corpora | Estimated shares | Fallback shares |",
+            "|---|---|---|---|",
+        ]
+        for name, c in centred["settings"].items():
+            e, f = c["estimated"], c["fallback"]
+            lines.append(
+                f"| {name} | {centred['corpora']} | {e['slope']:+.4f} ({e['se']:.4f}) | "
+                f"{f['slope']:+.4f} ({f['se']:.4f}) |"
+            )
+        lines.append("")
+    return lines
 
 
 def markdown(summary: dict[str, Any]) -> str:
@@ -740,33 +917,39 @@ def markdown(summary: dict[str, Any]) -> str:
                 "| Lower by more than 2 SE? |",
                 "|---|---|---|---|---|---|---|---|",
             ]
-            notes: list[str] = []
-            for shares in ("estimated", "fallback"):
-                p = shift[shares]
+            labels = {
+                "estimated": "two-way, estimated shares",
+                "fallback": "two-way, fallback shares",
+                "pigeonhole": "pigeonhole (fallback shares; not part of the rule)",
+            }
+            for shares, label in labels.items():
+                p = shift.get(shares)
+                if p is None:
+                    continue
                 lower = p["difference"] < -2 * p["se"]
                 lines.append(
-                    f"| {shares} | {_pct(p['coverage_b'])} | {_pct(p['coverage_a'])} | "
+                    f"| {label} | {_pct(p['coverage_b'])} | {_pct(p['coverage_a'])} | "
                     f"{100 * p['difference']:+.2f} pts | {100 * p['se']:.2f} pts | "
                     f"{p['only_a']} | {p['only_b']} | {'yes' if lower else 'no'} |"
                 )
-                if lower and min(p["coverage_a"], p["coverage_b"]) >= CONSERVATIVE:
-                    notes.append(
-                        f"The {shares} shares' coverage drops {-100 * p['difference']:.1f} "
-                        "points but stays at or above "
-                        f"{_pct(min(p['coverage_a'], p['coverage_b']))}: they are "
-                        "conservative, not unsafe. The rule compares each kind of "
-                        "share with its own proportional run, not with 95%."
-                    )
-            lines += [line for note in notes for line in ("", note)]
+            est, fb = shift["estimated"], shift["fallback"]
+            if fb["difference"] < -2 * fb["se"] and not est["difference"] < -2 * est["se"]:
+                lines += [
+                    "",
+                    f"The fallback shares fail the rule: their two-way coverage drops "
+                    f"{-100 * fb['difference']:.2f} points against their own proportional run, "
+                    f"from {_pct(fb['coverage_b'])} to {_pct(fb['coverage_a'])}. The cascade "
+                    "does not reach them, since the estimated shares pass.",
+                ]
             use = f"Use: **{shift['use']}**"
             if shift["near_proportional"]:
                 use += ", though only because the two runs barely differ here"
             lines += ["", use + "."]
     lines += ["", "## Checks of the simulation (item 6)", "", "```"]
     lines += [f"{key}: {value}" for key, value in summary["checks"].items()]
+    lines += ["```", ""]
+    lines += _evidence_markdown(summary)
     lines += [
-        "```",
-        "",
         "## Coverage by setting",
         "",
         "MC SE is the Monte Carlo standard error of the coverage, in points. RMS SE is the root "
@@ -802,10 +985,29 @@ def markdown(summary: dict[str, Any]) -> str:
                 f"| {cell} | {_pct(c['coverage'])} | {100 * c['mc_se']:.1f} | "
                 f"{c['width']:.5f} | {rms} | {c['bias']:+.5f} ({c['bias_mc_se']:.5f}) | "
                 f"{c['rmse']:.5f} | {_pct(share[0]) if share else ''} | "
-                f"{_cancelled(check) if check else ''} |"
+                f"{_cancelled(check) if check else ''}"
+                f"{_over_limit(setting, cell)} |"
             )
         lines.append("")
     return "\n".join(lines)
+
+
+def settings_hash(settings: Settings) -> str:
+    """A short fingerprint of a setting's definition, saved with its rows, so a setting whose
+    definition changes under the same name is run again rather than read back."""
+    fields = {k: v for k, v in asdict(settings).items() if k != "labels"}
+    return hashlib.sha256(repr(sorted(fields.items())).encode()).hexdigest()[:16]
+
+
+def matches(saved: dict[str, Any], meta: dict[str, Any], keys: tuple[str, ...]) -> bool:
+    """Whether saved rows agree with ``meta`` on ``keys``. A saved file from before the settings
+    fingerprint existed agrees on it by default."""
+    for key in keys:
+        if key == "settings" and key not in saved:
+            continue
+        if saved.get(key) != meta.get(key):
+            return False
+    return True
 
 
 def save(rows: Rows, path: str, meta: dict[str, Any]) -> None:

@@ -8,6 +8,7 @@ from types import ModuleType
 import numpy as np
 import pytest
 
+from fish_research.ss1 import evidence
 from fish_research.ss1.corpus import TEST_SETS
 from fish_research.ss1.model import mean_sizes
 from fish_research.ss1.run import (
@@ -27,11 +28,13 @@ from fish_research.ss1.run import (
     grid,
     load,
     markdown,
+    matches,
     merge,
     negative_share,
     run_corpus,
     run_setting,
     save,
+    settings_hash,
     shift_decision,
     summarize,
 )
@@ -261,9 +264,10 @@ def test_the_shift_reports_the_truth_gap_and_the_fallback_rate() -> None:
     assert not shift_decision(proportional, by_kind)["near_proportional"]
 
 
-def test_a_conservative_drop_is_reported_as_conservative() -> None:
-    """A kind of share that fails the rule while covering 95% or more in both runs is called
-    conservative, not unsafe: the rule compares it with its own proportional run."""
+def test_a_fallback_that_fails_the_rule_is_reported_plainly() -> None:
+    """When the estimated shares pass and the fallback shares fail, the report says the
+    fallback fails and that the cascade does not reach it; it reports the pigeonhole bootstrap's
+    own paired comparison beside them."""
     fallback = column(("cohort", "rq1", "two_way:fallback"))
     proportional, by_kind = _rows(1000), _rows(1000)
     by_kind.covered[:30, fallback] = False  # 100% against 97%
@@ -272,10 +276,58 @@ def test_a_conservative_drop_is_reported_as_conservative() -> None:
         SHIFT_PAIRS["stress"][1]: by_kind,
     }
     text = markdown(summarize(results))
-    assert "| fallback | 100.0% | 97.0% | -3.00 pts |" in text
-    assert "they are conservative, not unsafe" in text
-    by_kind.covered[:80, fallback] = False  # 92%: below 95%, so no such note
-    assert "conservative, not unsafe" not in markdown(summarize(results))
+    assert "| two-way, fallback shares | 100.0% | 97.0% | -3.00 pts |" in text
+    assert "The fallback shares fail the rule" in text
+    assert "| pigeonhole (fallback shares; not part of the rule) |" in text
+    assert "conservative" not in text
+
+
+def test_the_evidence_by_hand() -> None:
+    covered = np.array([1, 1, 0, 1, 0, 1, 1, 1], dtype=bool)
+    estimated = np.array([1, 1, 1, 1, 0, 1, 1, 1], dtype=bool)
+    used = np.array([0, 0, 1, 1, 1, 0, 0, 0], dtype=bool)
+    split = evidence.fallback_split(covered, estimated, used)
+    assert split["fallback_corpora"] == 3
+    assert split["coverage_fallback"] == pytest.approx(1 / 3)
+    assert split["coverage_estimated_there"] == pytest.approx(2 / 3)
+    assert split["coverage_other"] == 1.0
+    se = np.array([1.0, 2, 3, 4, 5, 6, 7, 8])
+    lost = evidence.where_lost(covered, se, se * 2)
+    assert lost["corr_se_abs_error"] == pytest.approx(1.0)
+    assert lost["coverage_smallest_se_quarter"] == 1.0  # the two smallest SEs
+    cancelled = np.array([0, 0, 0.03, 0.5, 0, 0, 0, 0.025])
+    over = evidence.cancellation(covered, cancelled)
+    assert over == {"corpora_over_limit": 2, "coverage_over_limit": 0.5}
+    m, z = evidence.MARGIN, evidence.Z90
+    error = np.array([0.0, 0.0, 0.0, m])
+    se_small, se_big = np.full(4, 0.5 * m / z), np.full(4, 2 * m / z)
+    result = evidence.equivalence(error, np.zeros(4), se_small, se_small, se_big)
+    assert result == {"game_level": 0.75, "with_two_way": 0.75, "with_pigeonhole": 0.0}
+
+
+def test_the_scores_centred_check() -> None:
+    """Noise off: the estimated shares centre every cohort player's score exactly, while the
+    fallback shares, which give every card-decision to the players although the simulated
+    game-level observation carries some gain, leave them off-centre: an artefact of the
+    simulation, which the write-up states."""
+    quiet = Settings(noise=False)
+    found = evidence.centred_scores(quiet, ROOT, 2)
+    assert found["estimated"]["slope"] == pytest.approx(0.0, abs=1e-9)
+    assert -0.2 < found["fallback"]["slope"] < -0.08  # about an eighth of the gain per game
+    noisy = evidence.centred_scores(grid()["shift-by-kind/rho0.0"], ROOT, 20)
+    assert abs(noisy["estimated"]["slope"]) < 4 * noisy["estimated"]["se"] + 1e-3
+
+
+def test_a_changed_setting_is_not_read_back() -> None:
+    base = {"root": ROOT, "corpora": 3, "resamples": 19}
+    one = {**base, "pigeonhole": "fallback-ratio", "settings": settings_hash(Settings())}
+    changed = {**one, "settings": settings_hash(Settings(rho=0.1))}
+    keys = (*base, "pigeonhole", "settings")
+    assert matches(one, one, keys)
+    assert not matches(changed, one, keys)
+    legacy = {**base, "pigeonhole": "fallback-ratio"}  # saved before the fingerprint
+    assert matches(legacy, one, keys)
+    assert settings_hash(Settings(labels={"a": "b"})) == settings_hash(Settings())
 
 
 # ---------------------------------------------------------------- the report and the script
@@ -323,7 +375,9 @@ def test_summary_report_and_files(tmp_path: Path) -> None:
     text = markdown(summary)
     assert "## The decision rule" in text
     assert "### central/p1.0/rho0.0" in text
-    pigeonhole = next(line for line in text.splitlines() if "/pigeonhole:fallback |" in line)
+    pigeonhole = next(
+        line for line in text.splitlines() if line.startswith("| cohort/rq1/pigeonhole:fallback |")
+    )
     assert float(pigeonhole.split("|")[5]) > 0  # an RMS SE
     assert pigeonhole.split("|")[6].strip().startswith(("+", "-"))  # a bias
     assert pigeonhole.split("|")[9].strip() == "0.000% (max 0.00%)"  # the check
@@ -337,6 +391,11 @@ def test_summary_report_and_files(tmp_path: Path) -> None:
     assert "so a shift confined to asks is nearly proportional here" in text
     assert "Asks carry 101.4% of the expected gain." in text
     assert "### Calibration: stress" in text
+    assert "## The cohort's equivalence rule" in text
+    assert "## The fallback shares, corpus by corpus" in text
+    assert "## Where the crossed intervals lose coverage" in text
+    ev = summary["settings"]["central/p1.0/rho0.1"]["evidence"]
+    assert set(ev) == {"fallback_split", "where_lost", "cancellation", "equivalence"}
     assert "Asks carry 50.5% of the expected gain." in text
     json.dumps(summary)  # plain data throughout
     path = tmp_path / "rows.npz"
