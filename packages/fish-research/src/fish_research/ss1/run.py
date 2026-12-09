@@ -63,12 +63,30 @@ RULE_RHO: Final = 0.05
 EXPECTED_SHAPES: Final = (0.5, 1.0, 1.5)
 """Participation shapes the grid expects; a fourth, more extreme one is run beside them."""
 EXTREME_SHAPE: Final = 2.5
+STRESS_KIND_FACTOR: Final = (0.6, 6.5, 6.5)
+"""The stress calibration's kind factors: calls and choices carry about half the expected gain,
+where in the default (1.2, -0.5, 0.3) asks carry about all of it. They keep the default's total
+expected gain and observation sizes within 5%, so the game-level remainder stays positive and
+the validation split's r_val stays about as precise: the change is in the kinds alone, not in
+how often the fallback shares apply. (1.0, 11, 11) has the same asks share, but it makes each
+observation 1.6 times noisier, turns every game's remainder from +3,300 card-decisions to
+-15,000, and sends about half the corpora to the fallback shares."""
+STRESS_MIX: Final = 1.0
+"""The stress calibration's lean toward or away from asks: players differ in their mix of
+events, so a share that misjudges a kind's gain errs by a lasting amount for each player."""
 SHIFT_PAIRS: Final[dict[str, tuple[str, str, str]]] = {
     "plausible": (
         "shift-proportional/rho0.0",
         "shift-by-kind/rho0.0",
         "kind factors (1.2, -0.5, 0.3): calls negative, as a successful call takes cards out of "
-        "the hidden set",
+        "the hidden set; every player has the same mix of events",
+    ),
+    "stress": (
+        "stress/shift-proportional/rho0.0",
+        "stress/shift-by-kind/rho0.0",
+        f"kind factors {STRESS_KIND_FACTOR}: calls and choices carry about half the expected "
+        f"gain, at the plausible calibration's total gain and observation sizes; players lean "
+        f"toward or away from asks (mix {STRESS_MIX})",
     ),
 }
 """Item 6's shift comparison, by calibration: the proportional run, the by-kind run, and what
@@ -86,7 +104,10 @@ def cell_name(cell: tuple[TestSetName, Question, str]) -> str:
 
 
 def grid() -> dict[str, Settings]:
-    """The central grid and the stress settings (items 2 and 5), by name."""
+    """The central grid and the stress settings (items 2 and 5), by name. ``carry/`` is half
+    the previous seat's trait; ``carry-0.1/`` and ``carry-0.2/`` are milder, so coverage can be
+    read as carry grows. ``stress/`` settings use the stress calibration (``STRESS_KIND_FACTOR``,
+    ``STRESS_MIX``); the others, the plausible one."""
     settings: dict[str, Settings] = {}
     for shape in (*EXPECTED_SHAPES, EXTREME_SHAPE):
         for rho in (0.0, 0.02, 0.05, 0.1, 0.2):
@@ -101,9 +122,15 @@ def grid() -> dict[str, Settings]:
             settings[f"trait-{label}/rho{rho}"] = Settings(rho=rho, trait_kinds=kinds)
     for rho in (0.05, 0.1):
         settings[f"carry/rho{rho}"] = Settings(rho=rho, carry=0.5)
+    for carry in (0.1, 0.2):
+        settings[f"carry-{carry}/rho0.1"] = Settings(rho=0.1, carry=carry)
     settings["mix/rho0.0"] = Settings(mix=0.5)
     settings["shift-proportional/rho0.0"] = Settings(cohort_shift=1 / 3)
     settings["shift-by-kind/rho0.0"] = Settings(cohort_shift=1 / 3, shift_by_kind=True)
+    stress = Settings(kind_factor=STRESS_KIND_FACTOR, mix=STRESS_MIX)
+    settings["stress/mix/rho0.0"] = stress
+    settings["stress/shift-proportional/rho0.0"] = stress.with_(cohort_shift=1 / 3)
+    settings["stress/shift-by-kind/rho0.0"] = stress.with_(cohort_shift=1 / 3, shift_by_kind=True)
     settings["fresh/rho0.2"] = Settings(rho=0.2, fresh_players=True)
     return settings
 
@@ -486,11 +513,16 @@ def checks(results: dict[str, Rows]) -> dict[str, object]:
                 )
                 for q in QUESTIONS
             }
-    mix = results.get("mix/rho0.0")
-    if mix is not None:
+    for setting, key in (
+        ("mix/rho0.0", "mix_width_estimated_over_fallback"),
+        ("stress/mix/rho0.0", "stress_mix_width_estimated_over_fallback"),
+    ):
+        mix = results.get(setting)
+        if mix is None:
+            continue
         cov = cell_coverage(mix)
         if "cohort/rq1/two_way:estimated" in cov:
-            out["mix_width_estimated_over_fallback"] = {
+            out[key] = {
                 name: cov[f"{name}/rq1/two_way:estimated"].width
                 / cov[f"{name}/rq1/two_way:fallback"].width
                 for name in TEST_SETS
