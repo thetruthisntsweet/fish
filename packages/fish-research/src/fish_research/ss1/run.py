@@ -1,0 +1,551 @@
+"""SS1's runner: the grid, the corpora, and what is reported (SS1 Simulation Plan, items 4-7).
+
+``run_setting`` builds ``corpora`` corpora of one setting, computes every interval in every
+cell, and keeps one row per corpus, so two settings with the same root seed can be compared
+corpus by corpus. ``summarize`` turns the rows into coverage with its Monte Carlo error,
+widths, how often V came out negative, distinct players, the paired comparisons the plan
+asks for, the checks of item 6, and the decision rule (decided 8 December).
+
+A **cell** is a test set, a question and a method. For RQ1 the two crossed methods are run
+with both kinds of share, ``estimated`` and ``fallback``; the corpus's own validation split
+says which applies (r_val's 95% interval excluding zero, or not), and the ``chosen`` cell
+takes that one corpus by corpus. Each cell draws its resamples from its own stream,
+``SeedSequence(root, spawn_key=(k, RESAMPLING, cell))``, so a cell's draws don't depend on
+which other cells were run.
+"""
+
+import json
+from collections.abc import Iterable
+from concurrent.futures import ProcessPoolExecutor
+from dataclasses import asdict, dataclass
+from typing import Any, Final
+
+import numpy as np
+from numpy.typing import NDArray
+
+from fish_research.ss1.corpus import TEST_SETS, generate
+from fish_research.ss1.intervals import (
+    Data,
+    Interval,
+    Question,
+    data,
+    game_bootstrap,
+    pigeonhole,
+    two_way,
+)
+from fish_research.ss1.model import Bools, Floats
+from fish_research.ss1.settings import RESAMPLING, Settings, TestSetName
+from fish_research.ss1.truth import population_truths
+
+QUESTIONS: Final[tuple[Question, ...]] = ("rq1", "rq2")
+VARIANTS: Final[dict[Question, tuple[str, ...]]] = {
+    "rq1": (
+        "game_bootstrap",
+        "two_way:estimated",
+        "two_way:fallback",
+        "pigeonhole:estimated",
+        "pigeonhole:fallback",
+    ),
+    "rq2": ("game_bootstrap", "two_way", "pigeonhole"),
+}
+CELLS: Final[tuple[tuple[TestSetName, Question, str], ...]] = tuple(
+    (name, question, variant)
+    for name in TEST_SETS
+    for question in QUESTIONS
+    for variant in VARIANTS[question]
+)
+"""Every cell, in a fixed order: its index is its resampling stream."""
+
+PILOT_SE: Final[dict[Question, float]] = {"rq1": 0.0140 / 2.802, "rq2": 0.0062 / 2.802}
+"""A 150-game test set's standard error from the pilot (docs/mde.md §3: MDE / 2.802)."""
+RULE_COVERAGE: Final = 0.93
+RULE_RHO: Final = 0.05
+EXPECTED_SHAPES: Final = (0.5, 1.0, 1.5)
+"""Participation shapes the grid expects; a fourth, more extreme one is run beside them."""
+EXTREME_SHAPE: Final = 2.5
+
+
+def cell_name(cell: tuple[TestSetName, Question, str]) -> str:
+    return "/".join(cell)
+
+
+# ---------------------------------------------------------------- the grid
+
+
+def grid() -> dict[str, Settings]:
+    """The central grid and the stress settings (items 2 and 5), by name."""
+    settings: dict[str, Settings] = {}
+    for shape in (*EXPECTED_SHAPES, EXTREME_SHAPE):
+        for rho in (0.0, 0.02, 0.05, 0.1, 0.2):
+            settings[f"central/p{shape}/rho{rho}"] = Settings(participation=shape, rho=rho)
+    for kappa in (0.3, 0.6):
+        for rho in (0.05, 0.1):
+            settings[f"informative/k{kappa}/rho{rho}"] = Settings(
+                rho=rho, informative=kappa, action_tilt=0.25
+            )
+    for label, kinds in (("asks", ("ask",)), ("calls", ("call", "choice"))):
+        for rho in (0.05, 0.1):
+            settings[f"trait-{label}/rho{rho}"] = Settings(rho=rho, trait_kinds=kinds)
+    for rho in (0.05, 0.1):
+        settings[f"carry/rho{rho}"] = Settings(rho=rho, carry=0.5)
+    settings["mix/rho0.0"] = Settings(mix=0.5)
+    settings["shift-proportional/rho0.0"] = Settings(cohort_shift=1 / 3)
+    settings["shift-by-kind/rho0.0"] = Settings(cohort_shift=1 / 3, shift_by_kind=True)
+    settings["fresh/rho0.2"] = Settings(rho=0.2, fresh_players=True)
+    return settings
+
+
+# ---------------------------------------------------------------- one corpus
+
+
+@dataclass(frozen=True, slots=True)
+class Rows:
+    """One row per corpus, one column per cell (``CELLS``)."""
+
+    covered: Bools
+    width: Floats
+    se: Floats
+    negative: Bools
+    """Two-way cells only: V came out negative and the fallback applied."""
+    estimate: Floats
+    truth: Floats
+    uses_fallback: Bools
+    """Per corpus: r_val's interval included zero, so the fallback shares apply."""
+    players: Floats
+    """Per corpus and test set: distinct players."""
+
+    @property
+    def corpora(self) -> int:
+        return len(self.uses_fallback)
+
+
+def _interval(variant: str, d: Data, resamples: int, rng: np.random.Generator) -> Interval:
+    method = variant.split(":")[0]
+    if method == "game_bootstrap":
+        return game_bootstrap(d, resamples, rng)
+    if method == "two_way":
+        return two_way(d)
+    return pigeonhole(d, resamples, rng)
+
+
+def run_corpus(
+    settings: Settings,
+    root: int,
+    k: int,
+    population: dict[TestSetName, tuple[float, float]],
+    resamples: int,
+    test_sets: tuple[TestSetName, ...] = TEST_SETS,
+) -> dict[str, NDArray[Any]]:
+    """Every cell of corpus ``k``, as one row of each column. Cells of test sets not in
+    ``test_sets`` are left as NaN (and not covered)."""
+    corpus = generate(settings, root, k, population)
+    n = len(CELLS)
+    out = {
+        "covered": np.zeros(n, dtype=np.bool_),
+        "width": np.full(n, np.nan),
+        "se": np.full(n, np.nan),
+        "negative": np.zeros(n, dtype=np.bool_),
+        "estimate": np.full(n, np.nan),
+        "truth": np.full(n, np.nan),
+        "uses_fallback": np.array([corpus.uses_fallback]),
+        "players": np.full(len(TEST_SETS), np.nan),
+    }
+    for t, name in enumerate(TEST_SETS):
+        if name not in test_sets:
+            continue
+        test = corpus.test_set(name)
+        out["players"][t] = test.players
+        truths = {"rq1": test.truth_rq1, "rq2": test.truth_rq2}
+        for index, (cell_set, question, variant) in enumerate(CELLS):
+            if cell_set != name:
+                continue
+            d = data(test, question, fallback=variant.endswith(":fallback"))
+            rng = np.random.default_rng(
+                np.random.SeedSequence(root, spawn_key=(k, RESAMPLING, index))
+            )
+            interval = _interval(variant, d, resamples, rng)
+            out["covered"][index] = interval.covers(truths[question])
+            out["width"][index] = interval.width
+            out["se"][index] = interval.se
+            out["negative"][index] = interval.fallback
+            out["estimate"][index] = interval.estimate
+            out["truth"][index] = truths[question]
+    return out
+
+
+def _run_many(
+    args: tuple[
+        Settings,
+        int,
+        list[int],
+        dict[TestSetName, tuple[float, float]],
+        int,
+        tuple[TestSetName, ...],
+    ],
+) -> list[dict[str, NDArray[Any]]]:
+    settings, root, ks, population, resamples, test_sets = args
+    return [run_corpus(settings, root, k, population, resamples, test_sets) for k in ks]
+
+
+def run_setting(
+    settings: Settings,
+    root: int,
+    corpora: int,
+    resamples: int,
+    workers: int = 1,
+    test_sets: tuple[TestSetName, ...] = TEST_SETS,
+) -> Rows:
+    """Corpora 0 to ``corpora`` - 1 of ``settings``. The rows are the same for any number of
+    ``workers``."""
+    population = population_truths(settings, root)
+    batches = [list(range(i, corpora, max(workers, 1) * 4)) for i in range(max(workers, 1) * 4)]
+    jobs = [(settings, root, ks, population, resamples, test_sets) for ks in batches if ks]
+    if workers > 1:
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            results = list(pool.map(_run_many, jobs))
+    else:
+        results = [_run_many(job) for job in jobs]
+    rows: dict[int, dict[str, NDArray[Any]]] = {}
+    for ks, batch in zip((job[2] for job in jobs), results, strict=True):
+        rows.update(zip(ks, batch, strict=True))
+    ordered = [rows[k] for k in range(corpora)]
+
+    def stack(key: str) -> NDArray[Any]:
+        return np.stack([row[key] for row in ordered])
+
+    return Rows(
+        covered=stack("covered").astype(np.bool_),
+        width=stack("width"),
+        se=stack("se"),
+        negative=stack("negative").astype(np.bool_),
+        estimate=stack("estimate"),
+        truth=stack("truth"),
+        uses_fallback=stack("uses_fallback")[:, 0].astype(np.bool_),
+        players=stack("players"),
+    )
+
+
+# ---------------------------------------------------------------- summaries
+
+
+def column(cell: tuple[TestSetName, Question, str]) -> int:
+    return CELLS.index(cell)
+
+
+def chosen(rows: Rows, name: TestSetName, method: str) -> tuple[Bools, Floats, Floats]:
+    """RQ1's ``method`` with the shares each corpus's validation split chose: covered, width
+    and se, corpus by corpus."""
+    estimated = column((name, "rq1", f"{method}:estimated"))
+    fallback = column((name, "rq1", f"{method}:fallback"))
+    pick = rows.uses_fallback
+    return (
+        np.where(pick, rows.covered[:, fallback], rows.covered[:, estimated]),
+        np.where(pick, rows.width[:, fallback], rows.width[:, estimated]),
+        np.where(pick, rows.se[:, fallback], rows.se[:, estimated]),
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class Coverage:
+    """A cell's coverage over the corpora, with its Monte Carlo standard error."""
+
+    coverage: float
+    mc_se: float
+    width: float
+    """Mean width."""
+    se2: float
+    """Mean squared standard error."""
+    corpora: int
+
+    @staticmethod
+    def of(covered: Iterable[bool] | np.ndarray, width: Floats, se: Floats) -> Coverage:
+        hits = np.asarray(covered, dtype=np.float64)
+        n = len(hits)
+        p = float(hits.mean()) if n else float("nan")
+        return Coverage(
+            coverage=p,
+            mc_se=float(np.sqrt(p * (1 - p) / n)) if n else float("nan"),
+            width=float(np.mean(width)) if n else float("nan"),
+            se2=float(np.mean(np.square(se))) if n else float("nan"),
+            corpora=n,
+        )
+
+
+def cell_coverage(rows: Rows) -> dict[str, Coverage]:
+    """Every cell's coverage, the chosen-share RQ1 cells included (``.../two_way:chosen``)."""
+    out: dict[str, Coverage] = {}
+    for index, cell in enumerate(CELLS):
+        if np.isnan(rows.width[:, index]).all():
+            continue
+        out[cell_name(cell)] = Coverage.of(
+            rows.covered[:, index], rows.width[:, index], rows.se[:, index]
+        )
+    for name in TEST_SETS:
+        if f"{name}/rq1/game_bootstrap" not in out:
+            continue
+        for method in ("two_way", "pigeonhole"):
+            out[f"{name}/rq1/{method}:chosen"] = Coverage.of(*chosen(rows, name, method))
+    return out
+
+
+def negative_share(rows: Rows) -> dict[str, tuple[float, float, float]]:
+    """For each two-way cell: how often V came out negative, and coverage with and without
+    the fallback (item 3: reported separately)."""
+    out: dict[str, tuple[float, float, float]] = {}
+    for index, cell in enumerate(CELLS):
+        if not cell[2].startswith("two_way") or np.isnan(rows.width[:, index]).all():
+            continue
+        negative = rows.negative[:, index]
+        covered = rows.covered[:, index]
+        with_fallback = float(covered[negative].mean()) if negative.any() else float("nan")
+        without = float(covered[~negative].mean()) if (~negative).any() else float("nan")
+        out[cell_name(cell)] = (float(negative.mean()), with_fallback, without)
+    return out
+
+
+@dataclass(frozen=True, slots=True)
+class Paired:
+    """Coverage in setting A minus setting B, on paired corpora (item 6): b corpora covered
+    only in A, c only in B, standard error sqrt(b + c) / R (McNemar)."""
+
+    difference: float
+    se: float
+    only_a: int
+    only_b: int
+
+    @staticmethod
+    def of(a: Bools, b: Bools) -> Paired:
+        a, b = np.asarray(a, dtype=bool), np.asarray(b, dtype=bool)
+        if len(a) != len(b):
+            raise ValueError("paired runs need the same corpora")
+        only_a = int((a & ~b).sum())
+        only_b = int((b & ~a).sum())
+        n = len(a)
+        return Paired((only_a - only_b) / n, float(np.sqrt(only_a + only_b)) / n, only_a, only_b)
+
+    @property
+    def lower_by_more_than_twice(self) -> bool:
+        """A's coverage is lower than B's by more than twice the standard error."""
+        return self.difference < -2 * self.se
+
+
+def shift_decision(proportional: Rows, by_kind: Rows) -> dict[str, object]:
+    """Item 6's cascade for the held-out cohort: are the estimated exposures safe when the
+    shift differs by kind? If not, are the fallback shares? If neither, report both intervals.
+    """
+
+    def paired(shares: str) -> Paired:
+        index = column(("cohort", "rq1", f"two_way:{shares}"))
+        return Paired.of(by_kind.covered[:, index], proportional.covered[:, index])
+
+    estimated, fallback = paired("estimated"), paired("fallback")
+    if not estimated.lower_by_more_than_twice:
+        use = "estimated"
+    elif not fallback.lower_by_more_than_twice:
+        use = "fallback"
+    else:
+        use = "both: the game bootstrap's interval beside the wider two-way interval"
+    return {"estimated": estimated, "fallback": fallback, "use": use}
+
+
+def decision(coverage: dict[str, dict[str, Coverage]]) -> dict[str, dict[str, object]]:
+    """The decision rule (8 December): if the game bootstrap's coverage is below 93% at any
+    rho >= 0.05 for a test set, for RQ1 or RQ2, report the two-way interval beside the planned
+    one for that test set and question. Applied over the expected participation shapes; the
+    extreme shape is shown beside it."""
+    out: dict[str, dict[str, object]] = {}
+    for name in TEST_SETS:
+        for question in QUESTIONS:
+            cell = f"{name}/{question}/game_bootstrap"
+            worst: dict[str, tuple[float, str]] = {}
+            for setting, cells in coverage.items():
+                if not setting.startswith("central/") or cell not in cells:
+                    continue
+                shape = float(setting.split("/")[1][1:])
+                rho = float(setting.split("/")[2][3:])
+                if rho < RULE_RHO:
+                    continue
+                group = "expected" if shape in EXPECTED_SHAPES else "extreme"
+                value = cells[cell].coverage
+                if group not in worst or value < worst[group][0]:
+                    worst[group] = (value, setting)
+            if "expected" not in worst:
+                continue
+            out[f"{name}/{question}"] = {
+                "worst": worst["expected"],
+                "worst_extreme": worst.get("extreme"),
+                "report_two_way": worst["expected"][0] < RULE_COVERAGE,
+            }
+    return out
+
+
+def checks(results: dict[str, Rows]) -> dict[str, object]:
+    """Item 6's checks of the simulation itself, as numbers to read."""
+    out: dict[str, object] = {}
+    base = results.get("central/p1.0/rho0.0")
+    if base is not None:
+        cov = cell_coverage(base)
+        out["rho0_game_bootstrap"] = {
+            key: cov[key].coverage for key in cov if key.endswith("/game_bootstrap")
+        }
+        out["rho0_variance_ratio"] = {
+            f"{name}/{q}": cov[f"{name}/{q}/two_way" + (":estimated" if q == "rq1" else "")].se2
+            / cov[f"{name}/{q}/game_bootstrap"].se2
+            for name in TEST_SETS
+            for q in QUESTIONS
+            if f"{name}/{q}/game_bootstrap" in cov
+        }
+        out["pilot_se_ratio"] = {
+            q: float(np.sqrt(cov[f"cohort/{q}/game_bootstrap"].se2)) / PILOT_SE[q]
+            for q in QUESTIONS
+            if f"cohort/{q}/game_bootstrap" in cov
+        }
+    fresh = results.get("fresh/rho0.2")
+    if fresh is not None:
+        cov = cell_coverage(fresh)
+        out["fresh_game_bootstrap"] = {
+            key: cov[key].coverage for key in cov if key.endswith("/game_bootstrap")
+        }
+    strong = results.get("central/p1.0/rho0.1")
+    if strong is not None:
+        cov = cell_coverage(strong)
+        if "cohort/rq1/game_bootstrap" in cov and "in_population/rq1/game_bootstrap" in cov:
+            out["cohort_worse_than_in_population"] = {
+                q: (
+                    cov[f"cohort/{q}/game_bootstrap"].coverage,
+                    cov[f"in_population/{q}/game_bootstrap"].coverage,
+                )
+                for q in QUESTIONS
+            }
+    mix = results.get("mix/rho0.0")
+    if mix is not None:
+        cov = cell_coverage(mix)
+        if "cohort/rq1/two_way:estimated" in cov:
+            out["mix_width_estimated_over_fallback"] = {
+                name: cov[f"{name}/rq1/two_way:estimated"].width
+                / cov[f"{name}/rq1/two_way:fallback"].width
+                for name in TEST_SETS
+                if f"{name}/rq1/two_way:estimated" in cov
+            }
+    return out
+
+
+def mean_players(rows: Rows) -> dict[TestSetName, float]:
+    return {
+        name: float(np.nanmean(rows.players[:, t]))
+        for t, name in enumerate(TEST_SETS)
+        if not np.isnan(rows.players[:, t]).all()
+    }
+
+
+# ---------------------------------------------------------------- the report
+
+
+def summarize(results: dict[str, Rows]) -> dict[str, Any]:
+    """Everything the write-up needs (item 7), as plain data for JSON."""
+    coverage = {name: cell_coverage(rows) for name, rows in results.items()}
+    summary: dict[str, Any] = {
+        "settings": {
+            name: {
+                "corpora": rows.corpora,
+                "coverage": {cell: asdict(value) for cell, value in coverage[name].items()},
+                "negative_v": negative_share(rows),
+                "players": mean_players(rows),
+                "fallback_shares": float(rows.uses_fallback.mean()),
+            }
+            for name, rows in results.items()
+        },
+        "decision": decision(coverage),
+        "checks": checks(results),
+    }
+    proportional = results.get("shift-proportional/rho0.0")
+    by_kind = results.get("shift-by-kind/rho0.0")
+    if proportional is not None and by_kind is not None:
+        shift = shift_decision(proportional, by_kind)
+        summary["shift"] = {
+            key: asdict(value) if isinstance(value, Paired) else value
+            for key, value in shift.items()
+        }
+    return summary
+
+
+def _pct(value: float) -> str:
+    return "n/a" if value != value else f"{100 * value:.1f}%"  # NaN check
+
+
+def markdown(summary: dict[str, Any]) -> str:
+    """The summary as Markdown tables, for docs/ and for Dr. Hany."""
+    lines = ["# SS1: coverage of the three interval methods", ""]
+    lines += [
+        "## The decision rule (8 December)",
+        "",
+        "Game bootstrap coverage below 93% at any rho >= 0.05, over the expected "
+        "participation shapes (0.5, 1.0, 1.5); the extreme shape (2.5) beside it.",
+        "",
+        "| Test set / question | Worst coverage | Setting | Extreme shape | Two-way beside it? |",
+        "|---|---|---|---|---|",
+    ]
+    for key, row in summary["decision"].items():
+        worst, where = row["worst"]
+        extreme = row["worst_extreme"]
+        lines.append(
+            f"| {key} | {_pct(worst)} | {where} | "
+            f"{_pct(extreme[0]) if extreme else 'n/a'} | "
+            f"{'yes' if row['report_two_way'] else 'no'} |"
+        )
+    if "shift" in summary:
+        shift = summary["shift"]
+        lines += [
+            "",
+            "## A shift by kind of event (item 6)",
+            "",
+            "Cohort, RQ1, two-way coverage with the shift confined to asks minus with a "
+            "proportional shift, on paired corpora.",
+            "",
+            "| Shares | Difference | SE | Lower by more than 2 SE? |",
+            "|---|---|---|---|",
+        ]
+        for shares in ("estimated", "fallback"):
+            p = shift[shares]
+            lower = p["difference"] < -2 * p["se"]
+            lines.append(
+                f"| {shares} | {100 * p['difference']:+.2f} pts | {100 * p['se']:.2f} pts | "
+                f"{'yes' if lower else 'no'} |"
+            )
+        lines += ["", f"Use: **{shift['use']}**."]
+    lines += ["", "## Checks of the simulation (item 6)", "", "```"]
+    lines += [f"{key}: {value}" for key, value in summary["checks"].items()]
+    lines += ["```", "", "## Coverage by setting", ""]
+    for name, setting in summary["settings"].items():
+        players = ", ".join(f"{k} {v:.0f}" for k, v in setting["players"].items())
+        lines += [
+            f"### {name}",
+            "",
+            f"{setting['corpora']} corpora; fallback shares in "
+            f"{_pct(setting['fallback_shares'])}; distinct players: {players}.",
+            "",
+            "| Cell | Coverage | MC SE | Mean width | RMS SE | V < 0 |",
+            "|---|---|---|---|---|---|",
+        ]
+        negative = setting["negative_v"]
+        for cell, c in setting["coverage"].items():
+            share = negative.get(cell)
+            lines.append(
+                f"| {cell} | {_pct(c['coverage'])} | {100 * c['mc_se']:.1f} | "
+                f"{c['width']:.5f} | {c['se2'] ** 0.5:.5f} | "
+                f"{_pct(share[0]) if share else ''} |"
+            )
+        lines.append("")
+    return "\n".join(lines)
+
+
+def save(rows: Rows, path: str, meta: dict[str, Any]) -> None:
+    np.savez_compressed(
+        path, **{k: getattr(rows, k) for k in Rows.__slots__}, meta=json.dumps(meta)
+    )
+
+
+def load(path: str) -> tuple[Rows, dict[str, Any]]:
+    with np.load(path) as f:
+        rows = Rows(**{k: f[k] for k in Rows.__slots__})
+        return rows, json.loads(str(f["meta"]))

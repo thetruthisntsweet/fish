@@ -54,7 +54,8 @@ GAME_EFFECTS: Final = 3
 EVENT_MIX: Final = 4
 NOISE: Final = 5
 TRUTH: Final = 6
-PARTS: Final = 7
+RESAMPLING: Final = 7
+PARTS: Final = 8
 """The random streams of one corpus, in a fixed order (SS1 Simulation Plan, item 4). A new part
 goes at the end, so earlier runs can be reproduced."""
 
