@@ -12,6 +12,7 @@ from fish_research.ss1.corpus import TEST_SETS
 from fish_research.ss1.model import mean_sizes
 from fish_research.ss1.run import (
     CELLS,
+    NOT_RUN,
     PIGEONHOLE_CELLS,
     SHIFT_PAIRS,
     STRESS_KIND_FACTOR,
@@ -56,6 +57,7 @@ def _rows(corpora: int, covered: dict[int, list[bool]] | None = None) -> Rows:
         truth=np.zeros((corpora, cells)),
         uses_fallback=np.zeros(corpora, dtype=np.bool_),
         players=np.full((corpora, len(TEST_SETS)), 40.0),
+        cancelled=np.full((corpora, cells), np.nan),
     )
 
 
@@ -112,7 +114,8 @@ def test_a_corpus_row_is_reproducible_and_complete() -> None:
     again = run_corpus(settings, ROOT, 3, population, 99)
     for key, value in first.items():
         np.testing.assert_array_equal(value, again[key])
-    assert not np.isnan(first["width"]).any()
+    empty = np.isnan(first["width"])
+    assert list(np.flatnonzero(empty)) == list(NOT_RUN)  # RQ1's pigeonhole: fallback shares only
     assert set(first["players"]) <= set(range(1, 2000))
 
 
@@ -258,6 +261,23 @@ def test_the_shift_reports_the_truth_gap_and_the_fallback_rate() -> None:
     assert not shift_decision(proportional, by_kind)["near_proportional"]
 
 
+def test_a_conservative_drop_is_reported_as_conservative() -> None:
+    """A kind of share that fails the rule while covering 95% or more in both runs is called
+    conservative, not unsafe: the rule compares it with its own proportional run."""
+    fallback = column(("cohort", "rq1", "two_way:fallback"))
+    proportional, by_kind = _rows(1000), _rows(1000)
+    by_kind.covered[:30, fallback] = False  # 100% against 97%
+    results = {
+        SHIFT_PAIRS["stress"][0]: proportional,
+        SHIFT_PAIRS["stress"][1]: by_kind,
+    }
+    text = markdown(summarize(results))
+    assert "| fallback | 100.0% | 97.0% | -3.00 pts |" in text
+    assert "they are conservative, not unsafe" in text
+    by_kind.covered[:80, fallback] = False  # 92%: below 95%, so no such note
+    assert "conservative, not unsafe" not in markdown(summarize(results))
+
+
 # ---------------------------------------------------------------- the report and the script
 
 
@@ -295,14 +315,24 @@ def test_summary_report_and_files(tmp_path: Path) -> None:
         "cohort_worse_than_in_population",
         "mix_width_estimated_over_fallback",
         "stress_mix_width_estimated_over_fallback",
+        "mix_pigeonhole_width_estimated_over_fallback",
+        "stress_mix_pigeonhole_width_estimated_over_fallback",
+        "pigeonhole_cancelled_max",
     }
     assert summary["decision"]["cohort/rq1"]["worst"][1] == "central/p1.0/rho0.1"
     text = markdown(summary)
     assert "## The decision rule" in text
     assert "### central/p1.0/rho0.0" in text
-    pigeonhole = next(line for line in text.splitlines() if "/pigeonhole:estimated |" in line)
-    assert float(pigeonhole.split("|")[5]) > 0  # an RMS SE: the scores have no denominator
+    pigeonhole = next(line for line in text.splitlines() if "/pigeonhole:fallback |" in line)
+    assert float(pigeonhole.split("|")[5]) > 0  # an RMS SE
     assert pigeonhole.split("|")[6].strip().startswith(("+", "-"))  # a bias
+    assert pigeonhole.split("|")[9].strip() == "0.000% (max 0.00%)"  # the check
+    base = summary["settings"]["central/p1.0/rho0.0"]["coverage"]
+    assert "cohort/rq1/pigeonhole:estimated" not in base  # fallback shares only
+    assert "cohort/rq1/pigeonhole:chosen" not in base
+    mixed = summary["settings"]["stress/mix/rho0.0"]["coverage"]
+    assert "cohort/rq1/pigeonhole:estimated" in mixed  # run where it measures a cost
+    assert summary["checks"]["pigeonhole_cancelled_max"] == 0.0
     assert "### Calibration: plausible" in text
     assert "so a shift confined to asks is nearly proportional here" in text
     assert "Asks carry 101.4% of the expected gain." in text
@@ -333,7 +363,12 @@ def test_the_script_runs_resumes_and_reports(
     assert main([*args, "--workers", "1"]) == 0
     assert (tmp_path / "rows" / "mix__rho0.0.npz").exists()
     summary = json.loads((tmp_path / "summary.json").read_text())
-    assert summary["meta"] == {"root": ROOT, "corpora": 2, "resamples": 19, "pigeonhole": "scores"}
+    assert summary["meta"] == {
+        "root": ROOT,
+        "corpora": 2,
+        "resamples": 19,
+        "pigeonhole": "fallback-ratio",
+    }
     assert (tmp_path / "summary.md").read_text().startswith("# SS1")
     capsys.readouterr()
     assert main([*args, "--workers", "1"]) == 0
@@ -345,8 +380,8 @@ def test_the_script_runs_resumes_and_reports(
 def test_old_rows_rerun_only_their_pigeonhole_cells(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Rows saved before the pigeonhole bootstrap resampled scores keep every other cell and
-    get the pigeonhole cells a fresh run would give."""
+    """Rows saved with another pigeonhole version keep every other cell and get the pigeonhole
+    cells a fresh run would give."""
     main = _script().main
     setting = grid()["central/p1.0/rho0.1"]
     full = run_setting(setting, ROOT, 3, 19)
@@ -355,12 +390,22 @@ def test_old_rows_rerun_only_their_pigeonhole_cells(
     rows_dir = tmp_path / "rows"
     rows_dir.mkdir()
     path = rows_dir / "central__p1.0__rho0.1.npz"
-    save(old, str(path), {"root": ROOT, "corpora": 3, "resamples": 19})
+    save(old, str(path), {"root": ROOT, "corpora": 3, "resamples": 19, "pigeonhole": "scores"})
     args = ["--out", str(tmp_path), "--only", "central/p1.0/rho0.1", "--corpora", "3"]
     assert main([*args, "--resamples", "19", "--workers", "1"]) == 0
     assert "pigeonhole cells" in capsys.readouterr().out
     rows, meta = load(str(path))
-    assert meta["pigeonhole"] == "scores"
+    assert meta["pigeonhole"] == "fallback-ratio"
+    for key in Rows.__slots__:
+        np.testing.assert_array_equal(getattr(rows, key), getattr(full, key))
+    # A file from the first run, with no version and no check column, is upgraded the same way.
+    np.savez_compressed(
+        path,
+        **{k: getattr(old, k) for k in Rows.__slots__ if k != "cancelled"},
+        meta=json.dumps({"root": ROOT, "corpora": 3, "resamples": 19}),
+    )
+    assert main([*args, "--resamples", "19", "--workers", "1"]) == 0
+    rows, _ = load(str(path))
     for key in Rows.__slots__:
         np.testing.assert_array_equal(getattr(rows, key), getattr(full, key))
     assert main([*args, "--resamples", "19", "--workers", "1"]) == 0

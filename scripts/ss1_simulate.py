@@ -9,16 +9,16 @@ or a quick look at the machinery, a few minutes:
     uv run python scripts/ss1_simulate.py --smoke --out /tmp/ss1-smoke
 
 For each setting of the grid (``fish_research.ss1.run.grid``: the central grid of rho by
-participation shape, and the stress settings), it builds ``--corpora`` corpora from
-``--root`` and computes every interval in every cell: three test sets, two questions, and the
-game bootstrap, two-way clustering and the pigeonhole bootstrap (RQ1's crossed methods with
-both kinds of share). Each setting's rows, one per corpus, go to ``rows/<setting>.npz`` under
-``--out``; a setting whose file is already there, from the same root, corpora, resamples and
-pigeonhole version, is not run again, so a stopped run can be resumed. A file from before the
-pigeonhole bootstrap resampled scores (9 December) has only its pigeonhole cells run again and
-merged in: every other cell, and each corpus, is unchanged. Then it writes ``summary.json`` and
-``summary.md``: coverage with its Monte Carlo error, widths, how often V came out negative,
-distinct players, the shift-by-kind comparison, the checks of item 6 and the decision rule.
+participation shape, and the stress settings), it builds ``--corpora`` corpora from ``--root`` and
+computes every interval in every cell: three test sets, two questions, and the game bootstrap,
+two-way clustering and the pigeonhole bootstrap (RQ1's crossed methods with both kinds of share).
+Each setting's rows, one per corpus, go to ``rows/<setting>.npz`` under ``--out``; a setting whose
+file is already there, from the same root, corpora, resamples and pigeonhole version, is not run
+again, so a stopped run can be resumed. A file with another pigeonhole version (before 9 December's
+fallback shares and cancellation check) has only its pigeonhole cells run again and merged in: every
+other cell, and each corpus, is unchanged. Then it writes ``summary.json`` and ``summary.md``:
+coverage with its Monte Carlo error, widths, how often V came out negative, distinct players, the
+shift-by-kind comparison, the checks of item 6 and the decision rule.
 
 ``--only`` runs the settings whose names contain any of its words. The root seed, corpora and
 resamples are recorded in every file, for the decision log and T7.2.
@@ -92,7 +92,8 @@ def main(argv: list[str] | None = None) -> int:
                 results[name] = rows
                 print(f"[{i}/{len(settings)}] {name}: already run", flush=True)
                 continue
-            if saved == base:  # saved before the pigeonhole bootstrap resampled scores
+            same_corpora = {k: v for k, v in saved.items() if k != "pigeonhole"} == base
+            if same_corpora:  # another pigeonhole version: run only its pigeonhole cells again
                 again = run_setting(
                     setting,
                     args.root,
