@@ -61,8 +61,12 @@ same method, and add them here as a new section, with the date. The figures in �
 were recorded before launch.
 
 The game-level bootstrap treats games as independent, but the same people play many games.
-SS1's simulation ([ss1.md](ss1.md), D135) found that once players have lasting traits, it
-understates the standard error for any set of games whose players recur, the 1,000-game size
-included. So the recomputation gives each MDE twice: from the game-level bootstrap, as here,
-and from the two-way standard error on players and games (`fish_research.ss1.intervals`),
-with the player share of variance that SS2 measures on the same games.
+SS1's simulation ([ss1.md](ss1.md), D135, D136) found that once players have lasting traits,
+it understates the standard error of any claim about new players from games whose players
+recur, the 1,000-game size included; claims about the players in the games, like the
+in-population test set's, are not affected. So the recomputation gives each MDE twice: from
+the game-level bootstrap, as here, and from the two-way standard error on players and games
+(`fish_research.ss1.intervals`), with the player share of variance that SS2 measures on the
+same games. The cohort's RQ1 MDE at 150 games from the two-way standard error, never below
+±0.0140, becomes the cohort's equivalence margin (Research Questions §6, D137), recorded here
+with its date before any test set is opened.

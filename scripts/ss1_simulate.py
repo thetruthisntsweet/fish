@@ -135,7 +135,7 @@ def main(argv: list[str] | None = None) -> int:
         summary["centred"] = {"corpora": args.centred_corpora, "settings": centred}
     summary["meta"] = {**base, "pigeonhole": PIGEONHOLE_VERSION}
     (args.out / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
-    (args.out / "summary.md").write_text(markdown(summary) + "\n")
+    (args.out / "summary.md").write_text(markdown(summary).rstrip("\n") + "\n")
     print(f"Wrote {args.out / 'summary.md'} and summary.json.")
     return 0
 

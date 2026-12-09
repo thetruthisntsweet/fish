@@ -428,7 +428,10 @@ def test_the_script_runs_resumes_and_reports(
         "resamples": 19,
         "pigeonhole": "fallback-ratio",
     }
-    assert (tmp_path / "summary.md").read_text().startswith("# SS1")
+    text = (tmp_path / "summary.md").read_text()
+    assert text.startswith("# SS1")
+    assert text.endswith("|\n")
+    assert not text.endswith("\n\n")  # one final newline, as the end-of-file hook wants
     capsys.readouterr()
     assert main([*args, "--workers", "1"]) == 0
     assert "already run" in capsys.readouterr().out
