@@ -199,3 +199,13 @@ def test_interval_helpers() -> None:
     assert interval.width == pytest.approx(interval.high - interval.low)
     assert interval.covers(interval.estimate)
     assert not interval.covers(interval.high + 1)
+
+
+def test_resample_counts_are_draws_with_replacement() -> None:
+    from fish_research.ss1.intervals import _counts  # pyright: ignore[reportPrivateUsage]
+
+    counts = _counts(7, 5000, np.random.default_rng(4))
+    assert counts.shape == (5000, 7)
+    np.testing.assert_array_equal(counts.sum(axis=1), 7)
+    np.testing.assert_allclose(counts.mean(axis=0), 1, atol=0.05)
+    assert counts.max() > 2  # some item drawn more than twice

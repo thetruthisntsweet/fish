@@ -10,6 +10,7 @@ from fish_research.ss1.settings import KIND_OF, RATES, SEATS, Settings
 
 type Floats = NDArray[np.float64]
 type Ints = NDArray[np.int64]
+type Bools = NDArray[np.bool_]
 
 
 # ---------------------------------------------------------------- scales

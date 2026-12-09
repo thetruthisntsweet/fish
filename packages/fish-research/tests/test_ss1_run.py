@@ -1,0 +1,249 @@
+"""SS1's runner and report (SS1 Simulation Plan, items 4-7), and scripts/ss1_simulate.py."""
+
+import importlib.util
+import json
+from pathlib import Path
+from types import ModuleType
+
+import numpy as np
+import pytest
+
+from fish_research.ss1.corpus import TEST_SETS
+from fish_research.ss1.run import (
+    CELLS,
+    Coverage,
+    Paired,
+    Rows,
+    cell_coverage,
+    chosen,
+    column,
+    decision,
+    grid,
+    load,
+    markdown,
+    negative_share,
+    run_corpus,
+    run_setting,
+    save,
+    shift_decision,
+    summarize,
+)
+from fish_research.ss1.settings import Settings
+from fish_research.ss1.truth import population_truths
+
+ROOT = 20261208
+SCRIPT = Path(__file__).parents[3] / "scripts" / "ss1_simulate.py"
+
+
+def _rows(corpora: int, covered: dict[int, list[bool]] | None = None) -> Rows:
+    """Rows of ``corpora`` corpora, everything covered unless ``covered`` says otherwise."""
+    cells = len(CELLS)
+    hits = np.ones((corpora, cells), dtype=np.bool_)
+    for index, values in (covered or {}).items():
+        hits[:, index] = values
+    return Rows(
+        covered=hits,
+        width=np.ones((corpora, cells)),
+        se=np.ones((corpora, cells)),
+        negative=np.zeros((corpora, cells), dtype=np.bool_),
+        estimate=np.zeros((corpora, cells)),
+        truth=np.zeros((corpora, cells)),
+        uses_fallback=np.zeros(corpora, dtype=np.bool_),
+        players=np.full((corpora, len(TEST_SETS)), 40.0),
+    )
+
+
+# ---------------------------------------------------------------- the grid
+
+
+def test_the_grid() -> None:
+    settings = grid()
+    assert len(settings) == 34
+    central = [name for name in settings if name.startswith("central/")]
+    assert len(central) == 20
+    assert settings["central/p2.5/rho0.2"] == Settings(participation=2.5, rho=0.2)
+    assert settings["shift-by-kind/rho0.0"].shift_by_kind
+    assert settings["fresh/rho0.2"].fresh_players
+
+
+# ---------------------------------------------------------------- one corpus
+
+
+def test_a_corpus_row_is_reproducible_and_complete() -> None:
+    settings = Settings(rho=0.05)
+    population = population_truths(settings, ROOT)
+    first = run_corpus(settings, ROOT, 3, population, 99)
+    again = run_corpus(settings, ROOT, 3, population, 99)
+    for key, value in first.items():
+        np.testing.assert_array_equal(value, again[key])
+    assert not np.isnan(first["width"]).any()
+    assert set(first["players"]) <= set(range(1, 2000))
+
+
+def test_each_cell_has_its_own_stream() -> None:
+    """A cell's draws don't depend on which other cells ran, so pairing survives a partial
+    run."""
+    settings = Settings(rho=0.05)
+    population = population_truths(settings, ROOT)
+    full = run_corpus(settings, ROOT, 1, population, 99)
+    cohort = run_corpus(settings, ROOT, 1, population, 99, ("cohort",))
+    on = np.array([cell[0] == "cohort" for cell in CELLS])
+    np.testing.assert_array_equal(full["width"][on], cohort["width"][on])
+    assert np.isnan(cohort["width"][~on]).all()
+    assert not cohort["covered"][~on].any()
+
+
+def test_workers_do_not_change_the_rows() -> None:
+    settings = Settings(rho=0.1)
+    one = run_setting(settings, ROOT, 6, 49, workers=1, test_sets=("cohort",))
+    two = run_setting(settings, ROOT, 6, 49, workers=2, test_sets=("cohort",))
+    for name in Rows.__slots__:
+        np.testing.assert_array_equal(getattr(one, name), getattr(two, name))
+    assert one.corpora == 6
+    cells = cell_coverage(one)
+    assert "cohort/rq1/two_way:chosen" in cells
+    assert not any(cell.startswith("in_population") for cell in cells)
+
+
+# ---------------------------------------------------------------- summaries
+
+
+def test_coverage_and_its_monte_carlo_error() -> None:
+    c = Coverage.of([True] * 19 + [False], np.full(20, 2.0), np.full(20, 3.0))
+    assert c.coverage == pytest.approx(0.95)
+    assert c.mc_se == pytest.approx(np.sqrt(0.95 * 0.05 / 20))
+    assert (c.width, c.se2, c.corpora) == (2.0, 9.0, 20)
+    empty = Coverage.of([], np.zeros(0), np.zeros(0))
+    assert np.isnan(empty.coverage)
+
+
+def test_paired_comparison_by_hand() -> None:
+    a = np.array([1, 1, 0, 1, 0, 1, 1, 1], dtype=bool)
+    b = np.array([1, 0, 1, 1, 1, 1, 1, 0], dtype=bool)
+    p = Paired.of(a, b)
+    assert (p.only_a, p.only_b) == (2, 2)
+    assert p.difference == 0
+    assert p.se == pytest.approx(2 / 8)
+    lower = Paired.of(np.zeros(100, dtype=bool), np.r_[np.ones(10), np.zeros(90)].astype(bool))
+    assert lower.difference == pytest.approx(-0.1)
+    assert lower.se == pytest.approx(np.sqrt(10) / 100)
+    assert lower.lower_by_more_than_twice
+    with pytest.raises(ValueError, match="same corpora"):
+        Paired.of(a, b[:4])
+
+
+def test_chosen_follows_each_corpus_validation_split() -> None:
+    rows = _rows(4)
+    estimated = column(("cohort", "rq1", "two_way:estimated"))
+    fallback = column(("cohort", "rq1", "two_way:fallback"))
+    rows.covered[:, estimated] = [True, True, False, False]
+    rows.covered[:, fallback] = [False, False, True, True]
+    rows.uses_fallback[:] = [False, True, False, True]
+    covered, _, _ = chosen(rows, "cohort", "two_way")
+    np.testing.assert_array_equal(covered, [True, False, False, True])
+    assert cell_coverage(rows)["cohort/rq1/two_way:chosen"].coverage == 0.5
+
+
+def test_negative_v_is_reported_separately() -> None:
+    rows = _rows(4)
+    index = column(("cohort", "rq2", "two_way"))
+    rows.negative[:, index] = [True, False, False, False]
+    rows.covered[:, index] = [False, True, True, True]
+    share, with_fallback, without = negative_share(rows)["cohort/rq2/two_way"]
+    assert (share, with_fallback, without) == (0.25, 0.0, 1.0)
+
+
+def test_the_decision_rule() -> None:
+    def coverage(value: float) -> dict[str, Coverage]:
+        return {"cohort/rq1/game_bootstrap": Coverage(value, 0.005, 1.0, 1.0, 2000)}
+
+    found = decision(
+        {
+            "central/p1.0/rho0.02": coverage(0.80),  # rho below 0.05: not counted
+            "central/p1.0/rho0.05": coverage(0.94),
+            "central/p1.5/rho0.1": coverage(0.92),
+            "central/p2.5/rho0.2": coverage(0.70),  # the extreme shape: shown beside it
+            "informative/k0.3/rho0.1": coverage(0.50),  # not the central grid
+        }
+    )
+    row = found["cohort/rq1"]
+    assert row["worst"] == (0.92, "central/p1.5/rho0.1")
+    assert row["worst_extreme"] == (0.70, "central/p2.5/rho0.2")
+    assert row["report_two_way"]
+    assert not decision({"central/p1.0/rho0.1": coverage(0.931)})["cohort/rq1"]["report_two_way"]
+
+
+def test_the_shift_cascade() -> None:
+    estimated = column(("cohort", "rq1", "two_way:estimated"))
+    fallback = column(("cohort", "rq1", "two_way:fallback"))
+    proportional = _rows(100)
+    low = [i >= 20 for i in range(100)]  # covers 80 of 100
+    safe = shift_decision(proportional, _rows(100))
+    assert safe["use"] == "estimated"
+    to_fallback = shift_decision(proportional, _rows(100, {estimated: low}))
+    assert to_fallback["use"] == "fallback"
+    neither = shift_decision(proportional, _rows(100, {estimated: low, fallback: low}))
+    assert str(neither["use"]).startswith("both")
+
+
+# ---------------------------------------------------------------- the report and the script
+
+
+def test_summary_report_and_files(tmp_path: Path) -> None:
+    settings = grid()
+    names = (
+        "central/p1.0/rho0.0",
+        "central/p1.0/rho0.1",
+        "mix/rho0.0",
+        "fresh/rho0.2",
+        "shift-proportional/rho0.0",
+        "shift-by-kind/rho0.0",
+    )
+    results = {name: run_setting(settings[name], ROOT, 3, 19) for name in names}
+    summary = summarize(results)
+    assert set(summary["settings"]) == set(names)
+    assert summary["shift"]["use"]
+    assert set(summary["checks"]) == {
+        "rho0_game_bootstrap",
+        "rho0_variance_ratio",
+        "pilot_se_ratio",
+        "fresh_game_bootstrap",
+        "cohort_worse_than_in_population",
+        "mix_width_estimated_over_fallback",
+    }
+    assert summary["decision"]["cohort/rq1"]["worst"][1] == "central/p1.0/rho0.1"
+    text = markdown(summary)
+    assert "## The decision rule" in text
+    assert "### central/p1.0/rho0.0" in text
+    json.dumps(summary)  # plain data throughout
+    path = tmp_path / "rows.npz"
+    save(results[names[0]], str(path), {"root": ROOT})
+    rows, meta = load(str(path))
+    assert meta == {"root": ROOT}
+    np.testing.assert_array_equal(rows.width, results[names[0]].width)
+
+
+def _script() -> ModuleType:
+    spec = importlib.util.spec_from_file_location("ss1_simulate", SCRIPT)
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_the_script_runs_resumes_and_reports(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    main = _script().main
+    args = ["--out", str(tmp_path), "--only", "mix", "--corpora", "2", "--resamples", "19"]
+    assert main([*args, "--workers", "1"]) == 0
+    assert (tmp_path / "rows" / "mix__rho0.0.npz").exists()
+    summary = json.loads((tmp_path / "summary.json").read_text())
+    assert summary["meta"] == {"root": ROOT, "corpora": 2, "resamples": 19}
+    assert (tmp_path / "summary.md").read_text().startswith("# SS1")
+    capsys.readouterr()
+    assert main([*args, "--workers", "1"]) == 0
+    assert "already run" in capsys.readouterr().out
+    with pytest.raises(SystemExit):
+        main(["--out", str(tmp_path), "--only", "no-such-setting"])

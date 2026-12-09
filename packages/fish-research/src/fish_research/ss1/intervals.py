@@ -20,8 +20,9 @@ z = (y - r * d) / sum(d).
   drawn) * (times its game was drawn), and a game-level observation's is its game's alone.
   Recompute the ratio with those weights, and take the percentiles.
 
-Resampled ratios are computed as matrix products of the draws' counts with per-player and
-per-game totals, in chunks, so no loop runs per resample.
+Resampled ratios are computed as matrix products of the draws' counts (or, for the pigeonhole
+bootstrap, of each observation's weight) with the totals, in chunks, so no loop runs per
+resample.
 """
 
 from dataclasses import dataclass
@@ -196,13 +197,9 @@ def pigeonhole_ratios(data: Data, player_counts: Floats, game_counts: Floats) ->
     """The ratio under each row of the two count matrices, how many times each player and each
     game was drawn: weights (player count) * (game count), the game's alone for game-level
     observations."""
-    shape = (data.players, data.games)
-    y = np.zeros(shape)
-    d = np.zeros(shape)
-    np.add.at(y, (data.player, data.game), data.y)
-    np.add.at(d, (data.player, data.game), data.d)
-    top = ((player_counts @ y) * game_counts).sum(axis=1)
-    bottom = ((player_counts @ d) * game_counts).sum(axis=1)
+    weights = player_counts[:, data.player] * game_counts[:, data.game]
+    top = weights @ data.y
+    bottom = weights @ data.d
     if len(data.game_y):
         top = top + game_counts @ data.game_y
         bottom = bottom + game_counts @ data.game_d
@@ -231,7 +228,8 @@ def _chunks(resamples: int) -> list[int]:
 
 def _counts(n: int, size: int, rng: np.random.Generator) -> Floats:
     """``size`` draws of n items from n with replacement, as counts: one row a draw."""
-    return rng.multinomial(n, np.full(n, 1 / n), size=size).astype(np.float64)
+    picks = rng.integers(0, n, size=(size, n)) + n * np.arange(size)[:, None]
+    return np.bincount(picks.ravel(), minlength=size * n).reshape(size, n).astype(np.float64)
 
 
 def intervals(data: Data, resamples: int, rng: np.random.Generator) -> dict[Method, Interval]:
