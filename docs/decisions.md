@@ -1721,3 +1721,79 @@ in-population results keep the planned interval alone.
 Alternatives: the pigeonhole bootstrap as the companion interval. It holds up better in the
 stress settings (90–96%), but covers 98–99.5% and is 28% wider when players have no traits,
 and its spread of resampled ratios is unstable with the estimated shares.
+
+**D136 · 2026-12-09 · SS1 rerun and review: the shift and mix checks get a stress calibration;
+RQ1's pigeonhole bootstrap uses the fallback shares; the two-way interval stays the cohort's
+companion interval; two questions go to Dr. Hany.**
+A review of the 8 December run ([ss1.md](ss1.md), D135) found that two of its checks could
+not fail. In its calibration asks carry 101.4% of the expected gain, because a call's is
+negative, so a cohort shift confined to asks moves the cohort's truth by 0.3% against a
+proportional one, and players' different event mixes barely move the shares. D135's "the
+estimated shares are safe" rested on those checks. They are kept, as the plausible
+calibration, and their result is reported as what it is. Beside them, a stress calibration,
+kind factors (0.6, 6.5, 6.5) with a strong lean toward or away from asks (mix 1.0), gives
+calls and choices about half the gain at the same total gain and observation sizes, so the
+shift moves the truth by 12.4%. There the estimated shares pass the rule (−0.25 ± 0.15
+points, against a limit of −0.30), and the fallback shares fail it (−0.70 ± 0.19, from 97.7%
+to 97.0%); the cascade does not reach the fallback. A test now fails if a stress shift's
+truth comes within 5% of the proportional one. Also added: carry 0.1 and 0.2 at ρ 0.1 beside
+0.5 (cohort RQ1's two-way coverage 92.5%, 90.8%, 84.0%; the 1,000-game set reaches 83.0%,
+below D135's "84–93%"); bias and RMSE in every cell; and corpus-by-corpus evidence:
+coverage is lost to the standard error, not to bias (at most 4% of the RMSE for RQ1, 9.5% for
+RQ2), a noisy one in the central grid and one too small on average under informative
+participation and carried traits (RMS SE 0.86 and 0.75 of the RMSE); the corpora that choose
+the fallback shares are atypical, the share method itself making no difference in the
+plausible calibration; and, on noisy corpora with no traits, the estimated shares keep each
+cohort player's score centred. The fallback shares'
+scores drift, by an artefact of the simulation (its game-level observation carries gain that
+a real game's does not), which ss1.md states, and which may contribute to the fallback's and
+the pigeonhole bootstrap's failed shift checks (the pigeonhole: −0.25 ± 0.11). 39 settings, the same seeds; every cell outside
+the changes is unchanged.
+
+RQ1's pigeonhole bootstrap reweights the ratio with the fallback shares, card-decision counts,
+and records the share of its resamples whose denominator cancels. With the estimated shares, a
+few resamples' denominators cancelled and gave absurd ratios. The fallback shares give the
+same coverage (cohort RQ1, shape 1.5, ρ 0.2: 95.7% against 95.6%) with no blow-up in the
+central grid; the rerun reproduced all 204 of the 8 December fallback and RQ2 pigeonhole cells
+exactly. Corrected from D135's alternatives: the pigeonhole bootstrap holds 94.7–95.7% at the
+expected shapes' worst, where the two-way interval holds 92.0–94.0%, and it is 28–43% wider
+than the two-way interval with no traits.
+
+The two-way interval stays beside the planned one for the cohort, as agreed on 8 December; the
+pigeonhole bootstrap is reported for information, since switching to it after seeing the
+results would reopen an agreed rule, and it too fails the stress shift check. Two questions for Dr. Hany, with the numbers in ss1.md
+§5: the cohort's equivalence rule, which a true gain of zero passes only 66.7% of the time
+with the game-level interval at ρ 0, and with the two-way interval beside it 65.2% at ρ 0,
+31.2% at ρ 0.05 and 11.1% at ρ 0.1; and, only if the pigeonhole bootstrap is ever used, a rule
+for intervals with more than 2.5% of their resamples cancelled (10 stress corpora in 2,000,
+all of which covered, so there is no sign that they undercover). Not covered by the simulation, and stated in ss1.md §7: traits that
+differ by kind of event for the same player, a sweep of the game-level variance, multi-actor
+votes, and r_val's interval using a game-level standard error.
+Alternatives: resampling the delta-method scores, r + Σ (w − 1) z, which has no denominator.
+Tried on 9 December and dropped: it loses the ratio's nonlinearity and covered up to 4.6
+points less at the same width. Keeping the estimated shares in the pigeonhole bootstrap with a
+guard: the fallback shares remove the main cause instead. Reporting the pigeonhole bootstrap
+instead of the two-way interval: better coverage at the expected shapes' worst, but a change
+of an agreed rule after the results.
+
+**D137 · 2026-12-09 · The held-out cohort's equivalence margin is the MDE at 150 games from
+the two-way standard error, fixed from SS2's ρ before any test set is opened.**
+Research Questions §6 reports a near-zero RQ1 gain as smaller than a margin if the 90%
+intervals lie inside it; for the held-out cohort both of them must, the game-level and the
+two-way one (D135). The margin was ±0.0140 bits per card, the MDE at 150 games, 2.80 times the
+game-level standard error. SS1 ([ss1.md](ss1.md) §5, D136) showed that a true gain of zero
+passes that rule 66.7% of the time with independent games, and, with the two-way interval
+beside it, 31.2% at ρ 0.05 and 11.1% at ρ 0.1: the margin was sized for a standard error that
+ignores recurring players. The cohort's margin keeps the same definition with the right
+standard error: 2.80 times the cohort's two-way standard error at 150 games, computed by
+docs/mde.md §4's recomputation with the real metric on the training split and the ρ that SS2
+measures there, and never below ±0.0140. It is recorded, with its date, before any test set is
+opened (S11), and the paper states it. A true gain of zero then passes about two times in
+three whatever ρ is, at the cost of a wider margin when ρ is large: at shape 1.0 about 1.5
+times at ρ 0.1 and 2 times at ρ 0.2. The in-population test set keeps ±0.0140 and its
+game-level interval, since its claim is about its own players and ρ does not affect it.
+Decided by the student on 9 December under Dr. Hany's delegation of the choice.
+Alternatives: keeping ±0.0140 for the cohort and stating in advance that its test is
+underpowered, which would likely conclude nothing if ρ is near 0.1; making the equivalence
+claim on the in-population set only, which drops the claim about new players that the cohort
+exists to test.
