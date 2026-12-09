@@ -18,7 +18,13 @@ z = (y - r * d) / sum(d).
 - ``pigeonhole``: Owen's (2007) bootstrap for crossed designs. Resample players and games
   independently, each with replacement; an observation's weight is (times its player was
   drawn) * (times its game was drawn), and a game-level observation's is its game's alone.
-  Recompute the ratio with those weights, and take the percentiles.
+  Each resample is r* = r + sum((w - 1) * z) over every observation, the weights applied to
+  the delta-method scores, and the interval is the percentiles of r* (decided 9 December).
+  Reweighting the ratio itself, sum(w * y) / sum(w * d), is the same to first order, but the
+  separate player and game weights mean a resample's shares no longer sum to its games'
+  card-decisions, and with the estimated shares a few resamples have a denominator near zero
+  and an absurd ratio. The scores have no denominator to fail. ``pigeonhole_ratios`` keeps the
+  reweighted ratio, for comparison only.
 
 Resampled ratios are computed as matrix products of the draws' counts (or, for the pigeonhole
 bootstrap, of each observation's weight) with the totals, in chunks, so no loop runs per
@@ -194,9 +200,10 @@ def two_way(data: Data) -> Interval:
 
 
 def pigeonhole_ratios(data: Data, player_counts: Floats, game_counts: Floats) -> Floats:
-    """The ratio under each row of the two count matrices, how many times each player and each
-    game was drawn: weights (player count) * (game count), the game's alone for game-level
-    observations."""
+    """The reweighted ratio under each row of the two count matrices, how many times each player
+    and each game was drawn: weights (player count) * (game count), the game's alone for
+    game-level observations. Not used for the interval (see ``pigeonhole_scores``); kept to
+    show what it replaced."""
     weights = player_counts[:, data.player] * game_counts[:, data.game]
     top = weights @ data.y
     bottom = weights @ data.d
@@ -206,10 +213,21 @@ def pigeonhole_ratios(data: Data, player_counts: Floats, game_counts: Floats) ->
     return top / bottom
 
 
+def pigeonhole_scores(data: Data, player_counts: Floats, game_counts: Floats) -> Floats:
+    """r* = r + sum((w - 1) * z) under each row of the two count matrices, with the weights of
+    ``pigeonhole_ratios``. The scores sum to zero, so this is r + sum(w * z)."""
+    z, z_game = data.scores()
+    weights = player_counts[:, data.player] * game_counts[:, data.game]
+    shift = weights @ z
+    if len(z_game):
+        shift = shift + game_counts @ z_game
+    return data.ratio + shift
+
+
 def pigeonhole(data: Data, resamples: int, rng: np.random.Generator) -> Interval:
     ratios = np.concatenate(
         [
-            pigeonhole_ratios(
+            pigeonhole_scores(
                 data, _counts(data.players, size, rng), _counts(data.games, size, rng)
             )
             for size in _chunks(resamples)
