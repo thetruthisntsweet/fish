@@ -1650,6 +1650,39 @@ T4.4 is built on the T4.3 branch and reaches main with it, at `docs/runbooks/lau
 step 4. What remains is to run it: once on the pilot's games (6 or 7 December), then every
 Monday from 14 December to 15 February, and a last time before the freeze (T4.5).
 
+**D133 · 2026-11-17 · Layer 2 counts deals exactly, by a dynamic programme over hand sizes;
+its cost per view, measured by a prototype, is what T5.3 and T5.4 are sized from.**
+(Number reserved on 17 November; entry written on 9 December, when the prototype was added to
+the repository.) B2's card probabilities are exact counts of the deals consistent with Layer 1's
+constraints. The count goes card by card, set by set: the state is the number of cards each
+seat has received so far, plus a bit mask of which "holds at least one of these" constraints of
+the current set are met, and only states with every bit set survive the end of a set. A forward
+and a backward pass give every card's exact marginal. At most 55,252 hand-size states can arise
+at one card in the public view, 6,000 in one seat's view with full memory and 11,606 with any
+memory, each times 2^6 for the mask (CC1).
+The prototype is kept, unchanged, at `packages/fish-research/prototypes/b2_count/`, run by hand
+and outside CI, lint, type checks and tests (its README says how). `check.py` confirms it: the
+closed forms at the deal, 54!/(9!)^6 deals in the public view and 45!/(9!)^5 from one seat; brute
+force on 400 small positions; and support equal to Layer 1's on 2,702 real positions.
+`bounds.py` reproduces the three bounds. The figures cited for T5.3 and the CC1 and A4 goals
+come from `python timing.py 10` on 17 November, ten random games fixed by their seeds, on a
+2-core Intel Xeon virtual machine at 2.10 GHz (exact chip model not shown), 7 GB of memory,
+Python 3.14.6, pure Python on one core: a seat's view with full memory took a median of 9 ms and a mean
+of 40 ms for exact marginals, about 185 ms at the deal (the costliest position), and the public
+view 6 to 13 times that. A reference run of the
+same command on the same ten games, at the commit that added the folder, on a Linux x86-64
+cloud machine (Intel Xeon at 2.30 GHz, 2 cores, Python 3.14.6), gave a median of 11.3 ms and a
+mean of 47.3 ms, 281 ms at the deal, with the public view 6.1 times that at the median and 11.9
+times at the mean. Absolute times depend on the machine, by different factors at different
+positions, so a speed-up (A4) is measured against the prototype on the same machine; the bounds
+and checks do not depend on it.
+The README has the full table. T5.3 builds the count properly inside `fish-agents` and records
+its own costs beside these, and T5.3's tests replace `check.py`. The prototype stays as the
+record behind the cited figures.
+Alternatives: sampling deals instead of counting them, which gives probabilities with sampling
+error where an exact answer is affordable; keeping the prototype outside the repository, which
+leaves the cited figures with no code at a known commit for anyone (or T7.2's reproducibility
+check) to rerun.
 
 **D134 · 2026-11-28 · The table is drawn as seats around a felt table, on a phone too; this
 replaces D90's layout and keeps its rules.**

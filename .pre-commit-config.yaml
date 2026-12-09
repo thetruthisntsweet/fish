@@ -51,6 +51,7 @@ repos:
         entry: uv run pyright
         language: system
         types_or: [python, pyi]
+        exclude: ^packages/[^/]+/prototypes/ # run by hand, never type-checked (D133)
         require_serial: true
       - id: import-boundaries
         name: package boundaries (import-linter)
