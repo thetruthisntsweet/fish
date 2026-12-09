@@ -55,6 +55,13 @@ CELLS: Final[tuple[tuple[TestSetName, Question, str], ...]] = tuple(
     for variant in VARIANTS[question]
 )
 """Every cell, in a fixed order: its index is its resampling stream."""
+PIGEONHOLE_CELLS: Final[tuple[int, ...]] = tuple(
+    index for index, cell in enumerate(CELLS) if cell[2].startswith("pigeonhole")
+)
+PIGEONHOLE_VERSION: Final = "scores"
+"""How the pigeonhole bootstrap resamples: the delta-method scores (decided 9 December). Rows
+saved without this version used the reweighted ratio; only their pigeonhole cells are run
+again, since each cell has its own resampling stream and no other cell changes."""
 
 PILOT_SE: Final[dict[Question, float]] = {"rq1": 0.0140 / 2.802, "rq2": 0.0062 / 2.802}
 """A 150-game test set's standard error from the pilot (docs/mde.md §3: MDE / 2.802)."""
@@ -175,9 +182,10 @@ def run_corpus(
     population: dict[TestSetName, tuple[float, float]],
     resamples: int,
     test_sets: tuple[TestSetName, ...] = TEST_SETS,
+    cells: tuple[int, ...] | None = None,
 ) -> dict[str, NDArray[Any]]:
     """Every cell of corpus ``k``, as one row of each column. Cells of test sets not in
-    ``test_sets`` are left as NaN (and not covered)."""
+    ``test_sets``, or not in ``cells`` if given, are left as NaN (and not covered)."""
     corpus = generate(settings, root, k, population)
     n = len(CELLS)
     out = {
@@ -197,7 +205,7 @@ def run_corpus(
         out["players"][t] = test.players
         truths = {"rq1": test.truth_rq1, "rq2": test.truth_rq2}
         for index, (cell_set, question, variant) in enumerate(CELLS):
-            if cell_set != name:
+            if cell_set != name or (cells is not None and index not in cells):
                 continue
             d = data(test, question, fallback=variant.endswith(":fallback"))
             rng = np.random.default_rng(
@@ -221,10 +229,11 @@ def _run_many(
         dict[TestSetName, tuple[float, float]],
         int,
         tuple[TestSetName, ...],
+        tuple[int, ...] | None,
     ],
 ) -> list[dict[str, NDArray[Any]]]:
-    settings, root, ks, population, resamples, test_sets = args
-    return [run_corpus(settings, root, k, population, resamples, test_sets) for k in ks]
+    settings, root, ks, population, resamples, test_sets, cells = args
+    return [run_corpus(settings, root, k, population, resamples, test_sets, cells) for k in ks]
 
 
 def run_setting(
@@ -234,12 +243,13 @@ def run_setting(
     resamples: int,
     workers: int = 1,
     test_sets: tuple[TestSetName, ...] = TEST_SETS,
+    cells: tuple[int, ...] | None = None,
 ) -> Rows:
-    """Corpora 0 to ``corpora`` - 1 of ``settings``. The rows are the same for any number of
-    ``workers``."""
+    """Corpora 0 to ``corpora`` - 1 of ``settings``, every cell or only ``cells``. The rows are
+    the same for any number of ``workers``."""
     population = population_truths(settings, root)
     batches = [list(range(i, corpora, max(workers, 1) * 4)) for i in range(max(workers, 1) * 4)]
-    jobs = [(settings, root, ks, population, resamples, test_sets) for ks in batches if ks]
+    jobs = [(settings, root, ks, population, resamples, test_sets, cells) for ks in batches if ks]
     if workers > 1:
         with ProcessPoolExecutor(max_workers=workers) as pool:
             results = list(pool.map(_run_many, jobs))
@@ -262,6 +272,32 @@ def run_setting(
         truth=stack("truth"),
         uses_fallback=stack("uses_fallback")[:, 0].astype(np.bool_),
         players=stack("players"),
+    )
+
+
+def merge(old: Rows, new: Rows, cells: tuple[int, ...]) -> Rows:
+    """``old`` with ``cells`` taken from ``new``: the same corpora, run again for those cells
+    only. Each corpus's own draws do not depend on the cells run, so the rest must match."""
+    if old.corpora != new.corpora or not np.array_equal(old.uses_fallback, new.uses_fallback):
+        raise ValueError("the rows are not of the same corpora")
+    if not np.array_equal(old.players, new.players, equal_nan=True):
+        raise ValueError("the rows are not of the same corpora")
+    columns = list(cells)
+
+    def take(a: NDArray[Any], b: NDArray[Any]) -> NDArray[Any]:
+        out = a.copy()
+        out[:, columns] = b[:, columns]
+        return out
+
+    return Rows(
+        covered=take(old.covered, new.covered),
+        width=take(old.width, new.width),
+        se=take(old.se, new.se),
+        negative=take(old.negative, new.negative),
+        estimate=take(old.estimate, new.estimate),
+        truth=take(old.truth, new.truth),
+        uses_fallback=old.uses_fallback,
+        players=old.players,
     )
 
 
@@ -662,10 +698,9 @@ def markdown(summary: dict[str, Any]) -> str:
         "## Coverage by setting",
         "",
         "MC SE is the Monte Carlo standard error of the coverage, in points. RMS SE is the root "
-        "mean square of each interval's standard error. It is left blank for the pigeonhole "
-        "bootstrap: reweighting players and games separately means a game's shares no longer "
-        "sum to its card-decisions, so a few resamples have a denominator near zero and a huge "
-        "ratio. Its percentiles, and so its coverage and width, are not affected. Bias is the "
+        "mean square of each interval's standard error. The pigeonhole bootstrap resamples the "
+        "delta-method scores, r* = r + sum((w - 1) z), so no resample has a denominator to "
+        "come near zero (decided 9 December). Bias is the "
         "mean of estimate minus truth, with its Monte Carlo standard error in brackets, and "
         "RMSE the root mean square of it: they show whether coverage is lost to a shifted "
         "estimate or to an interval that is too narrow.",
@@ -685,7 +720,7 @@ def markdown(summary: dict[str, Any]) -> str:
         negative = setting["negative_v"]
         for cell, c in setting["coverage"].items():
             share = negative.get(cell)
-            rms = "" if "pigeonhole" in cell else f"{c['se2'] ** 0.5:.5f}"
+            rms = f"{c['se2'] ** 0.5:.5f}"
             lines.append(
                 f"| {cell} | {_pct(c['coverage'])} | {100 * c['mc_se']:.1f} | "
                 f"{c['width']:.5f} | {rms} | {c['bias']:+.5f} ({c['bias_mc_se']:.5f}) | "

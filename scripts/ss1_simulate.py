@@ -13,8 +13,10 @@ participation shape, and the stress settings), it builds ``--corpora`` corpora f
 ``--root`` and computes every interval in every cell: three test sets, two questions, and the
 game bootstrap, two-way clustering and the pigeonhole bootstrap (RQ1's crossed methods with
 both kinds of share). Each setting's rows, one per corpus, go to ``rows/<setting>.npz`` under
-``--out``; a setting whose file is already there, from the same root, corpora and resamples,
-is not run again, so a stopped run can be resumed. Then it writes ``summary.json`` and
+``--out``; a setting whose file is already there, from the same root, corpora, resamples and
+pigeonhole version, is not run again, so a stopped run can be resumed. A file from before the
+pigeonhole bootstrap resampled scores (9 December) has only its pigeonhole cells run again and
+merged in: every other cell, and each corpus, is unchanged. Then it writes ``summary.json`` and
 ``summary.md``: coverage with its Monte Carlo error, widths, how often V came out negative,
 distinct players, the shift-by-kind comparison, the checks of item 6 and the decision rule.
 
@@ -29,7 +31,18 @@ import sys
 import time
 from pathlib import Path
 
-from fish_research.ss1.run import Rows, grid, load, markdown, run_setting, save, summarize
+from fish_research.ss1.run import (
+    PIGEONHOLE_CELLS,
+    PIGEONHOLE_VERSION,
+    Rows,
+    grid,
+    load,
+    markdown,
+    merge,
+    run_setting,
+    save,
+    summarize,
+)
 
 ROOT = 20261208
 SMOKE = (
@@ -64,20 +77,38 @@ def main(argv: list[str] | None = None) -> int:
         settings = {k: v for k, v in settings.items() if any(w in k for w in args.only)}
     if not settings:
         parser.error("no setting matches --only")
-    meta = {"root": args.root, "corpora": args.corpora, "resamples": args.resamples}
+    base = {"root": args.root, "corpora": args.corpora, "resamples": args.resamples}
+    meta = {**base, "pigeonhole": PIGEONHOLE_VERSION}
     rows_dir = args.out / "rows"
     rows_dir.mkdir(parents=True, exist_ok=True)
 
     results: dict[str, Rows] = {}
     for i, (name, setting) in enumerate(settings.items(), 1):
         path = rows_dir / (name.replace("/", "__") + ".npz")
+        start = time.monotonic()
         if path.exists():
             rows, saved = load(str(path))
             if saved == meta:
                 results[name] = rows
                 print(f"[{i}/{len(settings)}] {name}: already run", flush=True)
                 continue
-        start = time.monotonic()
+            if saved == base:  # saved before the pigeonhole bootstrap resampled scores
+                again = run_setting(
+                    setting,
+                    args.root,
+                    args.corpora,
+                    args.resamples,
+                    args.workers,
+                    cells=PIGEONHOLE_CELLS,
+                )
+                rows = merge(rows, again, PIGEONHOLE_CELLS)
+                save(rows, str(path), meta)
+                results[name] = rows
+                elapsed = time.monotonic() - start
+                print(
+                    f"[{i}/{len(settings)}] {name}: pigeonhole cells, {elapsed:.0f} s", flush=True
+                )
+                continue
         rows = run_setting(setting, args.root, args.corpora, args.resamples, args.workers)
         save(rows, str(path), meta)
         results[name] = rows

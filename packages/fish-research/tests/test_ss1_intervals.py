@@ -16,6 +16,7 @@ from fish_research.ss1.intervals import (
     parts,
     pigeonhole,
     pigeonhole_ratios,
+    pigeonhole_scores,
     two_way,
 )
 from fish_research.ss1.settings import Settings
@@ -125,6 +126,78 @@ def test_pigeonhole_ratios_by_hand() -> None:
         bottom = sum(weights) + cg.sum()
         expected.append(top / bottom)
     np.testing.assert_allclose(pigeonhole_ratios(d, players, games), expected)
+
+
+def test_pigeonhole_scores_by_hand() -> None:
+    d = _tiny([1.0, 3.0, 2.0, 5.0, 0.0, 4.0], game_y=[1.0, -2.0, 0.5])
+    players = np.array([[1.0, 1.0, 1.0], [2.0, 0.0, 1.0], [0.0, 3.0, 0.0]])
+    games = np.array([[1.0, 1.0, 1.0], [0.0, 1.0, 2.0], [2.0, 1.0, 0.0]])
+    n = d.d.sum() + d.game_d.sum()
+    r = d.ratio
+    expected = []
+    for cp, cg in zip(players, games, strict=True):
+        shift = sum(
+            (cp[d.player[i]] * cg[d.game[i]] - 1) * (d.y[i] - r * d.d[i]) / n for i in range(6)
+        )
+        shift += sum((cg[g] - 1) * (d.game_y[g] - r * d.game_d[g]) / n for g in range(3))
+        expected.append(r + shift)
+    found = pigeonhole_scores(d, players, games)
+    np.testing.assert_allclose(found, expected)
+    assert found[0] == pytest.approx(r)  # every player and game drawn once: r itself
+
+
+def test_pigeonhole_scores_survive_a_denominator_near_zero() -> None:
+    """The estimated shares with r_val small: each player's share (100) is far above its
+    game's card-decisions (10), and the game-level remainder (-190) brings the game back to 10.
+    Reweighting players and games separately breaks that balance: here some resamples'
+    denominators are exactly zero, and the reweighted ratio's interval is not even defined.
+    The scores have no denominator: every resample stays within sum(w * |z|) of r."""
+    rng = np.random.default_rng(5)
+    games, players = 20, 6
+    seats = np.array([rng.choice(players, 2, replace=False) for _ in range(games)])
+    share = np.full(2 * games, 100.0)
+    remainder = np.full(games, 10.0 - 200.0)
+    d = Data(
+        y=0.02 * share + 0.05 * rng.standard_normal(2 * games),
+        d=share,
+        game=np.repeat(np.arange(games), 2),
+        player=seats.ravel(),
+        game_y=0.02 * remainder + 0.05 * rng.standard_normal(games),
+        game_d=remainder,
+        games=games,
+        players=players,
+    )
+    player_counts, game_counts = _counts_pair(players, games, 4000, rng)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        ratios = pigeonhole_ratios(d, player_counts, game_counts)
+    assert not np.isfinite(ratios).all()
+    scores = pigeonhole_scores(d, player_counts, game_counts)
+    z, z_game = d.scores()
+    weights = player_counts[:, d.player] * game_counts[:, d.game]
+    bound = weights @ np.abs(z) + game_counts @ np.abs(z_game)
+    assert (np.abs(scores - d.ratio) <= bound + 1e-12).all()
+    interval = pigeonhole(d, 1999, np.random.default_rng(6))
+    assert np.isfinite([interval.low, interval.high, interval.se]).all()
+    assert interval.covers(d.ratio)
+
+
+def test_pigeonhole_scores_match_the_reweighted_ratio_on_a_corpus() -> None:
+    """On a well-behaved corpus the two are the same to first order: their standard deviations
+    agree within a few percent on the same draws."""
+    d = data(generate(Settings(rho=0.1), ROOT, 1).test_set("cohort"), "rq1")
+    players, games = _counts_pair(d.players, d.games, 2000, np.random.default_rng(8))
+    ratios = pigeonhole_ratios(d, players, games)
+    scores = pigeonhole_scores(d, players, games)
+    assert scores.std() == pytest.approx(ratios.std(), rel=0.05)
+    assert np.corrcoef(scores, ratios)[0, 1] > 0.99
+
+
+def _counts_pair(
+    players: int, games: int, size: int, rng: np.random.Generator
+) -> tuple[np.ndarray, np.ndarray]:
+    from fish_research.ss1.intervals import _counts  # pyright: ignore[reportPrivateUsage]
+
+    return _counts(players, size, rng), _counts(games, size, rng)
 
 
 def test_identical_games_give_no_spread() -> None:

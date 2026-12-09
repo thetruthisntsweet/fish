@@ -12,6 +12,7 @@ from fish_research.ss1.corpus import TEST_SETS
 from fish_research.ss1.model import mean_sizes
 from fish_research.ss1.run import (
     CELLS,
+    PIGEONHOLE_CELLS,
     SHIFT_PAIRS,
     STRESS_KIND_FACTOR,
     STRESS_MIX,
@@ -25,6 +26,7 @@ from fish_research.ss1.run import (
     grid,
     load,
     markdown,
+    merge,
     negative_share,
     run_corpus,
     run_setting,
@@ -299,7 +301,7 @@ def test_summary_report_and_files(tmp_path: Path) -> None:
     assert "## The decision rule" in text
     assert "### central/p1.0/rho0.0" in text
     pigeonhole = next(line for line in text.splitlines() if "/pigeonhole:estimated |" in line)
-    assert pigeonhole.split("|")[5].strip() == ""  # no RMS SE for the pigeonhole bootstrap
+    assert float(pigeonhole.split("|")[5]) > 0  # an RMS SE: the scores have no denominator
     assert pigeonhole.split("|")[6].strip().startswith(("+", "-"))  # a bias
     assert "### Calibration: plausible" in text
     assert "so a shift confined to asks is nearly proportional here" in text
@@ -331,10 +333,47 @@ def test_the_script_runs_resumes_and_reports(
     assert main([*args, "--workers", "1"]) == 0
     assert (tmp_path / "rows" / "mix__rho0.0.npz").exists()
     summary = json.loads((tmp_path / "summary.json").read_text())
-    assert summary["meta"] == {"root": ROOT, "corpora": 2, "resamples": 19}
+    assert summary["meta"] == {"root": ROOT, "corpora": 2, "resamples": 19, "pigeonhole": "scores"}
     assert (tmp_path / "summary.md").read_text().startswith("# SS1")
     capsys.readouterr()
     assert main([*args, "--workers", "1"]) == 0
     assert "already run" in capsys.readouterr().out
     with pytest.raises(SystemExit):
         main(["--out", str(tmp_path), "--only", "no-such-setting"])
+
+
+def test_old_rows_rerun_only_their_pigeonhole_cells(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Rows saved before the pigeonhole bootstrap resampled scores keep every other cell and
+    get the pigeonhole cells a fresh run would give."""
+    main = _script().main
+    setting = grid()["central/p1.0/rho0.1"]
+    full = run_setting(setting, ROOT, 3, 19)
+    old = Rows(**{k: getattr(full, k).copy() for k in Rows.__slots__})
+    old.width[:, list(PIGEONHOLE_CELLS)] = 99.0  # stands for the reweighted-ratio intervals
+    rows_dir = tmp_path / "rows"
+    rows_dir.mkdir()
+    path = rows_dir / "central__p1.0__rho0.1.npz"
+    save(old, str(path), {"root": ROOT, "corpora": 3, "resamples": 19})
+    args = ["--out", str(tmp_path), "--only", "central/p1.0/rho0.1", "--corpora", "3"]
+    assert main([*args, "--resamples", "19", "--workers", "1"]) == 0
+    assert "pigeonhole cells" in capsys.readouterr().out
+    rows, meta = load(str(path))
+    assert meta["pigeonhole"] == "scores"
+    for key in Rows.__slots__:
+        np.testing.assert_array_equal(getattr(rows, key), getattr(full, key))
+    assert main([*args, "--resamples", "19", "--workers", "1"]) == 0
+    assert "already run" in capsys.readouterr().out
+
+
+def test_merge_takes_only_the_given_cells() -> None:
+    a, b = _rows(4), _rows(4)
+    b.width[:] = 2.0
+    merged = merge(a, b, PIGEONHOLE_CELLS)
+    other = [i for i in range(len(CELLS)) if i not in PIGEONHOLE_CELLS]
+    np.testing.assert_array_equal(merged.width[:, list(PIGEONHOLE_CELLS)], 2.0)
+    np.testing.assert_array_equal(merged.width[:, other], a.width[:, other])
+    b.uses_fallback[0] = not a.uses_fallback[0]
+    with pytest.raises(ValueError, match="same corpora"):
+        merge(a, b, PIGEONHOLE_CELLS)
