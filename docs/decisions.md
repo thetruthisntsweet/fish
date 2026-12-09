@@ -1675,3 +1675,48 @@ built into the same image. D90's reason against an oval table, that six names, h
 a timer don't fit a phone, no longer holds: the phone layout fits them at 390 px wide.
 Alternative: keeping D90's stacked rows. They fit, but we judged that the site read as a
 form, not a card game.
+
+**D135 · 2026-12-08 · SS1: the held-out cohort's intervals get a two-way interval beside the
+game bootstrap's; the in-population set's stay as planned.**
+SS1's simulation ([ss1.md](ss1.md); `fish_research.ss1`, `scripts/ss1_simulate.py`) asked
+whether the game is the right unit to resample when the same people play many games. 34
+settings, 2,000 corpora each, 1,999 resamples, root seed 20261208. The decisions it rests on,
+made on 8 December before the run:
+- the held-out cohort's claim is about new players, so its truth is the population ratio; the
+  in-population set's is about its own players, with their traits held fixed;
+- each piece of RQ1's gain is credited to the player whose event caused it, and a vote after a
+  wrong call is split equally among the players who voted; the game's opening gain is a
+  game-level observation with no player;
+- the denominator is shared by exposures estimated by kind of event (ask, call, after-call
+  choice) and stage (early, mid, late) on the validation split, with r_val from the same
+  split; the fallback shares (card-decisions only) apply when r_val's 95% interval includes
+  zero;
+- when the two-way variance comes out negative, the larger of V_player and V_game replaces it;
+- the rule: if the game bootstrap's coverage is below 93% at any ρ ≥ 0.05 for a test set, for
+  RQ1 or RQ2, the paper reports the two-way interval beside the planned one for that test set
+  and question.
+
+The run passed its own checks: about 95% coverage with no traits and with players who never
+meet twice, the two-way and bootstrap variances equal with no traits, and standard errors 1.06
+to 1.08 times the pilot's. Its results:
+- for the cohort, the game bootstrap's coverage falls from 95% with no traits to 87% (RQ1) and
+  84% (RQ2) at ρ 0.05, and 68% and 60% at ρ 0.2. So the rule applies to the cohort, for both
+  questions. It holds for the in-population set (94–95% throughout), whose claim is about its
+  own players;
+- the two-way interval covers 92–95% over the expected participation shapes, is no wider than
+  the game bootstrap's with no traits, and never needed the negative-V fallback;
+- the estimated and fallback shares give the same results, and a cohort shift confined to asks
+  changes two-way coverage by +0.05 ± 0.05 points, so the estimated shares are safe. The
+  assumption they rest on, that the cohort's gain differs from the validation split's by the
+  same factor for every kind of event, is recorded with that result;
+- the two-way interval undercovers modestly (90–92%) at participation more extreme than
+  expected, and more (84–93% for RQ1) when the most active players also have the strongest
+  traits or when a gain carries another player's trait. These are stated as limits beside it.
+
+The 1,000-game set, which is not a test set, behaves like the cohort, so docs/mde.md §4's
+recomputation also gives each MDE from the two-way standard error. Whether the paper may
+report the two-way interval is Dr. Hany's to agree (Maths Stretch Goals, open questions),
+before the comparison with real games in March.
+Alternatives: the pigeonhole bootstrap as the companion interval. It holds up better in the
+stress settings (90–96%), but covers 98–99.5% and is 28% wider when players have no traits,
+and its spread of resampled ratios is unstable with the estimated shares.

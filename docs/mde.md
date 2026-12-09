@@ -59,3 +59,10 @@ RQ3: two arms of that many finished games each.
 T6.4 and T6.5 recompute each MDE with the real metric on the training split's games, by the
 same method, and add them here as a new section, with the date. The figures in §3 stay as they
 were recorded before launch.
+
+The game-level bootstrap treats games as independent, but the same people play many games.
+SS1's simulation ([ss1.md](ss1.md), D135) found that once players have lasting traits, it
+understates the standard error for any set of games whose players recur, the 1,000-game size
+included. So the recomputation gives each MDE twice: from the game-level bootstrap, as here,
+and from the two-way standard error on players and games (`fish_research.ss1.intervals`),
+with the player share of variance that SS2 measures on the same games.

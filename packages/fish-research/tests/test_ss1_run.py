@@ -215,6 +215,8 @@ def test_summary_report_and_files(tmp_path: Path) -> None:
     text = markdown(summary)
     assert "## The decision rule" in text
     assert "### central/p1.0/rho0.0" in text
+    pigeonhole = next(line for line in text.splitlines() if "/pigeonhole:estimated |" in line)
+    assert pigeonhole.split("|")[5].strip() == ""  # no RMS SE for the pigeonhole bootstrap
     json.dumps(summary)  # plain data throughout
     path = tmp_path / "rows.npz"
     save(results[names[0]], str(path), {"root": ROOT})
