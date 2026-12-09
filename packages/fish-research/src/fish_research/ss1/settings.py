@@ -176,6 +176,13 @@ class Settings:
             weights = weights * factor
         return weights
 
+    def asks_share(self) -> float:
+        """Asks' share of an average player's expected gain, unshifted: near 1 when calls'
+        and choices' gains are small or cancel, so a shift confined to asks is nearly
+        proportional."""
+        gain = RATES * self.gain_weights()
+        return float(gain[KIND_OF == 0].sum() / gain.sum())
+
     def cohort_mu(self) -> float:
         """The cohort's gain per card-decision: mu, scaled by how much the shift raises the
         expected gain of an average player's events."""

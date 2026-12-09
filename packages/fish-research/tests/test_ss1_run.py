@@ -113,8 +113,25 @@ def test_coverage_and_its_monte_carlo_error() -> None:
     assert c.coverage == pytest.approx(0.95)
     assert c.mc_se == pytest.approx(np.sqrt(0.95 * 0.05 / 20))
     assert (c.width, c.se2, c.corpora) == (2.0, 9.0, 20)
+    assert np.isnan(c.bias)  # no estimates given
+    assert np.isnan(c.rmse)
     empty = Coverage.of([], np.zeros(0), np.zeros(0))
     assert np.isnan(empty.coverage)
+
+
+def test_bias_and_rmse_by_hand() -> None:
+    estimate = np.array([0.1, 0.3, 0.2, 0.4])
+    truth = np.full(4, 0.2)
+    c = Coverage.of([True] * 4, np.ones(4), np.ones(4), estimate, truth)
+    error = estimate - truth  # -0.1, 0.1, 0, 0.2
+    assert c.bias == pytest.approx(0.05)
+    assert c.bias_mc_se == pytest.approx(error.std(ddof=1) / 2)
+    assert c.rmse == pytest.approx(np.sqrt((0.01 + 0.01 + 0 + 0.04) / 4))
+    rows = _rows(4)
+    index = column(("cohort", "rq2", "two_way"))
+    rows.estimate[:, index] = estimate
+    rows.truth[:, index] = truth
+    assert cell_coverage(rows)["cohort/rq2/two_way"].bias == pytest.approx(0.05)
 
 
 def test_paired_comparison_by_hand() -> None:
@@ -138,10 +155,15 @@ def test_chosen_follows_each_corpus_validation_split() -> None:
     fallback = column(("cohort", "rq1", "two_way:fallback"))
     rows.covered[:, estimated] = [True, True, False, False]
     rows.covered[:, fallback] = [False, False, True, True]
+    rows.estimate[:, estimated] = [1.0, 1.0, 1.0, 1.0]
+    rows.estimate[:, fallback] = [3.0, 3.0, 3.0, 3.0]
     rows.uses_fallback[:] = [False, True, False, True]
-    covered, _, _ = chosen(rows, "cohort", "two_way")
+    covered, _, _, estimate, _ = chosen(rows, "cohort", "two_way")
     np.testing.assert_array_equal(covered, [True, False, False, True])
-    assert cell_coverage(rows)["cohort/rq1/two_way:chosen"].coverage == 0.5
+    np.testing.assert_array_equal(estimate, [1.0, 3.0, 1.0, 3.0])
+    chosen_cell = cell_coverage(rows)["cohort/rq1/two_way:chosen"]
+    assert chosen_cell.coverage == 0.5
+    assert chosen_cell.bias == pytest.approx(2.0)  # truths are 0
 
 
 def test_negative_v_is_reported_separately() -> None:
@@ -186,6 +208,20 @@ def test_the_shift_cascade() -> None:
     assert str(neither["use"]).startswith("both")
 
 
+def test_the_shift_reports_the_truth_gap_and_the_fallback_rate() -> None:
+    truth = column(("cohort", "rq1", "game_bootstrap"))
+    proportional, by_kind = _rows(10), _rows(10)
+    proportional.truth[:, truth] = 0.02667
+    by_kind.truth[:, truth] = 0.02676
+    by_kind.uses_fallback[:3] = True
+    near = shift_decision(proportional, by_kind)
+    assert near["truth_gap"] == pytest.approx(0.09 / 26.67)
+    assert near["near_proportional"]
+    assert (near["fallback_shares_proportional"], near["fallback_shares_by_kind"]) == (0.0, 0.3)
+    by_kind.truth[:, truth] = 0.030
+    assert not shift_decision(proportional, by_kind)["near_proportional"]
+
+
 # ---------------------------------------------------------------- the report and the script
 
 
@@ -202,7 +238,12 @@ def test_summary_report_and_files(tmp_path: Path) -> None:
     results = {name: run_setting(settings[name], ROOT, 3, 19) for name in names}
     summary = summarize(results)
     assert set(summary["settings"]) == set(names)
-    assert summary["shift"]["use"]
+    shift = summary["shift"]["plausible"]
+    assert shift["use"] == "estimated"
+    assert shift["settings"] == ["shift-proportional/rho0.0", "shift-by-kind/rho0.0"]
+    assert shift["truth_gap"] == pytest.approx(0.02675833558012043 / 0.02666666666666666 - 1)
+    assert shift["near_proportional"]  # asks carry about all the gain in this calibration
+    assert shift["asks_share"] == pytest.approx(4512 / 4450.8)
     assert set(summary["checks"]) == {
         "rho0_game_bootstrap",
         "rho0_variance_ratio",
@@ -217,6 +258,10 @@ def test_summary_report_and_files(tmp_path: Path) -> None:
     assert "### central/p1.0/rho0.0" in text
     pigeonhole = next(line for line in text.splitlines() if "/pigeonhole:estimated |" in line)
     assert pigeonhole.split("|")[5].strip() == ""  # no RMS SE for the pigeonhole bootstrap
+    assert pigeonhole.split("|")[6].strip().startswith(("+", "-"))  # a bias
+    assert "### Calibration: plausible" in text
+    assert "so a shift confined to asks is nearly proportional here" in text
+    assert "Asks carry 101.4% of the expected gain." in text
     json.dumps(summary)  # plain data throughout
     path = tmp_path / "rows.npz"
     save(results[names[0]], str(path), {"root": ROOT})

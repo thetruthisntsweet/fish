@@ -27,6 +27,15 @@ def test_a_proportional_shift_raises_the_cohorts_truth_by_its_size() -> None:
     assert by_kind.cohort_mu() > settings.mu * 4 / 3
 
 
+def test_a_by_kind_shift_raises_the_truth_by_asks_share_of_the_gain() -> None:
+    """The cohort's truth under an asks-only shift is mu * (1 + shift * asks' share)."""
+    for kind_factor in ((1.2, -0.5, 0.3), (1.0, 11.0, 11.0)):
+        settings = Settings(kind_factor=kind_factor, cohort_shift=1 / 3, shift_by_kind=True)
+        expected = settings.mu * (1 + settings.asks_share() / 3)
+        assert settings.cohort_mu() == pytest.approx(expected)
+    assert Settings().asks_share() == pytest.approx(4512 / 4450.8)  # 101.4%
+
+
 def test_informative_participation_moves_the_population_truth() -> None:
     """Heavy players carry more weight in the statistic, so a trait that rises with activity
     raises the truth itself, not only the variance (item 2)."""

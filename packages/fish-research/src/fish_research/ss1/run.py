@@ -63,6 +63,19 @@ RULE_RHO: Final = 0.05
 EXPECTED_SHAPES: Final = (0.5, 1.0, 1.5)
 """Participation shapes the grid expects; a fourth, more extreme one is run beside them."""
 EXTREME_SHAPE: Final = 2.5
+SHIFT_PAIRS: Final[dict[str, tuple[str, str, str]]] = {
+    "plausible": (
+        "shift-proportional/rho0.0",
+        "shift-by-kind/rho0.0",
+        "kind factors (1.2, -0.5, 0.3): calls negative, as a successful call takes cards out of "
+        "the hidden set",
+    ),
+}
+"""Item 6's shift comparison, by calibration: the proportional run, the by-kind run, and what
+the calibration is."""
+NEAR_PROPORTIONAL: Final = 0.01
+"""Cohort truths closer than this, relative, mean the by-kind shift is nearly proportional:
+the comparison cannot tell the shares apart, and the report says so."""
 
 
 def cell_name(cell: tuple[TestSetName, Question, str]) -> str:
@@ -232,16 +245,24 @@ def column(cell: tuple[TestSetName, Question, str]) -> int:
     return CELLS.index(cell)
 
 
-def chosen(rows: Rows, name: TestSetName, method: str) -> tuple[Bools, Floats, Floats]:
-    """RQ1's ``method`` with the shares each corpus's validation split chose: covered, width
-    and se, corpus by corpus."""
+def chosen(
+    rows: Rows, name: TestSetName, method: str
+) -> tuple[Bools, Floats, Floats, Floats, Floats]:
+    """RQ1's ``method`` with the shares each corpus's validation split chose: covered, width,
+    se, estimate and truth, corpus by corpus."""
     estimated = column((name, "rq1", f"{method}:estimated"))
     fallback = column((name, "rq1", f"{method}:fallback"))
     pick = rows.uses_fallback
+
+    def take(values: NDArray[Any]) -> NDArray[Any]:
+        return np.where(pick, values[:, fallback], values[:, estimated])
+
     return (
-        np.where(pick, rows.covered[:, fallback], rows.covered[:, estimated]),
-        np.where(pick, rows.width[:, fallback], rows.width[:, estimated]),
-        np.where(pick, rows.se[:, fallback], rows.se[:, estimated]),
+        take(rows.covered),
+        take(rows.width),
+        take(rows.se),
+        take(rows.estimate),
+        take(rows.truth),
     )
 
 
@@ -256,18 +277,40 @@ class Coverage:
     se2: float
     """Mean squared standard error."""
     corpora: int
+    bias: float = float("nan")
+    """Mean of estimate minus truth."""
+    bias_mc_se: float = float("nan")
+    """The bias's Monte Carlo standard error: sd(estimate - truth) / sqrt(corpora)."""
+    rmse: float = float("nan")
+    """Root mean square of estimate minus truth."""
 
     @staticmethod
-    def of(covered: Iterable[bool] | np.ndarray, width: Floats, se: Floats) -> Coverage:
+    def of(
+        covered: Iterable[bool] | np.ndarray,
+        width: Floats,
+        se: Floats,
+        estimate: Floats | None = None,
+        truth: Floats | None = None,
+    ) -> Coverage:
         hits = np.asarray(covered, dtype=np.float64)
         n = len(hits)
-        p = float(hits.mean()) if n else float("nan")
+        nan = float("nan")
+        p = float(hits.mean()) if n else nan
+        bias = bias_mc_se = rmse = nan
+        if estimate is not None and truth is not None and n:
+            error = np.asarray(estimate, dtype=np.float64) - np.asarray(truth, dtype=np.float64)
+            bias = float(error.mean())
+            bias_mc_se = float(error.std(ddof=1) / np.sqrt(n)) if n > 1 else nan
+            rmse = float(np.sqrt(np.mean(np.square(error))))
         return Coverage(
             coverage=p,
-            mc_se=float(np.sqrt(p * (1 - p) / n)) if n else float("nan"),
-            width=float(np.mean(width)) if n else float("nan"),
-            se2=float(np.mean(np.square(se))) if n else float("nan"),
+            mc_se=float(np.sqrt(p * (1 - p) / n)) if n else nan,
+            width=float(np.mean(width)) if n else nan,
+            se2=float(np.mean(np.square(se))) if n else nan,
             corpora=n,
+            bias=bias,
+            bias_mc_se=bias_mc_se,
+            rmse=rmse,
         )
 
 
@@ -278,7 +321,11 @@ def cell_coverage(rows: Rows) -> dict[str, Coverage]:
         if np.isnan(rows.width[:, index]).all():
             continue
         out[cell_name(cell)] = Coverage.of(
-            rows.covered[:, index], rows.width[:, index], rows.se[:, index]
+            rows.covered[:, index],
+            rows.width[:, index],
+            rows.se[:, index],
+            rows.estimate[:, index],
+            rows.truth[:, index],
         )
     for name in TEST_SETS:
         if f"{name}/rq1/game_bootstrap" not in out:
@@ -332,6 +379,10 @@ class Paired:
 def shift_decision(proportional: Rows, by_kind: Rows) -> dict[str, object]:
     """Item 6's cascade for the held-out cohort: are the estimated exposures safe when the
     shift differs by kind? If not, are the fallback shares? If neither, report both intervals.
+    Also what is needed to read it: the cohort's RQ1 truth in each run and their relative gap
+    (a by-kind shift nearly proportional to the other cannot tell the shares apart), and how
+    often each run's validation split chose the fallback shares (a change there moves coverage
+    for a reason other than the shift).
     """
 
     def paired(shares: str) -> Paired:
@@ -345,7 +396,25 @@ def shift_decision(proportional: Rows, by_kind: Rows) -> dict[str, object]:
         use = "fallback"
     else:
         use = "both: the game bootstrap's interval beside the wider two-way interval"
-    return {"estimated": estimated, "fallback": fallback, "use": use}
+    truth = column(("cohort", "rq1", "game_bootstrap"))
+    truth_proportional = float(np.mean(proportional.truth[:, truth]))
+    truth_by_kind = float(np.mean(by_kind.truth[:, truth]))
+    difference = abs(truth_by_kind - truth_proportional)
+    if truth_proportional:
+        gap = difference / abs(truth_proportional)
+    else:
+        gap = 0.0 if difference == 0 else float("inf")
+    return {
+        "estimated": estimated,
+        "fallback": fallback,
+        "use": use,
+        "truth_proportional": truth_proportional,
+        "truth_by_kind": truth_by_kind,
+        "truth_gap": gap,
+        "near_proportional": gap < NEAR_PROPORTIONAL,
+        "fallback_shares_proportional": float(proportional.uses_fallback.mean()),
+        "fallback_shares_by_kind": float(by_kind.uses_fallback.mean()),
+    }
 
 
 def decision(coverage: dict[str, dict[str, Coverage]]) -> dict[str, dict[str, object]]:
@@ -458,14 +527,25 @@ def summarize(results: dict[str, Rows]) -> dict[str, Any]:
         "decision": decision(coverage),
         "checks": checks(results),
     }
-    proportional = results.get("shift-proportional/rho0.0")
-    by_kind = results.get("shift-by-kind/rho0.0")
-    if proportional is not None and by_kind is not None:
+    shifts: dict[str, Any] = {}
+    for calibration, (proportional_name, by_kind_name, about) in SHIFT_PAIRS.items():
+        proportional = results.get(proportional_name)
+        by_kind = results.get(by_kind_name)
+        if proportional is None or by_kind is None:
+            continue
         shift = shift_decision(proportional, by_kind)
-        summary["shift"] = {
-            key: asdict(value) if isinstance(value, Paired) else value
-            for key, value in shift.items()
+        setting = grid().get(proportional_name)
+        shifts[calibration] = {
+            "about": about,
+            "asks_share": setting.asks_share() if setting is not None else float("nan"),
+            "settings": [proportional_name, by_kind_name],
+            **{
+                key: asdict(value) if isinstance(value, Paired) else value
+                for key, value in shift.items()
+            },
         }
+    if shifts:
+        summary["shift"] = shifts
     return summary
 
 
@@ -494,25 +574,54 @@ def markdown(summary: dict[str, Any]) -> str:
             f"{'yes' if row['report_two_way'] else 'no'} |"
         )
     if "shift" in summary:
-        shift = summary["shift"]
         lines += [
             "",
             "## A shift by kind of event (item 6)",
             "",
-            "Cohort, RQ1, two-way coverage with the shift confined to asks minus with a "
-            "proportional shift, on paired corpora.",
-            "",
-            "| Shares | Difference | SE | Lower by more than 2 SE? |",
-            "|---|---|---|---|",
+            "Cohort, RQ1, no lasting traits: the cohort's gain a third above the validation "
+            "split's, in every kind of event (proportional) or in asks only (by kind). Two-way "
+            "coverage by kind minus proportional, on paired corpora; b and c count the corpora "
+            "covered only by kind and only proportional.",
         ]
-        for shares in ("estimated", "fallback"):
-            p = shift[shares]
-            lower = p["difference"] < -2 * p["se"]
-            lines.append(
-                f"| {shares} | {100 * p['difference']:+.2f} pts | {100 * p['se']:.2f} pts | "
-                f"{'yes' if lower else 'no'} |"
-            )
-        lines += ["", f"Use: **{shift['use']}**."]
+        for calibration, shift in summary["shift"].items():
+            proportional_name, by_kind_name = shift["settings"]
+            lines += [
+                "",
+                f"### Calibration: {calibration}",
+                "",
+                f"{shift['about'][0].upper()}{shift['about'][1:]}. Asks carry "
+                f"{_pct(shift['asks_share'])} of the expected gain.",
+                "",
+                "| Run | Setting | Cohort truth, RQ1 | Fallback shares used |",
+                "|---|---|---|---|",
+                f"| proportional | {proportional_name} | {shift['truth_proportional']:.5f} | "
+                f"{_pct(shift['fallback_shares_proportional'])} |",
+                f"| by kind | {by_kind_name} | {shift['truth_by_kind']:.5f} | "
+                f"{_pct(shift['fallback_shares_by_kind'])} |",
+                "",
+                f"The truths differ by {_pct(shift['truth_gap'])}"
+                + (
+                    ", so a shift confined to asks is nearly proportional here, and the "
+                    "comparison below cannot tell the shares apart."
+                    if shift["near_proportional"]
+                    else "."
+                ),
+                "",
+                "| Shares | Difference | SE | b | c | Lower by more than 2 SE? |",
+                "|---|---|---|---|---|---|",
+            ]
+            for shares in ("estimated", "fallback"):
+                p = shift[shares]
+                lower = p["difference"] < -2 * p["se"]
+                lines.append(
+                    f"| {shares} | {100 * p['difference']:+.2f} pts | "
+                    f"{100 * p['se']:.2f} pts | {p['only_a']} | {p['only_b']} | "
+                    f"{'yes' if lower else 'no'} |"
+                )
+            use = f"Use: **{shift['use']}**"
+            if shift["near_proportional"]:
+                use += ", though only because the two runs barely differ here"
+            lines += ["", use + "."]
     lines += ["", "## Checks of the simulation (item 6)", "", "```"]
     lines += [f"{key}: {value}" for key, value in summary["checks"].items()]
     lines += [
@@ -524,7 +633,10 @@ def markdown(summary: dict[str, Any]) -> str:
         "mean square of each interval's standard error. It is left blank for the pigeonhole "
         "bootstrap: reweighting players and games separately means a game's shares no longer "
         "sum to its card-decisions, so a few resamples have a denominator near zero and a huge "
-        "ratio. Its percentiles, and so its coverage and width, are not affected.",
+        "ratio. Its percentiles, and so its coverage and width, are not affected. Bias is the "
+        "mean of estimate minus truth, with its Monte Carlo standard error in brackets, and "
+        "RMSE the root mean square of it: they show whether coverage is lost to a shifted "
+        "estimate or to an interval that is too narrow.",
         "",
     ]
     for name, setting in summary["settings"].items():
@@ -535,8 +647,8 @@ def markdown(summary: dict[str, Any]) -> str:
             f"{setting['corpora']} corpora; fallback shares in "
             f"{_pct(setting['fallback_shares'])}; distinct players: {players}.",
             "",
-            "| Cell | Coverage | MC SE | Mean width | RMS SE | V < 0 |",
-            "|---|---|---|---|---|---|",
+            "| Cell | Coverage | MC SE | Mean width | RMS SE | Bias | RMSE | V < 0 |",
+            "|---|---|---|---|---|---|---|---|",
         ]
         negative = setting["negative_v"]
         for cell, c in setting["coverage"].items():
@@ -544,8 +656,8 @@ def markdown(summary: dict[str, Any]) -> str:
             rms = "" if "pigeonhole" in cell else f"{c['se2'] ** 0.5:.5f}"
             lines.append(
                 f"| {cell} | {_pct(c['coverage'])} | {100 * c['mc_se']:.1f} | "
-                f"{c['width']:.5f} | {rms} | "
-                f"{_pct(share[0]) if share else ''} |"
+                f"{c['width']:.5f} | {rms} | {c['bias']:+.5f} ({c['bias_mc_se']:.5f}) | "
+                f"{c['rmse']:.5f} | {_pct(share[0]) if share else ''} |"
             )
         lines.append("")
     return "\n".join(lines)
