@@ -31,16 +31,20 @@ import sys
 import time
 from pathlib import Path
 
+from fish_research.ss1.evidence import centred_scores
 from fish_research.ss1.run import (
+    CENTRED_SETTINGS,
     PIGEONHOLE_CELLS,
     PIGEONHOLE_VERSION,
     Rows,
     grid,
     load,
     markdown,
+    matches,
     merge,
     run_setting,
     save,
+    settings_hash,
     summarize,
 )
 
@@ -66,9 +70,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--smoke", action="store_true", help="six settings, 40 corpora, 199 resamples"
     )
+    parser.add_argument(
+        "--centred-corpora",
+        type=int,
+        default=500,
+        help="corpora for the scores-centred check (no resampling; about a minute)",
+    )
     args = parser.parse_args(argv)
     if args.smoke:
-        args.corpora, args.resamples = 40, 199
+        args.corpora, args.resamples, args.centred_corpora = 40, 199, 20
 
     settings = grid()
     if args.smoke:
@@ -78,22 +88,21 @@ def main(argv: list[str] | None = None) -> int:
     if not settings:
         parser.error("no setting matches --only")
     base = {"root": args.root, "corpora": args.corpora, "resamples": args.resamples}
-    meta = {**base, "pigeonhole": PIGEONHOLE_VERSION}
     rows_dir = args.out / "rows"
     rows_dir.mkdir(parents=True, exist_ok=True)
 
     results: dict[str, Rows] = {}
     for i, (name, setting) in enumerate(settings.items(), 1):
         path = rows_dir / (name.replace("/", "__") + ".npz")
+        meta = {**base, "pigeonhole": PIGEONHOLE_VERSION, "settings": settings_hash(setting)}
         start = time.monotonic()
         if path.exists():
             rows, saved = load(str(path))
-            if saved == meta:
+            if matches(saved, meta, (*base, "pigeonhole", "settings")):
                 results[name] = rows
                 print(f"[{i}/{len(settings)}] {name}: already run", flush=True)
                 continue
-            same_corpora = {k: v for k, v in saved.items() if k != "pigeonhole"} == base
-            if same_corpora:  # another pigeonhole version: run only its pigeonhole cells again
+            if matches(saved, meta, (*base, "settings")):  # another pigeonhole version
                 again = run_setting(
                     setting,
                     args.root,
@@ -115,8 +124,16 @@ def main(argv: list[str] | None = None) -> int:
         results[name] = rows
         print(f"[{i}/{len(settings)}] {name}: {time.monotonic() - start:.0f} s", flush=True)
 
+    centred = {
+        name: centred_scores(settings[name], args.root, args.centred_corpora)
+        for name in CENTRED_SETTINGS
+        if name in settings
+    }
+
     summary = summarize(results)
-    summary["meta"] = meta
+    if centred:
+        summary["centred"] = {"corpora": args.centred_corpora, "settings": centred}
+    summary["meta"] = {**base, "pigeonhole": PIGEONHOLE_VERSION}
     (args.out / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
     (args.out / "summary.md").write_text(markdown(summary) + "\n")
     print(f"Wrote {args.out / 'summary.md'} and summary.json.")
