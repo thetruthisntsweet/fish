@@ -16,22 +16,27 @@ z = (y - r * d) / sum(d).
   V_game only. If V comes out negative, the larger of V_player and V_game replaces it
   (decided 8 December), and the result says so. The interval is r +- 1.96 sqrt(V).
 - ``pigeonhole``: Owen's (2007) bootstrap for crossed designs. Resample players and games
-  independently, each with replacement; an observation's weight is (times its player was
-  drawn) * (times its game was drawn), and a game-level observation's is its game's alone.
-  Each resample is r* = r + sum((w - 1) * z) over every observation, the weights applied to
-  the delta-method scores, and the interval is the percentiles of r* (decided 9 December).
-  Reweighting the ratio itself, sum(w * y) / sum(w * d), is the same to first order, but the
-  separate player and game weights mean a resample's shares no longer sum to its games'
-  card-decisions, and with the estimated shares a few resamples have a denominator near zero
-  and an absurd ratio. The scores have no denominator to fail. ``pigeonhole_ratios`` keeps the
-  reweighted ratio, for comparison only.
+  independently, each with replacement; an observation's weight is (times its player was drawn) *
+  (times its game was drawn), and a game-level observation's is its game's alone. Recompute the
+  ratio with those weights, sum(w * y) / sum(w * d), and take the percentiles. The separate player
+  and game weights mean a resample's shares no longer sum to its games' card-decisions; with shares
+  far above a game's card-decisions and negative remainders, as the estimated shares give when r_val
+  is near zero, a resample's denominator can come near zero. So RQ1's pigeonhole bootstrap uses the
+  fallback shares, which are card-decision counts (decided 9 December). Every interval records the
+  share of its resamples whose denominator is cancelled: sum(w * d) over sum(w * |d|), the share of
+  its mass that survives the signs, below ``CANCELLED`` of the observed corpus's. With the fallback
+  shares, and for RQ2, whose denominators are counts, it should read zero; a resample that only
+  drops heavy players makes the denominator smaller without cancelling it, and is not counted.
+  Resampling the delta-method scores instead, r + sum((w - 1) * z), was tried on 9 December and
+  dropped: it has no denominator, but it loses the ratio's nonlinearity, and with heavy players it
+  covered up to 4.6 points less at the same width.
 
 Resampled ratios are computed as matrix products of the draws' counts (or, for the pigeonhole
 bootstrap, of each observation's weight) with the totals, in chunks, so no loop runs per
 resample.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Final, Literal
 
 import numpy as np
@@ -46,6 +51,9 @@ METHODS: Final[tuple[Method, ...]] = ("game_bootstrap", "two_way", "pigeonhole")
 Z: Final = 1.959963984540054
 """The normal 97.5th percentile."""
 LEVELS: Final = (0.025, 0.975)
+CANCELLED: Final = 0.5
+"""A pigeonhole resample whose denominator keeps less than this fraction of the share of its
+mass that the observed denominator keeps counts as cancelled."""
 CHUNK: Final = 250
 """Resamples computed at once."""
 
@@ -122,6 +130,8 @@ class Interval:
     """The standard error: the resampled ratios' standard deviation, or sqrt(V)."""
     fallback: bool = False
     """Two-way only: V came out negative, and the larger of V_player and V_game replaced it."""
+    cancelled: float | None = None
+    """Pigeonhole only: the share of resamples whose denominator is cancelled (``CANCELLED``)."""
 
     @property
     def width(self) -> float:
@@ -199,41 +209,45 @@ def two_way(data: Data) -> Interval:
 # ---------------------------------------------------------------- the pigeonhole bootstrap
 
 
-def pigeonhole_ratios(data: Data, player_counts: Floats, game_counts: Floats) -> Floats:
-    """The reweighted ratio under each row of the two count matrices, how many times each player
-    and each game was drawn: weights (player count) * (game count), the game's alone for
-    game-level observations. Not used for the interval (see ``pigeonhole_scores``); kept to
-    show what it replaced."""
+def pigeonhole_parts(
+    data: Data, player_counts: Floats, game_counts: Floats
+) -> tuple[Floats, Floats, Floats]:
+    """The reweighted numerator, denominator and denominator mass, sum(w * |d|), under each row
+    of the two count matrices."""
     weights = player_counts[:, data.player] * game_counts[:, data.game]
     top = weights @ data.y
     bottom = weights @ data.d
+    mass = weights @ np.abs(data.d)
     if len(data.game_y):
         top = top + game_counts @ data.game_y
         bottom = bottom + game_counts @ data.game_d
+        mass = mass + game_counts @ np.abs(data.game_d)
+    return top, bottom, mass
+
+
+def pigeonhole_ratios(data: Data, player_counts: Floats, game_counts: Floats) -> Floats:
+    """The ratio under each row of the two count matrices, how many times each player and each
+    game was drawn: weights (player count) * (game count), the game's alone for game-level
+    observations."""
+    top, bottom, _ = pigeonhole_parts(data, player_counts, game_counts)
     return top / bottom
 
 
-def pigeonhole_scores(data: Data, player_counts: Floats, game_counts: Floats) -> Floats:
-    """r* = r + sum((w - 1) * z) under each row of the two count matrices, with the weights of
-    ``pigeonhole_ratios``. The scores sum to zero, so this is r + sum(w * z)."""
-    z, z_game = data.scores()
-    weights = player_counts[:, data.player] * game_counts[:, data.game]
-    shift = weights @ z
-    if len(z_game):
-        shift = shift + game_counts @ z_game
-    return data.ratio + shift
-
-
 def pigeonhole(data: Data, resamples: int, rng: np.random.Generator) -> Interval:
-    ratios = np.concatenate(
-        [
-            pigeonhole_scores(
-                data, _counts(data.players, size, rng), _counts(data.games, size, rng)
-            )
-            for size in _chunks(resamples)
-        ]
+    parts = [
+        pigeonhole_parts(data, _counts(data.players, size, rng), _counts(data.games, size, rng))
+        for size in _chunks(resamples)
+    ]
+    top, bottom, mass = (np.concatenate([part[i] for part in parts]) for i in range(3))
+    observed = (data.d.sum() + data.game_d.sum()) / (
+        np.abs(data.d).sum() + np.abs(data.game_d).sum()
     )
-    return _percentiles("pigeonhole", data.ratio, ratios)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        ratios = top / bottom
+        kept = bottom / mass
+        interval = _percentiles("pigeonhole", data.ratio, ratios)
+    cancelled = float(np.mean(~(kept >= CANCELLED * observed)))
+    return replace(interval, cancelled=cancelled)
 
 
 # ---------------------------------------------------------------- resampling

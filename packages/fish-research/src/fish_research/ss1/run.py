@@ -6,12 +6,13 @@ corpus by corpus. ``summarize`` turns the rows into coverage with its Monte Carl
 widths, how often V came out negative, distinct players, the paired comparisons the plan
 asks for, the checks of item 6, and the decision rule (decided 8 December).
 
-A **cell** is a test set, a question and a method. For RQ1 the two crossed methods are run
-with both kinds of share, ``estimated`` and ``fallback``; the corpus's own validation split
-says which applies (r_val's 95% interval excluding zero, or not), and the ``chosen`` cell
-takes that one corpus by corpus. Each cell draws its resamples from its own stream,
-``SeedSequence(root, spawn_key=(k, RESAMPLING, cell))``, so a cell's draws don't depend on
-which other cells were run.
+A **cell** is a test set, a question and a method. For RQ1 the two-way interval is run with both
+kinds of share, ``estimated`` and ``fallback``; the corpus's own validation split says which applies
+(r_val's 95% interval excluding zero, or not), and the ``chosen`` cell takes that one corpus by
+corpus. RQ1's pigeonhole bootstrap always uses the fallback shares (decided 9 December), so its
+``estimated`` cell is not run. Each cell draws its resamples from its own stream,
+``SeedSequence(root, spawn_key=(k, RESAMPLING, cell))``, so a cell's draws don't depend on which
+other cells were run.
 """
 
 import json
@@ -58,10 +59,17 @@ CELLS: Final[tuple[tuple[TestSetName, Question, str], ...]] = tuple(
 PIGEONHOLE_CELLS: Final[tuple[int, ...]] = tuple(
     index for index, cell in enumerate(CELLS) if cell[2].startswith("pigeonhole")
 )
-PIGEONHOLE_VERSION: Final = "scores"
-"""How the pigeonhole bootstrap resamples: the delta-method scores (decided 9 December). Rows
-saved without this version used the reweighted ratio; only their pigeonhole cells are run
-again, since each cell has its own resampling stream and no other cell changes."""
+NOT_RUN: Final[tuple[int, ...]] = tuple(
+    index for index, cell in enumerate(CELLS) if cell[2] == "pigeonhole:estimated"
+)
+"""Cells left empty: RQ1's pigeonhole bootstrap uses the fallback shares only. Settings where
+players differ in their mix of events still run it, to measure what the fallback shares cost
+in width there."""
+PIGEONHOLE_VERSION: Final = "fallback-ratio"
+"""How the pigeonhole bootstrap is run: the reweighted ratio, with the fallback shares for RQ1,
+and the small-denominator check recorded (decided 9 December). Rows saved with any other
+version have only their pigeonhole cells run again, since each cell has its own resampling
+stream and no other cell changes."""
 
 PILOT_SE: Final[dict[Question, float]] = {"rq1": 0.0140 / 2.802, "rq2": 0.0062 / 2.802}
 """A 150-game test set's standard error from the pilot (docs/mde.md §3: MDE / 2.802)."""
@@ -98,6 +106,9 @@ SHIFT_PAIRS: Final[dict[str, tuple[str, str, str]]] = {
 }
 """Item 6's shift comparison, by calibration: the proportional run, the by-kind run, and what
 the calibration is."""
+CONSERVATIVE: Final = 0.95
+"""Coverage at or above this in both runs of a shift pair: a drop between them is a
+conservative interval becoming less so, and the report says so."""
 NEAR_PROPORTIONAL: Final = 0.01
 """Cohort truths closer than this, relative, mean the by-kind shift is nearly proportional:
 the comparison cannot tell the shares apart, and the report says so."""
@@ -160,6 +171,8 @@ class Rows:
     """Per corpus: r_val's interval included zero, so the fallback shares apply."""
     players: Floats
     """Per corpus and test set: distinct players."""
+    cancelled: Floats
+    """Pigeonhole cells only: the share of resamples whose denominator is cancelled."""
 
     @property
     def corpora(self) -> int:
@@ -197,6 +210,7 @@ def run_corpus(
         "truth": np.full(n, np.nan),
         "uses_fallback": np.array([corpus.uses_fallback]),
         "players": np.full(len(TEST_SETS), np.nan),
+        "cancelled": np.full(n, np.nan),
     }
     for t, name in enumerate(TEST_SETS):
         if name not in test_sets:
@@ -205,7 +219,8 @@ def run_corpus(
         out["players"][t] = test.players
         truths = {"rq1": test.truth_rq1, "rq2": test.truth_rq2}
         for index, (cell_set, question, variant) in enumerate(CELLS):
-            if cell_set != name or (cells is not None and index not in cells):
+            skip = index in NOT_RUN and not settings.mix
+            if cell_set != name or skip or (cells is not None and index not in cells):
                 continue
             d = data(test, question, fallback=variant.endswith(":fallback"))
             rng = np.random.default_rng(
@@ -218,6 +233,8 @@ def run_corpus(
             out["negative"][index] = interval.fallback
             out["estimate"][index] = interval.estimate
             out["truth"][index] = truths[question]
+            if interval.cancelled is not None:
+                out["cancelled"][index] = interval.cancelled
     return out
 
 
@@ -272,6 +289,7 @@ def run_setting(
         truth=stack("truth"),
         uses_fallback=stack("uses_fallback")[:, 0].astype(np.bool_),
         players=stack("players"),
+        cancelled=stack("cancelled"),
     )
 
 
@@ -298,6 +316,7 @@ def merge(old: Rows, new: Rows, cells: tuple[int, ...]) -> Rows:
         truth=take(old.truth, new.truth),
         uses_fallback=old.uses_fallback,
         players=old.players,
+        cancelled=take(old.cancelled, new.cancelled),
     )
 
 
@@ -393,9 +412,26 @@ def cell_coverage(rows: Rows) -> dict[str, Coverage]:
     for name in TEST_SETS:
         if f"{name}/rq1/game_bootstrap" not in out:
             continue
-        for method in ("two_way", "pigeonhole"):
-            out[f"{name}/rq1/{method}:chosen"] = Coverage.of(*chosen(rows, name, method))
+        out[f"{name}/rq1/two_way:chosen"] = Coverage.of(*chosen(rows, name, "two_way"))
     return out
+
+
+def cancelled_denominators(rows: Rows) -> dict[str, tuple[float, float]]:
+    """For each pigeonhole cell: the mean share of resamples whose denominator is cancelled, and
+    the largest in any corpus. A check that should read zero for the cells used (decided 9
+    December)."""
+    out: dict[str, tuple[float, float]] = {}
+    for index, cell in enumerate(CELLS):
+        values = rows.cancelled[:, index]
+        if not cell[2].startswith("pigeonhole") or np.isnan(values).all():
+            continue
+        out[cell_name(cell)] = (float(np.nanmean(values)), float(np.nanmax(values)))
+    return out
+
+
+def _cancelled(check: tuple[float, float] | list[float]) -> str:
+    mean, largest = check
+    return f"{100 * mean:.3f}% (max {100 * largest:.2f}%)"
 
 
 def negative_share(rows: Rows) -> dict[str, tuple[float, float, float]]:
@@ -422,6 +458,8 @@ class Paired:
     se: float
     only_a: int
     only_b: int
+    coverage_a: float = float("nan")
+    coverage_b: float = float("nan")
 
     @staticmethod
     def of(a: Bools, b: Bools) -> Paired:
@@ -431,7 +469,14 @@ class Paired:
         only_a = int((a & ~b).sum())
         only_b = int((b & ~a).sum())
         n = len(a)
-        return Paired((only_a - only_b) / n, float(np.sqrt(only_a + only_b)) / n, only_a, only_b)
+        return Paired(
+            (only_a - only_b) / n,
+            float(np.sqrt(only_a + only_b)) / n,
+            only_a,
+            only_b,
+            float(a.mean()),
+            float(b.mean()),
+        )
 
     @property
     def lower_by_more_than_twice(self) -> bool:
@@ -549,6 +594,14 @@ def checks(results: dict[str, Rows]) -> dict[str, object]:
                 )
                 for q in QUESTIONS
             }
+    used = [index for index in PIGEONHOLE_CELLS if index not in NOT_RUN]
+    largest = [
+        float(np.nanmax(rows.cancelled[:, used]))
+        for rows in results.values()
+        if not np.isnan(rows.cancelled[:, used]).all()
+    ]
+    if largest:
+        out["pigeonhole_cancelled_max"] = max(largest)
     for setting, key in (
         ("mix/rho0.0", "mix_width_estimated_over_fallback"),
         ("stress/mix/rho0.0", "stress_mix_width_estimated_over_fallback"),
@@ -563,6 +616,13 @@ def checks(results: dict[str, Rows]) -> dict[str, object]:
                 / cov[f"{name}/rq1/two_way:fallback"].width
                 for name in TEST_SETS
                 if f"{name}/rq1/two_way:estimated" in cov
+            }
+        if "cohort/rq1/pigeonhole:estimated" in cov:
+            out[key.replace("mix_width", "mix_pigeonhole_width")] = {
+                name: cov[f"{name}/rq1/pigeonhole:estimated"].width
+                / cov[f"{name}/rq1/pigeonhole:fallback"].width
+                for name in TEST_SETS
+                if f"{name}/rq1/pigeonhole:estimated" in cov
             }
     return out
 
@@ -587,6 +647,7 @@ def summarize(results: dict[str, Rows]) -> dict[str, Any]:
                 "corpora": rows.corpora,
                 "coverage": {cell: asdict(value) for cell, value in coverage[name].items()},
                 "negative_v": negative_share(rows),
+                "cancelled": cancelled_denominators(rows),
                 "players": mean_players(rows),
                 "fallback_shares": float(rows.uses_fallback.mean()),
             }
@@ -675,17 +736,28 @@ def markdown(summary: dict[str, Any]) -> str:
                     else "."
                 ),
                 "",
-                "| Shares | Difference | SE | b | c | Lower by more than 2 SE? |",
-                "|---|---|---|---|---|---|",
+                "| Shares | Coverage, proportional | Coverage, by kind | Difference | SE | b | c "
+                "| Lower by more than 2 SE? |",
+                "|---|---|---|---|---|---|---|---|",
             ]
+            notes: list[str] = []
             for shares in ("estimated", "fallback"):
                 p = shift[shares]
                 lower = p["difference"] < -2 * p["se"]
                 lines.append(
-                    f"| {shares} | {100 * p['difference']:+.2f} pts | "
-                    f"{100 * p['se']:.2f} pts | {p['only_a']} | {p['only_b']} | "
-                    f"{'yes' if lower else 'no'} |"
+                    f"| {shares} | {_pct(p['coverage_b'])} | {_pct(p['coverage_a'])} | "
+                    f"{100 * p['difference']:+.2f} pts | {100 * p['se']:.2f} pts | "
+                    f"{p['only_a']} | {p['only_b']} | {'yes' if lower else 'no'} |"
                 )
+                if lower and min(p["coverage_a"], p["coverage_b"]) >= CONSERVATIVE:
+                    notes.append(
+                        f"The {shares} shares' coverage drops {-100 * p['difference']:.1f} "
+                        "points but stays at or above "
+                        f"{_pct(min(p['coverage_a'], p['coverage_b']))}: they are "
+                        "conservative, not unsafe. The rule compares each kind of "
+                        "share with its own proportional run, not with 95%."
+                    )
+            lines += [line for note in notes for line in ("", note)]
             use = f"Use: **{shift['use']}**"
             if shift["near_proportional"]:
                 use += ", though only because the two runs barely differ here"
@@ -698,9 +770,12 @@ def markdown(summary: dict[str, Any]) -> str:
         "## Coverage by setting",
         "",
         "MC SE is the Monte Carlo standard error of the coverage, in points. RMS SE is the root "
-        "mean square of each interval's standard error. The pigeonhole bootstrap resamples the "
-        "delta-method scores, r* = r + sum((w - 1) z), so no resample has a denominator to "
-        "come near zero (decided 9 December). Bias is the "
+        "mean square of each interval's standard error. The pigeonhole bootstrap reweights the "
+        "ratio; for RQ1 it uses the fallback shares, card-decision counts, so its denominators "
+        "do not cancel (decided 9 December). Cancelled is the share of its resamples whose "
+        "denominator keeps less than half the share of its mass, sum(w d) / sum(w |d|), that "
+        "the observed one keeps, mean over corpora and the largest in any one: a check that "
+        "should read zero wherever the pigeonhole bootstrap is used. Bias is the "
         "mean of estimate minus truth, with its Monte Carlo standard error in brackets, and "
         "RMSE the root mean square of it: they show whether coverage is lost to a shifted "
         "estimate or to an interval that is too narrow.",
@@ -714,17 +789,20 @@ def markdown(summary: dict[str, Any]) -> str:
             f"{setting['corpora']} corpora; fallback shares in "
             f"{_pct(setting['fallback_shares'])}; distinct players: {players}.",
             "",
-            "| Cell | Coverage | MC SE | Mean width | RMS SE | Bias | RMSE | V < 0 |",
-            "|---|---|---|---|---|---|---|---|",
+            "| Cell | Coverage | MC SE | Mean width | RMS SE | Bias | RMSE | V < 0 | Cancelled |",
+            "|---|---|---|---|---|---|---|---|---|",
         ]
         negative = setting["negative_v"]
+        small = setting.get("cancelled", {})
         for cell, c in setting["coverage"].items():
             share = negative.get(cell)
             rms = f"{c['se2'] ** 0.5:.5f}"
+            check = small.get(cell)
             lines.append(
                 f"| {cell} | {_pct(c['coverage'])} | {100 * c['mc_se']:.1f} | "
                 f"{c['width']:.5f} | {rms} | {c['bias']:+.5f} ({c['bias_mc_se']:.5f}) | "
-                f"{c['rmse']:.5f} | {_pct(share[0]) if share else ''} |"
+                f"{c['rmse']:.5f} | {_pct(share[0]) if share else ''} | "
+                f"{_cancelled(check) if check else ''} |"
             )
         lines.append("")
     return "\n".join(lines)
@@ -738,5 +816,8 @@ def save(rows: Rows, path: str, meta: dict[str, Any]) -> None:
 
 def load(path: str) -> tuple[Rows, dict[str, Any]]:
     with np.load(path) as f:
-        rows = Rows(**{k: f[k] for k in Rows.__slots__})
+        fields = {k: f[k] for k in Rows.__slots__ if k in f.files}
+        if "cancelled" not in fields:  # saved before the check existed
+            fields["cancelled"] = np.full(f["width"].shape, np.nan)
+        rows = Rows(**fields)
         return rows, json.loads(str(f["meta"]))
