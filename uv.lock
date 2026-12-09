@@ -328,6 +328,7 @@ dependencies = [
     { name = "fish-agents" },
     { name = "fish-env" },
     { name = "fish-rules" },
+    { name = "numpy" },
 ]
 
 [package.metadata]
@@ -335,6 +336,7 @@ requires-dist = [
     { name = "fish-agents", editable = "packages/fish-agents" },
     { name = "fish-env", editable = "packages/fish-env" },
     { name = "fish-rules", editable = "packages/fish-rules" },
+    { name = "numpy", specifier = ">=2.5" },
 ]
 
 [[package]]
