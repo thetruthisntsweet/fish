@@ -119,7 +119,8 @@ in the stress settings below.
 - **The decision rule** (8 December) applies: the game bootstrap's coverage is below 93% at
   ρ ≥ 0.05 for the held-out cohort, for RQ1 and for RQ2. So the paper reports the two-way
   interval beside the planned one for the cohort test set, for both questions. It already falls
-  below 93% at ρ 0.02. For the in-population test set the planned interval stands alone.
+  below 93% at ρ 0.02. For the in-population test set the planned interval stands alone. Dr.
+  Hany agreed to this on 8 December, with the planned interval primary.
 - **The MDEs at 1,000 games**: the 1,000-game set behaves like the cohort. It is not a test
   set, but docs/mde.md §4 recomputes the MDEs at 1,000 games, so that recomputation also gives
   each MDE from the two-way standard error, with the measured ρ (SS2).

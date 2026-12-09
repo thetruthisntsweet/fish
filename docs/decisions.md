@@ -1714,9 +1714,10 @@ to 1.08 times the pilot's. Its results:
   traits or when a gain carries another player's trait. These are stated as limits beside it.
 
 The 1,000-game set, which is not a test set, behaves like the cohort, so docs/mde.md §4's
-recomputation also gives each MDE from the two-way standard error. Whether the paper may
-report the two-way interval is Dr. Hany's to agree (Maths Stretch Goals, open questions),
-before the comparison with real games in March.
+recomputation also gives each MDE from the two-way standard error. Dr. Hany agreed on
+8 December: for the held-out cohort's results, RQ1 and RQ2, the two-way interval is reported
+beside the planned one, which stays primary, with the primary metrics unchanged; the
+in-population results keep the planned interval alone.
 Alternatives: the pigeonhole bootstrap as the companion interval. It holds up better in the
 stress settings (90–96%), but covers 98–99.5% and is 28% wider when players have no traits,
 and its spread of resampled ratios is unstable with the estimated shares.

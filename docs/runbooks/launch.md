@@ -239,3 +239,9 @@ Then fix forward instead: a fix merged to main, then a new tag.
 
 | Date | What (created, checked, deployed `site-…`, rolled back) | Commit | By |
 |---|---|---|---|
+| Sun 29 Nov | Created `fish-production` and `fish-production-db`; deployed `site-2026.11.29` | 9610f63 | Sanjeev |
+| Sun 29 Nov | Switched the `onrender.com` address off (§1 step 7: a Blueprint change, no tag) | 7af90cd | Sanjeev |
+| Sun 29 Nov | Checked (§2) | 9610f63 | Sanjeev |
+| Sun 6 Dec | Rehearsed launch week on the closed site: a refused tag, a dry run, a rollback and back, the Monday commands, an M3 draft | 7af90cd | Sanjeev |
+| Mon 7 Dec | Deployed `site-2026.12.07`: the launch deploy, with the pilot's bot table | b1b825f | Sanjeev |
+| Mon 7 Dec | Checked (§2): `bots: pilot-2026-12-v1` | b1b825f | Sanjeev |
