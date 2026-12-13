@@ -164,7 +164,9 @@ reader gets the same sets without trusting a stored copy.
 
 - **Corpus game.** Completed (§3), played under the current ruleset version (games under
   another are analysed separately, R.10.2: only staging's test games were played under v1.1),
-  not excluded after a fault (`game_exclusions`: a recorded decision, with its reason,
+  started within the collection days, from opening night, 13 December 2026, to 14 February
+  2027, by the Eastern date it started (D138; the study's site's `FISH_COLLECTION`: the site
+  took tables from 8 December, and from 15 February it takes none), not excluded after a fault (`game_exclusions`: a recorded decision, with its reason,
   T4.4), at least one person played in it, every person's seat has its consent flags (§2.2),
   and nobody who held a seat in it has withdrawn. Flags are
   copied when the game starts, so accepting afterwards does not bring a game in. One
@@ -214,10 +216,12 @@ corpus, one record per line in order of start time. Everyone who plays has agree
 CC BY 4.0 release, so this one export is both the research corpus and what is released. It
 connects as the server's own login, which can only read and insert, refuses to overwrite a
 file, and prints how many games it exported and why each one left out was left out: not
-ended, abandoned, no person played, a person's seat without consent flags, or a person who
-withdrew. Release game ids are `g-000001`, `g-000002`, … in that
-order. Every record is read back before it is written; a stored game the log cannot reproduce,
-or one played under another ruleset, stops the export with an error instead. It builds and
+ended, abandoned, played under another ruleset, started outside the collection days, excluded
+after a fault, no person played, a person's seat without consent flags, or a person who
+withdrew. Its last line names the collection days it used (`any` where `FISH_COLLECTION` is
+unset). Release game ids are `g-000001`, `g-000002`, … in that order. Every record is read
+back before it is written; a stored game the log cannot reproduce stops the export with an
+error instead. It builds and
 writes one game at a time, so it needs little memory however large the corpus is: it runs on
 the server's own instance during the study, beside games in progress. It writes under a
 temporary name and renames the file when complete, so a failed export leaves no file. A name

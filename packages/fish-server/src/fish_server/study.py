@@ -35,9 +35,9 @@ VERSIONS: Final[dict[str, Version]] = {
 
 
 BOT_DELAYS: Final = "pilot-2026-12-v1"
-"""The bots' delay table on the study's site (R.8.8; ``fish_agents.delays``). Until the pilot
-report exists it is a stand-in, which the study must never open with: on 6 or 7 December it
-becomes the table built from the pilot (docs/runbooks/pilot.md §4)."""
+"""The bots' delay table on the study's site (R.8.8; ``fish_agents.delays``): the one built
+from the pilot's response times on 7 December (D118; docs/runbooks/pilot.md §4), deployed with
+``site-2026.12.07``. It replaced a stand-in, which the study must never use."""
 LAUNCH: Final = date(2026, 12, 8)
 """The day the study opens (docs/recruitment.md §2): the study's site's ``FISH_OPENS``."""
 PILOT_ENDED: Final = date(2026, 12, 6)

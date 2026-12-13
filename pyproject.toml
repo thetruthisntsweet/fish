@@ -101,7 +101,7 @@ exclude_also = [
 ]
 
 # ---------------------------------------------------------------- import-linter
-# Package boundaries (Implementation Environment §5). Run: uv run lint-imports
+# Package boundaries (docs/testing.md §4). Run: uv run lint-imports
 [tool.importlinter]
 root_packages = ["fish_rules", "fish_env", "fish_agents", "fish_server", "fish_research"]
 include_external_packages = true

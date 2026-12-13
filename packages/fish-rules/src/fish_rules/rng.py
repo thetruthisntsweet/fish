@@ -1,4 +1,4 @@
-"""Deterministic random numbers for the rules (Implementation Environment §6).
+"""Deterministic random numbers for the rules (docs/determinism.md §1-§3).
 
 A corpus game is a seed plus an event log, so replaying a seed must give the same
 deal, first player and priority orders forever, on any machine and any Python

@@ -66,7 +66,7 @@ B0 looks only at its legal actions and whether a window is open. Its games avera
 asks and 7.6 calls, and they all finish. Its choices reveal its hand only through which
 actions are legal, but that is still a little: a hand with fewer legal asks makes each of its
 asks likelier. The H1c placebo (a belief model trained on B0 games) should therefore gain
-almost nothing over the B2 sampler, but not exactly nothing.
+almost nothing over B2's exact count, but not exactly nothing.
 
 The definition is frozen as `b0-v1`, pinned by five games in `test_b0.py`. A different B0
 needs a new name (D37).

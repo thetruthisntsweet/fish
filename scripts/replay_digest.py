@@ -21,7 +21,7 @@ each kind's digest covers its games' digests in seed order, and the digest cover
 
 Prints a short Markdown table. ``--out`` writes the result as JSON (it refuses to overwrite
 a file); ``--check`` compares it with a frozen result and exits 1 if anything differs. CI
-runs it under two hash seeds and compares the outputs (Implementation Environment §6). The
+runs it under two hash seeds and compares the outputs (docs/determinism.md §12). The
 frozen digest changes only with the ruleset, the action or state encoding, or B0's version:
 regenerate it together with the golden replays, and say so in the decision log.
 """

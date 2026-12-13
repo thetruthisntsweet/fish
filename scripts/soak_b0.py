@@ -1,4 +1,4 @@
-"""Nightly soak (Implementation Environment §9): many B0-vs-B0 games, every R.9 check.
+"""Nightly soak (docs/testing.md §3): many B0-vs-B0 games, every R.9 check.
 
 Run: ``uv run python scripts/soak_b0.py --games 100000 --workers 4``.
 

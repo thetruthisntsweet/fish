@@ -34,7 +34,7 @@ writes a script that prints them all; the datasheet quotes its output.
 | Question | Answer | When |
 |---|---|---|
 | What does an instance represent? | One complete game of Fish played by adults on the project's website, as one `fish-corpus-v2` record ([corpus.md](corpus.md) §7). | now |
-| How many instances? | Games exported, and games left out by reason (not ended, abandoned, another ruleset version, excluded after a fault, no person, a person not eligible, a person withdrew). The analysis sets within them: primary, held-out test set, rooms, note-flagged, with a handover (`fish_server.stats`, tracked weekly in docs/runbooks/collection.md §6). Target: 1,000 or more adult games. | weekly; final at freeze |
+| How many instances? | Games exported, and games left out by reason (not ended, abandoned, another ruleset version, started outside the collection days, excluded after a fault, no person played, a person's seat without consent flags, a person withdrew). The analysis sets within them: primary, held-out test set, rooms, note-flagged, with a handover (`fish_server.stats`, tracked weekly in docs/runbooks/collection.md §6). Target: 1,000 or more adult games. | weekly; final at freeze |
 | All possible instances, or a sample? | Every game played on the site during collection that ended under the rules and in which every person was eligible (corpus.md §6). Not a random sample of Fish players: people chose to take part (§3). | now; counts at freeze |
 | What data does each instance consist of? | The seed (which determines every hand), every action in order with its cause and its received and sent times on the server clock, the six seats (a pseudonymous person with a cohort flag and note answer, or a bot with its version and memory setting), handovers, round-trip times, rejected inputs, connections, bot delays, matchmaking, completion, the month played, and the ruleset, encodings and server commit. | now |
 | Is there a label or target? | No labels are added. The outcome and winner are part of each game, and every hidden card's holder at every moment follows from the seed and the actions, which is what the belief models are scored against. | now |
@@ -45,7 +45,7 @@ writes a script that prints them all; the datasheet quotes its output.
 | Self-contained, or does it rely on external resources? | Self-contained, but replaying a game to recover hands and states needs the rules engine, `fish-rules` (Apache-2.0), at the ruleset version recorded in each game. | now |
 | Confidential data? | None: no free text is collected (there is no chat), and contact data never leaves the server. | now |
 | Offensive or distressing content? | None: games contain only card-game actions. | now |
-| Does it identify subpopulations? | Only the held-out cohort, a random 15% of sign-ups. No demographics are collected beyond confirming each person is 18 or older, and that confirmation is not released. | now |
+| Does it identify subpopulations? | Only the held-out cohort, a random 15% of sign-ups. No demographics are collected. Each person confirms only that they live in the United States and are a legal adult where they live (18 or older; 19 in Alabama and Nebraska; 21 in Mississippi), and that confirmation is released as a flag on each of their seats (`us_resident_adult`, always true), with no age or state. | now |
 | Can individuals be identified? | Not from the data: persons appear under per-release random pseudonyms, dates are kept to the month, and no names, emails, ids, wall-clock times or network identifiers are released. Someone who knows a player's games and month could in principle recognise them; the datasheet says so. | now |
 | Sensitive data? | None collected. | now |
 
@@ -56,9 +56,9 @@ writes a script that prints them all; the datasheet quotes its output.
 | How was the data acquired? | Directly: every action is logged by the game server as it happens (T3.1, T3.2), under the website mechanics of the Canonical Ruleset v1.2 (R.8.3 to R.8.8). | now |
 | What mechanisms were used? | The project's website and game server; the rules engine validates every action. The pipeline is tested to reproduce every game exactly (corpus.md §1, §7). | now |
 | Sampling strategy? | Adult volunteers, recruited starting with the Gov School group (T4.1; every invitation and the game nights are in [recruitment.md](recruitment.md)). Players are matched solo by default; groups may join together, and those games are flagged. 15% of sign-ups, chosen at random in blocks of 20, play only with each other. | now; recruitment at release |
-| Who was involved in collection, and how were they compensated? | | release (§8) |
-| Over what timeframe? | From launch (13 December) to the freeze (by 28 February); the exact first and last months are in the data. | now; dates at freeze |
-| Ethical review? | The research plan and consent screen were reviewed and approved by Dr. Hany, including ethics review (T1.4). | release (§8) |
+| Who was involved in collection, and how were they compensated? | The student researcher ran the site and the game nights, under Dr. Hany's supervision. Players took part as unpaid volunteers, as they were told before consenting (Research Plan §3, §9). | now |
+| Over what timeframe? | Games started from opening night, 13 December 2026, to 14 February 2027, by the Eastern date each started (D138). The site took tables from 8 December; games started from 8 to 12 December are stored but left out, and counted. The first and last months are in the data. | now; counts at freeze |
+| Ethical review? | The research plan and consent screen were reviewed and approved by Dr. Hany, including ethics review (T1.4, by 18 October 2026), whose review was decided to be sufficient without a separate IRB approval or exemption (Research Plan §9). | now |
 | Collected from individuals directly or via third parties? | Directly, from their play on the site. | now |
 | Were individuals notified, and did they consent? | Yes: every person passes an opt-in consent screen (T1.5) before playing, which states the CC BY 4.0 release, and confirms three things: they live in the United States and are a legal adult there, they agree to take part, and they will not communicate with teammates outside the game. The version of the text each person agreed to is stored, and copied onto each of their seats when a game starts. Whether they took notes is asked after each game instead. | now |
 | Can consent be revoked? | Yes. A withdrawal is recorded as a record of its own (through the website or by email), and every later export leaves out every game the person played, whole. | now |
@@ -98,8 +98,8 @@ writes a script that prints them all; the datasheet quotes its output.
 |---|---|---|
 | Who maintains it, and how can they be contacted? | | release (§8) |
 | Is there an erratum? | Corrections are published as new versions with a changelog in the repository. | release |
-| Will it be updated? | Only by re-exporting: after the freeze, a later version can only remove games (after withdrawals); recorded games are never edited. Every version names its export date and checksum, and every reported result names the version it used (T1.1 §5.5). | now |
-| Limits on retention? | | release (§8) |
+| Will it be updated? | No games are added or removed after the freeze: withdrawal closes on 14 February 2027, and the corpus is frozen and anonymised by 28 February. Recorded games are never edited; an error is corrected only in a new version with a changelog (the erratum). Cross-play games from March, if the stretch gate passes, are released apart, with the RQ3 results (Research Plan §6). Every version names its export date and checksum, and every reported result names the version it used (T1.1 §5.5). | now |
+| Limits on retention? | The released corpus is permanent. The email list, on the server and at the email provider, is deleted on 31 March 2027; the study database, withdrawn games included, and the researcher's laptop copy by 30 June 2027 (Research Plan §6). | now |
 | Will older versions remain available? | | release (§8) |
 | Can others contribute? | Not to the corpus itself; the software accepts contributions under its licence. | release |
 
@@ -108,9 +108,8 @@ writes a script that prints them all; the datasheet quotes its output.
 These answers depend on decisions outside the design, to be settled by T7.1 at the latest:
 
 - who is named as creator and maintainer, and the contact address;
-- funding, and whether collection involved anyone paid, with any compensation for players;
-- the reference for the ethics approval (T1.4), and whether an impact analysis is written;
+- funding;
+- whether an impact analysis is written;
 - where the release is hosted, and whether it gets a DOI;
-- whether older versions stay available after a later version removes withdrawn games (a
-  withdrawal argues for removing them; reproducibility argues for keeping them), and how long
-  the raw data is kept on the server.
+- whether an older version stays available after an erratum replaces it (reproducibility
+  argues for keeping it). No version removes games: none can be withdrawn after the freeze.

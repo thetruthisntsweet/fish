@@ -56,9 +56,9 @@ def test_withdrawing_closes_at_the_end_of_the_texts_last_day_in_eastern_time(
 
 
 def test_the_study_never_opens_with_stand_in_bot_delays() -> None:
-    """R.8.8: from the day the study opens, its bots wait as the pilot's people did. Until
-    the pilot report exists (6 or 7 December) ``BOT_DELAYS`` names a stand-in; this test
-    starts failing on 8 December if it still does (docs/runbooks/pilot.md §4 step 3)."""
+    """R.8.8: from the day the study opens, its bots wait as the pilot's people did, by the
+    table built from the pilot (docs/runbooks/pilot.md §4 step 3). A stand-in named here from
+    8 December on fails this test."""
     table = load(BOT_DELAYS)
     assert table.percentiles is not None  # a percentile table, never the pilot's uniform wait
     if datetime.now(UTC).date() >= LAUNCH:

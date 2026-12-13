@@ -30,12 +30,12 @@ All times are Eastern. 8:00 pm Eastern is 5:00 pm Pacific.
 | Mon 30 Nov | M2: pilot reminder | Invited (the Gov School group only) | pilot |
 | Tue 1, Thu 3, Sat 5 Dec | Pilot nights (T4.2) | | pilot |
 | Mon 7 Dec | The rest of the pool joins Invited | | |
-| Tue 8 Dec | M3: launch invitation | Invited | study |
-| Sun 13 Dec | Opening night; collection begins | | study |
+| Tue 8 Dec | M3: launch invitation; the study's site takes tables from today | Invited | study |
+| Sun 13 Dec | Opening night; collection begins: only games started from today count (D138) | | study |
 | Every Monday, 14 Dec – 8 Feb | M4: this week's game nights | Players: group 1, Players: group 2 (each its own dates) | study |
 | Tue 12 Jan 2027 | M5: five weeks left | Invited | study |
 | Tue 9 Feb | M6: last week | Invited | study |
-| Sun 14 Feb | Last game night; collection and website withdrawal close | | study |
+| Sun 14 Feb | Last game night; collection, tables and website withdrawal close at midnight (D138) | | study |
 | Mon 15 Feb | M7: thank you | Players: group 1, Players: group 2 | study |
 
 The launch invitation goes out after the pilot, once game length is known (M3 says it) and

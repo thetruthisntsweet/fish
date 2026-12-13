@@ -35,7 +35,7 @@ fish-rules = { workspace = true }
 fish-env = { workspace = true }
 fish-agents = { workspace = true }
 
-# Stricter lint for the rules package (Implementation Environment §6).
+# Stricter lint for the rules package (docs/determinism.md).
 [tool.ruff]
 extend = "../../pyproject.toml"
 

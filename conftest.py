@@ -1,4 +1,4 @@
-"""Shared pytest setup: Hypothesis profiles (Implementation Environment §8).
+"""Shared pytest setup: Hypothesis profiles (docs/testing.md §2).
 
 Pick a profile with the HYPOTHESIS_PROFILE environment variable; default is "dev".
 """

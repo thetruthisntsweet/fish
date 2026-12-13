@@ -1,4 +1,4 @@
-"""Performance smoke (Implementation Environment §9, §13): play B0-vs-B0 and B1-vs-B1 games
+"""Performance smoke (docs/testing.md §3): play B0-vs-B0 and B1-vs-B1 games
 and time them.
 
 Run: ``uv run python scripts/bench_b0.py --games 1000 --json performance.json``.
