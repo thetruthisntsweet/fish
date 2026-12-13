@@ -252,6 +252,31 @@ def tables_closed(now: datetime | None = None) -> Closed | None:
     return closed(now or datetime.now(UTC), _day(OPENS_VAR), pilot_ended, override == "yes")
 
 
+# ---------------------------------------------------------------- the corpus's days (D138)
+
+COLLECTION_VAR = "FISH_COLLECTION"
+
+
+def collection_days() -> tuple[date, date] | None:
+    """The first and last Eastern days, both included, on which a game must start to count
+    for this site's corpus, from FISH_COLLECTION (``2026-12-13/2027-02-14``), or None when it
+    is unset: no limit, as on the pilot site, in development and in tests. The study's site
+    sets ``fish_server.study.collection("v1.0")`` in the Blueprint (D138)."""
+    raw = os.environ.get(COLLECTION_VAR, "").strip()
+    if not raw:
+        return None
+    first, _, last = raw.partition("/")
+    try:
+        days = date.fromisoformat(first), date.fromisoformat(last)
+    except ValueError:
+        raise ValueError(
+            f"{COLLECTION_VAR} is two days like 2026-12-13/2027-02-14, not {raw!r}"
+        ) from None
+    if days[0] > days[1]:
+        raise ValueError(f"{COLLECTION_VAR} ends before it starts: {raw!r}")
+    return days
+
+
 # ---------------------------------------------------------------- the bots' waits (T4.2)
 
 BOT_DELAYS_VAR = "FISH_BOT_DELAYS"

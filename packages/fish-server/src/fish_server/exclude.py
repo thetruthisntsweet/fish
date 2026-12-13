@@ -19,7 +19,7 @@ from sqlalchemy import Engine, create_engine, insert, pool, select
 
 from fish_server import db
 from fish_server.corpus_export import membership
-from fish_server.settings import database_url
+from fish_server.settings import collection_days, database_url
 
 MIN_REASON = 10
 
@@ -40,7 +40,7 @@ def main(argv: list[str] | None = None, engine: Engine | None = None) -> int:
     engine = engine or create_engine(database_url(), poolclass=pool.NullPool)
     try:
         with engine.begin() as conn:
-            standing = membership(conn).get(args.game)
+            standing = membership(conn, collection_days()).get(args.game)
             if standing is None:
                 print(f"No game {args.game} is stored; nothing recorded.")
                 return 1

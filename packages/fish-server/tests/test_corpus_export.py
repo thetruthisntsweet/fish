@@ -11,10 +11,10 @@ import importlib.util
 import json
 import uuid
 from collections.abc import Callable, Iterator, Sequence
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from types import ModuleType
-from typing import Any
+from typing import Any, Final
 
 import pytest
 from sqlalchemy import Connection, Engine, create_engine, insert, pool, select
@@ -36,7 +36,7 @@ from fish_server.corpus_export import (
     sha256,
 )
 from fish_server.games import latest_consent
-from fish_server.settings import database_url
+from fish_server.settings import COLLECTION_VAR, database_url
 
 START = datetime(2026, 12, 1, 20, 0, tzinfo=UTC)
 
@@ -90,9 +90,11 @@ def add_game(
     bot_delays: str = "uniform-1.5-4s-v1",
     matchmaking: str = "solo",
     cohort_table: bool = False,
+    started: datetime | None = None,
 ) -> tuple[uuid.UUID, State]:
     """Write one website game. ``seats[s]`` is a person or None for a B1 bot. ``ending`` is
-    the completion to record, "rules" for whatever the game reached, or None for no ending."""
+    the completion to record, "rules" for whatever the game reached, or None for no ending.
+    It starts ``minutes`` after ``START``, or at ``started``."""
     actions, causes, times = random_website_game(seed, seed + 1, max_actions)
     state = new_game(seed)
     for step in replay(seed, actions):
@@ -110,7 +112,7 @@ def add_game(
             bot_delays=bot_delays,
             matchmaking=matchmaking,
             cohort_table=cohort_table,
-            started_at=START + timedelta(minutes=minutes),
+            started_at=started or START + timedelta(minutes=minutes),
         )
     )
     for seat, person in enumerate(seats):
@@ -330,6 +332,92 @@ def test_only_completed_games_with_a_person_enter(app: Engine) -> None:
     assert (summary.games, summary.not_ended, summary.abandoned, summary.no_person) == (4, 1, 1, 1)
     assert [read_corpus_record(r).seed for r in records] == [4]
     assert summary.lines()[1] == "exported: 1"
+
+
+# ---------------------------------------------------------------- collection days (D138)
+
+STUDY_DAYS: Final = (date(2026, 12, 13), date(2027, 2, 14))
+"""The study site's collection days (render.yaml's FISH_COLLECTION)."""
+EST: Final = timedelta(hours=5)
+"""Eastern Standard Time, from December to February, is UTC-5."""
+
+
+def eastern(month: int, day: int, hour: int, minute: int) -> datetime:
+    """A New York wall-clock time during collection, as the UTC moment the server stores."""
+    year = 2026 if month == 12 else 2027
+    return datetime(year, month, day, hour, minute, tzinfo=UTC) + EST
+
+
+def test_only_games_started_within_the_collection_days_count(app: Engine) -> None:
+    """D138: the study's site took tables from 8 December, but only games started from
+    opening night, 13 December, to 14 February, Eastern, both days included, enter the
+    corpus. The rest are stored and counted as left out, and the summary says why and which
+    days it used."""
+    edges = {
+        eastern(12, 8, 20, 0): "outside_collection",  # the day the site opened
+        eastern(12, 12, 23, 59): "outside_collection",
+        eastern(12, 13, 0, 0): "exported",  # opening night's day
+        eastern(2, 14, 23, 59): "exported",  # the last day to withdraw
+        eastern(2, 15, 0, 0): "outside_collection",
+    }
+    with app.begin() as conn:
+        ids = {add_game(conn, n, table(conn), started=at)[0]: at for n, at in enumerate(edges)}
+    with app.connect() as conn:
+        standing = membership(conn, STUDY_DAYS)
+        records, summary = export(conn, STUDY_DAYS)
+        everything = membership(conn)
+    assert {at: standing[game] for game, at in ids.items()} == edges
+    assert [read_corpus_record(r).seed for r in records] == [2, 3]
+    assert (summary.exported, summary.outside_collection) == (2, 3)
+    lines = summary.lines()
+    assert "left out, started outside collection: 3" in lines
+    assert lines[-1] == "collection days: 2026-12-13 to 2027-02-14, Eastern"
+    assert set(everything.values()) == {"exported"}  # without days, as on the pilot site
+
+
+def test_a_game_that_runs_past_midnight_counts_by_the_day_it_started(app: Engine) -> None:
+    """D138: the start decides, so the last night's late games are in."""
+    with app.begin() as conn:
+        add_game(conn, 7, table(conn), started=eastern(2, 14, 23, 50))
+    with app.connect() as conn:
+        records, summary = export(conn, STUDY_DAYS)
+    assert summary.exported == 1
+    assert read_corpus_record(records[0]).game.month == "2027-02"
+
+
+def test_a_game_outside_collection_is_counted_there_before_a_later_reason(app: Engine) -> None:
+    """A game from before opening night counts as outside collection even if someone in it
+    has since withdrawn, so the summary shows every early game."""
+    with app.begin() as conn:
+        person = add_person(conn)
+        add_game(conn, 11, [person, *table(conn, 5)[:5]], started=eastern(12, 10, 20, 0))
+        withdraw(conn, person)
+    with app.connect() as conn:
+        assert set(membership(conn, STUDY_DAYS).values()) == {"outside_collection"}
+        assert set(membership(conn).values()) == {"withdrawn"}
+
+
+def test_the_command_uses_the_sites_collection_days(
+    app: Engine, tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """D138: on the study's site the command reads FISH_COLLECTION; elsewhere every day
+    counts, and the summary says so."""
+    with app.begin() as conn:
+        add_game(conn, 5, table(conn), started=eastern(12, 12, 20, 0))
+        add_game(conn, 6, table(conn), started=eastern(12, 13, 20, 0))
+    monkeypatch.delenv(COLLECTION_VAR, raising=False)
+    anyday = tmp_path / "any.jsonl"
+    assert main(["--out", str(anyday)]) == 0
+    assert "collection days: any" in capsys.readouterr().out
+    assert len(anyday.read_text(encoding="utf-8").splitlines()) == 2
+    monkeypatch.setenv(COLLECTION_VAR, "2026-12-13/2027-02-14")
+    study = tmp_path / "study.jsonl"
+    assert main(["--out", str(study)]) == 0
+    printed = capsys.readouterr().out
+    assert "left out, started outside collection: 1" in printed
+    assert "collection days: 2026-12-13 to 2027-02-14, Eastern" in printed
+    lines = study.read_text(encoding="utf-8").splitlines()
+    assert [read_corpus_record(json.loads(line)).seed for line in lines] == [6]
 
 
 # ---------------------------------------------------------------- refusing bad games

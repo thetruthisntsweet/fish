@@ -107,3 +107,17 @@ def test_an_exclusion_cannot_be_changed_or_removed_even_by_the_owner(app: Engine
         with pytest.raises(DBAPIError), owner.begin() as conn:
             conn.execute(statement)
     owner.dispose()
+
+
+def test_excluding_a_game_from_before_collection_says_it_was_left_out_already(
+    app: Engine, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """D138: on the study's site the command reads the site's collection days, so a game from
+    before opening night is reported as left out already."""
+    monkeypatch.setenv("FISH_COLLECTION", "2026-12-13/2027-02-14")
+    with app.begin() as conn:
+        early, _ = written.add_game(
+            conn, 3, written.table(conn), started=written.eastern(12, 11, 20, 0)
+        )
+    assert run(str(early), "--reason", REASON) == 0
+    assert "which was left out already (outside_collection)" in capsys.readouterr().out

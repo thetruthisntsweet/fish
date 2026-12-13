@@ -88,6 +88,7 @@ def server_env(migrated_database_url: str, monkeypatch: pytest.MonkeyPatch) -> s
     engine.dispose()
     monkeypatch.setenv(ADMIN_DATABASE_URL_VAR, migrated_database_url)
     monkeypatch.setenv(APP_PASSWORD_VAR, TEST_APP_PASSWORD)
+    monkeypatch.delenv("FISH_COLLECTION", raising=False)  # every day counts unless a test says
     return migrated_database_url
 
 

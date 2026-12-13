@@ -87,6 +87,18 @@ def test_the_report_counts_people_and_the_corpus_against_its_target() -> None:
     assert "@" not in text  # counts only, never an address
 
 
+def test_games_outside_collection_are_left_out_and_say_so() -> None:
+    """D138: games from before opening night are stored but are not corpus games."""
+    games = [
+        game(date(2026, 12, 9), "outside_collection"),
+        game(date(2026, 12, 12), "outside_collection"),
+        game(date(2026, 12, 13)),
+    ]
+    text = shown(games, date(2026, 12, 14))
+    assert "\n  in the corpus                1 of 1,000\n" in text
+    assert "\n  ended, left out              2  (outside collection 2)\n" in text
+
+
 def test_each_week_shows_its_corpus_games_tables_and_bots() -> None:
     games = [
         *week_of(date(2026, 12, 14), 5, cohort_table=True),
@@ -225,6 +237,25 @@ def test_the_database_size_is_shown_against_the_disk_and_the_target() -> None:
     assert "  size, MB                   512  (50% of the disk)" in pilot  # staging's 1 GB
     assert "corpus games, about" not in pilot
     assert "Database" not in shown(games, date(2026, 12, 14))  # without a size
+
+
+def test_the_collection_days_are_read_as_the_export_reads_them(app: Engine) -> None:
+    """D138: with the study site's days, a game from before opening night is left out here
+    exactly as the export leaves it out."""
+    days = written.STUDY_DAYS
+    with app.begin() as conn:
+        early, _ = written.add_game(
+            conn, 21, written.table(conn), started=written.eastern(12, 9, 20, 0)
+        )
+        kept, _ = written.add_game(
+            conn, 22, written.table(conn), started=written.eastern(12, 13, 21, 0)
+        )
+    with app.connect() as conn:
+        _, games, _ = read(conn, "v1.0", days)
+        _, summary = export(conn, days)
+    standing = {g.id: g.standing for g in games}
+    assert standing == {early: "outside_collection", kept: "exported"}
+    assert (summary.outside_collection, summary.exported) == (1, 1)
 
 
 def test_the_database_is_read_as_the_export_reads_it(app: Engine) -> None:

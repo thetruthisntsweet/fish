@@ -15,13 +15,14 @@ import yaml
 from fish_server.opening import EASTERN
 from fish_server.settings import (
     bot_delays,
+    collection_days,
     consent_version,
     daily_link_limit,
     tables_closed,
     terms_version,
 )
 from fish_server.stats import DISK_GB
-from fish_server.study import BOT_DELAYS, LAUNCH, PILOT_ENDED
+from fish_server.study import BOT_DELAYS, LAUNCH, PILOT_ENDED, collection
 
 BLUEPRINT: Final = Path(__file__).resolve().parents[3] / "render.yaml"
 SITES: Final = {"fish-staging": "fish-pilot", "fish-production": "fish"}
@@ -34,6 +35,7 @@ SETTINGS: Final = (
     "FISH_OPENS",
     "FISH_PILOT_ENDED",
     "FISH_TABLES_OPEN",
+    "FISH_COLLECTION",
 )
 """Settings a test clears first, so only the Blueprint's values count."""
 ADDRESS_PENDING: Final[set[str]] = set()
@@ -116,6 +118,19 @@ def test_the_server_reads_each_sites_settings_as_meant(
         monkeypatch.setenv(key, value)
     assert (consent_version(), terms_version(), daily_link_limit()) == (consent, terms, limit)
     assert bot_delays().version == delays
+
+
+@pytest.mark.parametrize("name", ["fish-staging", "fish-production"])
+def test_only_the_studys_corpus_is_limited_to_its_collection_days(
+    monkeypatch: pytest.MonkeyPatch, name: str
+) -> None:
+    """D138: the study's site counts games from opening night to the last day to withdraw,
+    as its own study information has them; the pilot's games are read whatever their day."""
+    for key in SETTINGS:
+        monkeypatch.delenv(key, raising=False)
+    for key, value in values(service(name)).items():
+        monkeypatch.setenv(key, value)
+    assert collection_days() == collection(consent_version())
 
 
 def test_the_databases_are_alike_but_the_studys_has_room() -> None:

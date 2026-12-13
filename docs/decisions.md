@@ -1830,3 +1830,24 @@ Alternatives: keeping ±0.0140 for the cohort and stating in advance that its te
 underpowered, which would likely conclude nothing if ρ is near 0.1; making the equivalence
 claim on the in-population set only, which drops the claim about new players that the cohort
 exists to test.
+
+**D138 · 2026-12-12 · The corpus counts only games started from opening night, 13 December
+2026, to 14 February 2027, by the Eastern date each started; the rest are stored and left out.**
+The study's site has taken tables since 8 December (`FISH_OPENS`, D124), so that it could be
+checked before launch, but the invitations, the planning doc and the datasheet all say
+collection runs from 13 December to 14 February. Games started before opening night are
+therefore not study games, and games started after 14 February could no longer be withdrawn
+(the last day to withdraw, Consent Screen §1). Membership gains one standing,
+`outside_collection`, for a game that started outside these days
+(`fish_server.corpus_export.membership`); the export, `stats` and `exclude` read the days
+from the site's `FISH_COLLECTION` (`2026-12-13/2027-02-14` on the study's site, set in the
+Blueprint and checked against `fish_server.study.collection("v1.0")`), and the export's
+summary prints the days it used. It is unset on the pilot site, whose games of 1 to 5 December
+the pilot report still reads, and in development and tests, where every day counts. The start
+decides, so a game begun late on 14 February counts. It is checked before the other reasons
+after ruleset, so the summary shows every early game. Decided by the student on 12 December.
+Alternatives: counting the games of 8 to 12 December, which the invitations did not ask for;
+taking the days from the consent text on each game's seats, which needs no setting but puts
+wall-clock dates inside every function the tests call, so every test that plays a game today
+would leave the corpus after 14 February; moving `FISH_OPENS` to 13 December, which needed a
+deploy before opening night and would not have kept later games out.
