@@ -1832,7 +1832,8 @@ claim on the in-population set only, which drops the claim about new players tha
 exists to test.
 
 **D138 · 2026-12-12 · The corpus counts only games started from opening night, 13 December
-2026, to 14 February 2027, by the Eastern date each started; the rest are stored and left out.**
+2026, to 14 February 2027, by the Eastern date each started; the rest are stored and left out,
+and the study's site takes no new tables after 14 February.**
 The study's site has taken tables since 8 December (`FISH_OPENS`, D124), so that it could be
 checked before launch, but the invitations, the planning doc and the datasheet all say
 collection runs from 13 December to 14 February. Games started before opening night are
@@ -1845,9 +1846,18 @@ Blueprint and checked against `fish_server.study.collection("v1.0")`), and the e
 summary prints the days it used. It is unset on the pilot site, whose games of 1 to 5 December
 the pilot report still reads, and in development and tests, where every day counts. The start
 decides, so a game begun late on 14 February counts. It is checked before the other reasons
-after ruleset, so the summary shows every early game. Decided by the student on 12 December.
+after ruleset, so the summary shows every early game. From 15 February the study's site takes
+no new tables (`FISH_CLOSES=2027-02-14`, beside `FISH_OPENS`; `fish_server.opening`), saying
+in the lobby that the study's games have ended and thanking people, so no one plays a game
+that cannot count; signing in, the study information and the account page stay up, and a game
+already being played goes on. `try_server` expects `collection_over` from that day. If the
+stretch gate passes (G1, 28 February), T8.3's cross-play games in March need tables again,
+kept apart from the corpus; that is a new decision then, not a change to this one. Decided by
+the student on 12 December.
 Alternatives: counting the games of 8 to 12 December, which the invitations did not ask for;
 taking the days from the consent text on each game's seats, which needs no setting but puts
 wall-clock dates inside every function the tests call, so every test that plays a game today
 would leave the corpus after 14 February; moving `FISH_OPENS` to 13 December, which needed a
-deploy before opening night and would not have kept later games out.
+deploy before opening night and would not have kept later games out; leaving tables open
+after 14 February with the window alone, which keeps the corpus right but lets people play
+games that silently do not count.

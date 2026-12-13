@@ -14,9 +14,10 @@ export interface Study {
   readonly tables: TablesClosed | null;
 }
 
-/** The study's site before it opens, or the pilot site after the pilot (T4.3). */
+/** The study's site before it opens or after collection (D138), or the pilot site after the
+ * pilot (T4.3). */
 export interface TablesClosed {
-  readonly reason: "not_open" | "pilot_over";
+  readonly reason: "not_open" | "collection_over" | "pilot_over";
   readonly message: string;
   /** An address the message refers people to, shown as a link after it. */
   readonly link: string | null;
@@ -28,7 +29,9 @@ function tablesClosed(value: unknown): TablesClosed | null | undefined {
   }
   if (
     !isRecord(value) ||
-    (value.reason !== "not_open" && value.reason !== "pilot_over") ||
+    (value.reason !== "not_open" &&
+      value.reason !== "collection_over" &&
+      value.reason !== "pilot_over") ||
     typeof value.message !== "string" ||
     !(typeof value.link === "string" || value.link === null)
   ) {

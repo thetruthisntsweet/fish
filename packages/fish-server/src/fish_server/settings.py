@@ -223,6 +223,7 @@ def shown() -> Shown:
 # ---------------------------------------------------------------- when tables are open (T4.3)
 
 OPENS_VAR = "FISH_OPENS"
+CLOSES_VAR = "FISH_CLOSES"
 PILOT_ENDED_VAR = "FISH_PILOT_ENDED"
 TABLES_OPEN_VAR = "FISH_TABLES_OPEN"
 
@@ -239,7 +240,10 @@ def _day(var: str) -> date | None:
 
 def tables_closed(now: datetime | None = None) -> Closed | None:
     """Why this site takes no new tables now, or None (``fish_server.opening``): from
-    FISH_OPENS, FISH_PILOT_ENDED and FISH_TABLES_OPEN."""
+    FISH_OPENS, FISH_CLOSES, FISH_PILOT_ENDED and FISH_TABLES_OPEN."""
+    opens, closes = _day(OPENS_VAR), _day(CLOSES_VAR)
+    if opens is not None and closes is not None and closes < opens:
+        raise ValueError(f"{CLOSES_VAR} is before {OPENS_VAR}: the site would never take tables")
     pilot_ended = _day(PILOT_ENDED_VAR)
     override = os.environ.get(TABLES_OPEN_VAR, "").strip()
     if override not in ("", "yes"):
@@ -249,7 +253,7 @@ def tables_closed(now: datetime | None = None) -> Closed | None:
             f"{TABLES_OPEN_VAR} reopens only a pilot site that has ended ({PILOT_ENDED_VAR}):"
             " the study's site opens on its own day"
         )
-    return closed(now or datetime.now(UTC), _day(OPENS_VAR), pilot_ended, override == "yes")
+    return closed(now or datetime.now(UTC), opens, pilot_ended, override == "yes", closes)
 
 
 # ---------------------------------------------------------------- the corpus's days (D138)
