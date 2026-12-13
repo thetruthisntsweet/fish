@@ -1861,3 +1861,19 @@ would leave the corpus after 14 February; moving `FISH_OPENS` to 13 December, wh
 deploy before opening night and would not have kept later games out; leaving tables open
 after 14 February with the window alone, which keeps the corpus right but lets people play
 games that silently do not count.
+
+**D139 · 2026-12-13 · R.2.5 is corrected in place to describe the note-taking question; the
+ruleset stays v1.2.**
+R.2.5 said that participants attest they will not keep written notes, but no such attestation
+was ever asked for: the consent screen's three confirmations are residence and age, taking
+part, and no outside communication (Consent Screen §1), and the note-taking question is asked
+after each game and recorded with it (T1.6, [corpus.md](corpus.md)). R.2.5 now says that.
+R.10.1 asks for a new version when a rule changes; this corrects a description of what the
+platform records, not a rule of play: no legal action, outcome, timer or observation differs,
+`RULESET_VERSION` stays "1.2", and the golden games and the replay digest are unchanged. The
+changelog in [rules.md](rules.md) records the correction with its date. Decided by the student
+on 13 December.
+Alternatives: v1.3, which would give games played under identical rules two labels in the
+middle of collection, to be analysed separately by R.10.2 unless shown not to affect play,
+and would need a deploy that ends every game in progress; leaving R.2.5 as it was, which
+describes a promise the site never asks for and disagrees with the planning doc.

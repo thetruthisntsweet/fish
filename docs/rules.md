@@ -33,7 +33,8 @@ multi-agent environment has no timers and asks every agent in every declaration 
 - **R.2.4** Asks are resolved automatically rather than answered by players. False answers
   cannot occur.
 - **R.2.5** Players see each event as it occurs and may remember it. The platform does not
-  redisplay past events, and participants attest that they will not keep written notes.
+  redisplay past events. After each game, every participant is asked whether they took notes
+  during it, and the answer is recorded with the game.
 - **R.2.6** Every player sees how long each other player takes to act. The client shows each
   event the moment the server sends it, without batching or delay, and shows whose turn it is
   with a visible turn timer. Response time is therefore public.
@@ -196,3 +197,6 @@ R.9 is one rule for citations; its points are not numbered.
   response times for the same kind of decision, by a delay table each game records. Only the
   author's test games were played under v1.1, and no game in the environment is affected:
   R.8.8 applies only on the website.
+- v1.2, corrected 13 Dec 2026: R.2.5's wording now matches the consent screen, which asks
+  about note-taking after each game rather than asking for an attestation. No rule of play
+  changed, so the version stays and no game is affected (R.10.2; D139).

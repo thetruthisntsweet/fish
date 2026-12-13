@@ -102,7 +102,7 @@ one study. So from 13 December:
 - **Every deploy** by [launch.md](launch.md) §4: merged to main, checked on staging, then a
   tag, never from 7:30 to 10:30 pm on a game night. A deploy ends every game in progress.
 - **A text players see** (the study information, the terms, the privacy policy) changes only
-  with Dr. Hany's approval, as a new version (Consent Screen §4).
+  with Dr. Hany's approval, as a new version (Consent Screen §2.8).
 
 ## 6. Record
 

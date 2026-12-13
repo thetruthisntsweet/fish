@@ -92,7 +92,7 @@ everyone else. The cohort is about 15% of sign-ups, so its tables fill only if i
 come at the same time: it gets Wednesday nights of its own, and so does group 1, so that
 every player is invited to "your group's game nights" and nobody can tell which group is held
 out. Every Sunday is for everyone: the two groups play at separate tables on the same night.
-There are no nights on 24–25 December or 31 December – 1 January.
+There is no night on Wednesday 23 December.
 
 **Pace.** At least 1,000 completed games by 14 February is about 110 a week. Every Monday,
 before M4 goes out, run `python -m fish_server.stats` in the study service's Shell: it counts
