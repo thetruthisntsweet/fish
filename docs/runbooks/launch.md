@@ -245,3 +245,6 @@ Then fix forward instead: a fix merged to main, then a new tag.
 | Sun 6 Dec | Rehearsed launch week on the closed site: a refused tag, a dry run, a rollback and back, the Monday commands, an M3 draft | 7af90cd | Sanjeev |
 | Mon 7 Dec | Deployed `site-2026.12.07`: the launch deploy, with the pilot's bot table | b1b825f | Sanjeev |
 | Mon 7 Dec | Checked (§2): `bots: pilot-2026-12-v1` | b1b825f | Sanjeev |
+| Sun 13 Dec | Opening night, 8 – 10 pm, watched on fish-production, not played: 34 games started tonight, 31 in the corpus (1 abandoned, 2 still in progress at 10:30); group 2 tables: 5 this week; since 8 Dec: seats handed to a bot 4 (a person dropped out: 3; a turn ran out: 1), a bot held a seat 3 (10% of corpus so far), abandoned 1; signed up so far 142 (group 2 21, 15%); monitors up throughout, no ERROR lines, Metrics normal, Events: no restarts | b1b825f | Sanjeev |
+| Mon 14 Dec | Deployed site-2026.12.14: the collection window (D138) and R.2.5 (D139) | 603384a | Sanjeev |
+| Mon 14 Dec | Checked (§2) | 603384a | Sanjeev |
