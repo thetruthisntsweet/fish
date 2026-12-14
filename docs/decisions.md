@@ -1877,3 +1877,31 @@ Alternatives: v1.3, which would give games played under identical rules two labe
 middle of collection, to be analysed separately by R.10.2 unless shown not to affect play,
 and would need a deploy that ends every game in progress; leaving R.2.5 as it was, which
 describes a promise the site never asks for and disagrees with the planning doc.
+
+**D140 · 2026-12-14 · The Mathematical Methodology Audit is adopted; Research Questions §3.1
+no longer calls leakage mutual information.**
+The planning doc gains a tab, the Mathematical Methodology Audit: 13 audits (MMA1–MMA13) of
+whether the methods in Research Questions support the claims the paper makes, each with its
+estimand, assumptions, proof or counterexample, checks and closure, in an order of work that
+gates T5.5's policy head (MMA2's conceptual part), T6.4 (MMA13's signed-off analysis
+configuration) and T6.5 (MMA2, and MMA5's matching specification) before any test set is
+opened. Dr. Hany agreed it on 14 December, after an independent review. It changes no primary
+metric, split or earlier decision; each amendment it leads to is agreed and recorded on its
+own, with the data already seen. Two follow from it now. First, MMA2 shows that the per-action
+leakage score of Research Questions §3.1 is not the mutual information between action and
+hand: when the rules-only distribution of hands is the true one and the policy is correct, its
+mean is I(H;A|S) + E[log₂ p(𝓛_A|S)], an expected divergence, so the mutual information less
+what the action's legality reveals; otherwise, as soon as earlier actions have carried
+information, it can differ from it in either direction and can be negative. §3.1 now says it
+measures what actions reveal beyond legality, relative to the rules-only distribution; the
+estimator, its bias correction and the choice of n are unchanged. Second, MMA8: P2's martingale
+test tracks a fixed fact (the holder at the deal, or the current holder with the public
+transfers accounted for), and B2, which is a martingale only where a history is equally likely
+under every consistent deal, is tested only on synthetic histories that meet that condition.
+H2d is not changed yet: MMA12 shows that adding response times to the policy head's input does
+not estimate the information timing carries, I(H;T|A,S), and its new wording is agreed before
+any test set is opened. Decided with Dr. Hany on 14 December.
+Alternatives: keeping §3.1's wording, which states a quantity the estimator does not estimate;
+changing the estimator to target the mutual information itself, which would need a model of
+the true hand distribution given the public history, the very thing RQ1 asks about, and would
+no longer separate what the rules force.
