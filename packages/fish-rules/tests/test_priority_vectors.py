@@ -1,4 +1,4 @@
-"""Frozen vectors for fish_rules.priority (T2.2 subtask 2; Implementation Environment §6).
+"""Frozen vectors for fish_rules.priority (T2.2 subtask 2; docs/determinism.md §5, §7).
 
 ``vectors/priority_v1.json`` was written once by ``scripts/make_priority_vectors.py`` and is
 checked by an independent JavaScript implementation (``scripts/verify_rng_vectors.mjs``).

@@ -241,7 +241,7 @@ def test_every_field_changes_the_hash() -> None:
 
 @pytest.mark.parametrize("hash_seed", ["0", "1", "4242"])
 def test_hash_does_not_depend_on_python_hash_seed(hash_seed: str) -> None:
-    """Implementation Environment §6: no result may depend on set or dict iteration order."""
+    """docs/testing.md §3 (hash seeds): no result may depend on set or dict iteration order."""
     code = "from fish_rules.state import new_game, state_hash; print(state_hash(new_game(42)))"
     env = {**os.environ, "PYTHONHASHSEED": hash_seed}
     out = subprocess.run(

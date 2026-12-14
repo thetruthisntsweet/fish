@@ -287,7 +287,7 @@ def canonical(state: State) -> dict[str, object]:
 def state_hash(state: State) -> str:
     """SHA-256 (hex) of the canonical encoding written as compact JSON with sorted keys.
 
-    Golden replays compare this after every action (Implementation Environment §6, §9).
+    Golden replays compare this after every action (docs/determinism.md §8).
     """
     text = json.dumps(canonical(state), sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(text.encode("utf-8")).hexdigest()

@@ -10,8 +10,10 @@ alike. This project measures how much: how much the way people play reveals abou
 cards beyond what the rules alone allow, how much players leak about their own hands, and
 whether any of it is deliberate signalling.
 
-**Version 0.2.0**: the rules engine, a multi-agent environment, a random baseline, exact
-deduction of where every card can be, and agent memory. See [what's next](#whats-next).
+**Version 0.2.0** on PyPI: the rules engine, a multi-agent environment, a random baseline,
+exact deduction of where every card can be, and agent memory. Since then, on main and in the
+next release: Canonical Ruleset v1.2, B1 (play on exact deduction) and the website bots'
+timing ([changelog](CHANGELOG.md)). See [what's next](#whats-next).
 
 ## Install
 
@@ -60,12 +62,17 @@ baseline, inspecting a recorded game, and the shape of a training loop.
 |---|---|
 | [fish-rules](https://pypi.org/project/fish-rules/) | The rules engine: [Canonical Ruleset v1.2](docs/rules.md), immutable states, seeded and exactly replayable games, the projection that decides what each seat sees, and [Layer 1](docs/deduction.md), which works out exactly where each card can be from what a seat has seen. Standard library only. |
 | [fish-env](https://pypi.org/project/fish-env/) | The PettingZoo environment: 648-bit observations, masks over 913 actions, declaration windows after every event, and a [memory wrapper](docs/memory.md) for training. Passes PettingZoo's API and seed tests. |
-| [fish-agents](https://pypi.org/project/fish-agents/) | The agent interface (`act(view, rng) -> int`), B0 (random legal play), [agent memory](docs/memory.md) (full, last-k or none), and `play_game` for six agents. |
+| [fish-agents](https://pypi.org/project/fish-agents/) | The agent interface (`act(view, rng) -> int`), B0 (random legal play), [agent memory](docs/memory.md) (full, last-k or none), and `play_game` for six agents. On main, for the next release: B1, which plays on exact deduction, and the website bots' delay tables ([agents](docs/agents.md)). |
 
 Every game is its seed plus its actions, and every encoding a game depends on (the random
 numbers, the deal, actions, states, views, observations) is frozen under a name and pinned by
 test vectors, so a recorded game replays the same way on any machine, in any later release
 ([determinism](docs/determinism.md)).
+
+Two more packages live in the repository and are not published: `fish-server`, the study's
+website (the game server, sign-in, the consent screen and the corpus export;
+[server](docs/server.md), [client](docs/client.md), [corpus](docs/corpus.md)), and
+`fish-research`, the analysis ([SS1](docs/ss1.md)).
 
 ## The game in brief
 
@@ -79,16 +86,19 @@ in [docs/rules.md](docs/rules.md).
 
 ## What's next
 
-Planned, in order: stronger baselines B1 to B3, and a website where people play, whose
-anonymised games will be released as a corpus under CC BY 4.0 with a datasheet
-([corpus](docs/corpus.md), [datasheet plan](docs/datasheet-plan.md)). Changes are listed in
-the [changelog](CHANGELOG.md).
+People are playing on the study's website, and games started from 13 December 2026 to
+14 February 2027 make up the corpus, to be released anonymised under CC BY 4.0 with a
+datasheet ([corpus](docs/corpus.md), [datasheet plan](docs/datasheet-plan.md)). Planned, in
+order: B2, which counts every deal consistent with what a seat has seen (D133 in the
+[decision log](docs/decisions.md)), and B3, a learned belief model, then the research
+questions answered on the frozen corpus. Changes are listed in the [changelog](CHANGELOG.md).
 
 ## Documentation
 
 - [Rules](docs/rules.md): Canonical Ruleset v1.2, the rules the engine implements
 - [Environment](docs/environment.md): the multi-agent interface, its actions, rewards and seeding
-- [Agents](docs/agents.md): the agent interface, B0, and the checks that run B0 games
+- [Agents](docs/agents.md): the agent interface, B0 and B1, the website bots' waits, and the
+  checks that run their games
 - [Deduction](docs/deduction.md): Layer 1, where each card can be, how it works and why it
   is exact
 - [Memory](docs/memory.md): what agents remember, for agents and for training, and what k
@@ -108,6 +118,10 @@ the [changelog](CHANGELOG.md).
   is released
 - [Datasheet plan](docs/datasheet-plan.md): how each question of the corpus datasheet will
   be answered, and when
+- [Minimum detectable effects](docs/mde.md): the smallest effect each primary metric can show,
+  from the pilot, recorded before the study opened
+- [SS1](docs/ss1.md): whether a game is the right unit to resample when people play many
+  games, and what the paper reports because of it ([full results](docs/ss1-summary.md))
 - [Decision log](docs/decisions.md): what was chosen, and why
 - [Setup](docs/setup.md): working on the code: a working copy, everyday commands,
   troubleshooting

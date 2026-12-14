@@ -15,13 +15,14 @@ import yaml
 from fish_server.opening import EASTERN
 from fish_server.settings import (
     bot_delays,
+    collection_days,
     consent_version,
     daily_link_limit,
     tables_closed,
     terms_version,
 )
 from fish_server.stats import DISK_GB
-from fish_server.study import BOT_DELAYS, LAUNCH, PILOT_ENDED
+from fish_server.study import BOT_DELAYS, LAUNCH, PILOT_ENDED, collection
 
 BLUEPRINT: Final = Path(__file__).resolve().parents[3] / "render.yaml"
 SITES: Final = {"fish-staging": "fish-pilot", "fish-production": "fish"}
@@ -32,8 +33,10 @@ SETTINGS: Final = (
     "FISH_SIGNIN_DAILY_LIMIT",
     "FISH_BOT_DELAYS",
     "FISH_OPENS",
+    "FISH_CLOSES",
     "FISH_PILOT_ENDED",
     "FISH_TABLES_OPEN",
+    "FISH_COLLECTION",
 )
 """Settings a test clears first, so only the Blueprint's values count."""
 ADDRESS_PENDING: Final[set[str]] = set()
@@ -118,6 +121,19 @@ def test_the_server_reads_each_sites_settings_as_meant(
     assert bot_delays().version == delays
 
 
+@pytest.mark.parametrize("name", ["fish-staging", "fish-production"])
+def test_only_the_studys_corpus_is_limited_to_its_collection_days(
+    monkeypatch: pytest.MonkeyPatch, name: str
+) -> None:
+    """D138: the study's site counts games from opening night to the last day to withdraw,
+    as its own study information has them; the pilot's games are read whatever their day."""
+    for key in SETTINGS:
+        monkeypatch.delenv(key, raising=False)
+    for key, value in values(service(name)).items():
+        monkeypatch.setenv(key, value)
+    assert collection_days() == collection(consent_version())
+
+
 def test_the_databases_are_alike_but_the_studys_has_room() -> None:
     staging, production = (
         next(d for d in blueprint()["databases"] if d["name"] == f"{n}-db") for n in SITES
@@ -140,7 +156,11 @@ def test_only_production_may_wait_for_its_address() -> None:
     ("name", "first_open", "last_open"),
     [
         ("fish-staging", None, datetime(2026, 12, 6, 4, 59, 59, tzinfo=UTC)),  # Sat 5 Dec, Eastern
-        ("fish-production", datetime(2026, 12, 8, 5, tzinfo=UTC), None),  # Tue 8 Dec, Eastern
+        (  # Tue 8 Dec to Sun 14 Feb, Eastern
+            "fish-production",
+            datetime(2026, 12, 8, 5, tzinfo=UTC),
+            datetime(2027, 2, 15, 4, 59, 59, tzinfo=UTC),
+        ),
     ],
 )
 def test_each_site_takes_tables_only_on_its_days(
@@ -149,8 +169,9 @@ def test_each_site_takes_tables_only_on_its_days(
     first_open: datetime | None,
     last_open: datetime | None,
 ) -> None:
-    """The pilot site until its last night, the study's from the day it opens (T4.3): the day
-    the server reads from the Blueprint is the study's own launch day."""
+    """The pilot site until its last night, the study's from the day it opens (T4.3) to the
+    last day of collection (D138): the days the server reads from the Blueprint are the
+    study's own launch day and its text's last day to withdraw."""
     for key in SETTINGS:
         monkeypatch.delenv(key, raising=False)
     for key, value in values(service(name)).items():
@@ -162,6 +183,10 @@ def test_each_site_takes_tables_only_on_its_days(
     }
     key, day = days[name]
     assert values(service(name))[key] == day.isoformat()  # what try_server checks against
+    if name == "fish-production":
+        last = collection(consent_version())
+        assert last is not None
+        assert values(service(name))["FISH_CLOSES"] == last[1].isoformat()
     second = timedelta(seconds=1)
     if first_open is not None:
         assert first_open.astimezone(EASTERN).date() == LAUNCH

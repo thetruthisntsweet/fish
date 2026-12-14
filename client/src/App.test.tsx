@@ -171,6 +171,27 @@ test("a signed-in player on a site taking no tables is told why, with no way to 
   expect(screen.queryByRole("button", { name: "Find a table" })).toBeNull();
 });
 
+test("after the last day of collection a signed-in player is thanked, with no way to a table", async () => {
+  const latest = fakeSockets();
+  server.standing = { accepted: "v1.0", withdrawn: false };
+  server.tables = {
+    reason: "collection_over",
+    message:
+      "The study's games ended on Sunday 14 February 2027: thank you for playing. No more games can be played here.",
+    link: null,
+  };
+  render(<App />);
+  expect(await screen.findByRole("heading", { name: "Play Fish" })).toBeInTheDocument();
+  act(() => {
+    latest().hello();
+    latest().push({ type: "lobby", waiting: null, code: null, people: 0 });
+  });
+  expect(screen.getByRole("status")).toHaveTextContent(
+    "The study's games ended on Sunday 14 February 2027: thank you for playing.",
+  );
+  expect(screen.queryByRole("button", { name: "Find a table" })).toBeNull();
+});
+
 test("a new version is read and accepted again before the next game", async () => {
   server.version = "v1.0-pilot"; // the text changed since this player accepted
   server.standing = { accepted: "v1.0", withdrawn: false };

@@ -13,11 +13,12 @@ that ``/health`` reports protocol 3, that ``/health/db`` reaches the database an
 at this checkout's newest migration (so run it from an up-to-date main), that the bots wait as
 this checkout says the site's bots should (``uniform-1.5-4s-v1`` on the pilot site, the study's
 table on the study's, never a stand-in from 8 December), that the site shows its own texts
-and takes tables exactly on its days (the study's from 8 December, the pilot's until 6
-December: ``check_calendar``), that ``/auth/me``
+and takes tables exactly on its days (the study's from 8 December to 14 February, the pilot's
+until 6 December: ``check_calendar``), that ``/auth/me``
 says signed in and allowed to play (the study information accepted, not withdrawn), and over
 ``/ws`` that the server says hello, shows the lobby, makes a room and leaves it. While the
-site takes no tables (before the study opens, or after the pilot: ``/study``'s ``tables``), it
+site takes no tables (before the study opens, after collection, or after the pilot:
+``/study``'s ``tables``), it
 checks instead that the room is refused in the words ``/study`` gives. Exits 0
 and prints PASS, or 1 with what failed. It never joins the solo queue, so it cannot start a
 game.
@@ -39,7 +40,7 @@ from alembic.script import ScriptDirectory
 
 from fish_agents.delays import UNIFORM, load
 from fish_server.opening import EASTERN
-from fish_server.study import BOT_DELAYS, LAUNCH, PILOT_ENDED
+from fish_server.study import BOT_DELAYS, LAUNCH, PILOT_ENDED, collection
 
 PROTOCOL_VERSION = 3
 ALEMBIC_INI = Path(__file__).resolve().parents[1] / "alembic.ini"
@@ -107,7 +108,8 @@ def page(url: str) -> str:
 
 def check_calendar(study: dict[str, object], now: datetime | None = None) -> None:
     """The site shows its own texts, and takes tables exactly on its days: the study's site
-    v1.0 and closed before ``LAUNCH``; the pilot site the pilot's texts and closed from
+    v1.0, closed before ``LAUNCH`` and after its last day of collection (D138); the pilot site
+    the pilot's texts and closed from
     ``PILOT_ENDED`` (unless FISH_TABLES_OPEN was left set). Raises RuntimeError."""
     today = (now or datetime.now(UTC)).astimezone(EASTERN).date()
     pilot = str(study.get("version", "")).endswith("-pilot")
@@ -119,7 +121,9 @@ def check_calendar(study: dict[str, object], now: datetime | None = None) -> Non
         closed = "pilot_over" if today >= PILOT_ENDED else None
     else:
         wanted = ("v1.0", "v1.0")
-        closed = "not_open" if today < LAUNCH else None
+        days = collection("v1.0")
+        assert days is not None
+        closed = "not_open" if today < LAUNCH else "collection_over" if today > days[1] else None
     print(
         "site:  ", "the pilot" if pilot else "the study", f"on {today}: tables {closed or 'open'}"
     )

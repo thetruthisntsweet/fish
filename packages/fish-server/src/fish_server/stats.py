@@ -24,8 +24,8 @@ from typing import Final, Literal
 
 from sqlalchemy import Connection, Engine, create_engine, pool, text
 
-from fish_server.corpus_export import Standing, membership
-from fish_server.settings import consent_version, database_url
+from fish_server.corpus_export import Days, Standing, membership
+from fish_server.settings import collection_days, consent_version, database_url
 
 TARGET: Final = 1_000
 WEEKLY: Final = 110
@@ -45,6 +45,7 @@ HANDOVER_REASONS: Final = {"disconnect": "a person dropped out", "turn_timeout":
 LEFT_OUT: Final[dict[Standing, str]] = {
     "abandoned": "abandoned",
     "other_ruleset": "another ruleset",
+    "outside_collection": "outside collection",
     "excluded": "excluded after a fault",
     "withdrawn": "a person withdrew",
     "unconsented": "a seat without consent",
@@ -139,9 +140,11 @@ _HANDOVERS: Final = """
 """
 
 
-def read(conn: Connection, current: str) -> tuple[People, list[Game], date]:
-    """Everyone, every game, and today's date, Eastern."""
-    standing = membership(conn)
+def read(
+    conn: Connection, current: str, days: Days | None = None
+) -> tuple[People, list[Game], date]:
+    """Everyone, every game, and today's date, Eastern; ``days`` as for ``membership``."""
+    standing = membership(conn, days)
     handed: dict[uuid.UUID, list[str]] = {}
     for row in conn.execute(text(_HANDOVERS)):
         handed.setdefault(row.game_id, []).append(row.reason)
@@ -333,7 +336,7 @@ def main(argv: list[str] | None = None, engine: Engine | None = None) -> int:
     engine = engine or create_engine(database_url(), poolclass=pool.NullPool)
     try:
         with engine.connect() as conn:
-            people, games, today = read(conn, current)
+            people, games, today = read(conn, current, collection_days())
             size = database_bytes(conn)
     finally:
         engine.dispose()

@@ -1,4 +1,4 @@
-"""Rule traceability (Implementation Environment §8, §9): every rule of the Canonical Ruleset
+"""Rule traceability (docs/testing.md §3): every rule of the Canonical Ruleset
 is cited by at least one test, or is listed below as owed by a later task.
 
 A test cites a rule by naming it in its docstring or comments ("R.4.3", or a range such as

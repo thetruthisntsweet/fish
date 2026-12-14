@@ -1,4 +1,4 @@
-"""Golden replays (Implementation Environment §6, §9): complete games stored as seed plus
+"""Golden replays (docs/determinism.md §8; docs/testing.md §3): complete games stored as seed plus
 actions, with the state hash after every action. Replaying each must give exactly the same
 states. Written once by ``scripts/make_golden_games.py``; a failure here means the rules now
 play differently, which needs a new ruleset version (R.10), not new golden files."""

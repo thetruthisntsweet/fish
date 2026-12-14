@@ -1,7 +1,9 @@
 # Runbook: watching collection
 
 T4.3. From opening night, **Sunday 13 December**, to the last night, **Sunday 14 February**,
-games are collected on the study's site. This runbook is what to check and when, and what to do
+games are collected on the study's site. Only games started on those days count (D138): the
+site took tables from 8 December, and earlier games are stored but left out, shown by `stats`
+and the export as "outside collection". This runbook is what to check and when, and what to do
 when a number crosses a line. Everything here is read by hand: `python -m fish_server.stats` in
 `fish-production`'s **Shell**, Render's **Logs** and **Metrics**, UptimeRobot's emails and
 Resend's **Logs**. Nothing new runs on its own.
@@ -87,7 +89,7 @@ whichever check found it:
 | `notes` | an answer is stored for a bot's seat | **Logs**; the answer is ignored by the export. Nothing to exclude |
 | `two tables` | a person was seated in two games at once | the lobby and reconnection around that time. Decide which game, if either, stays |
 | the copy check: a game **changed** | a game already collected is different this week | nothing should be able to do this. Keep both copies, compare the two records, and restore if the database was altered |
-| the copy check: games **gone** | more games left than withdrawals explain | `stats`: "ended, left out" by reason, against last week's row in §6 |
+| the copy check: games **gone** | more games left than withdrawals explain | `stats`: "ended, left out" by reason, against last week's row in §6. Once only: the first copy after D138 was deployed loses the games started before 13 December, which an earlier copy held ([backups.md](backups.md) §2) |
 
 ## 5. Changing the site during collection
 
@@ -100,7 +102,7 @@ one study. So from 13 December:
 - **Every deploy** by [launch.md](launch.md) §4: merged to main, checked on staging, then a
   tag, never from 7:30 to 10:30 pm on a game night. A deploy ends every game in progress.
 - **A text players see** (the study information, the terms, the privacy policy) changes only
-  with Dr. Hany's approval, as a new version (Consent Screen §4).
+  with Dr. Hany's approval, as a new version (Consent Screen §2.8).
 
 ## 6. Record
 
@@ -112,6 +114,8 @@ One row per Monday, and one for anything acted on in between.
 ## 7. After the last night
 
 On **Monday 15 February**: the last `stats`, M7 ([email.md](email.md) §3), and the last
-weekly corpus copy. Withdrawing through the website closes at the end of 14 February (Consent
-Screen §2.7). Then the corpus is given its last integrity check and frozen (T4.5, by 28 February), which also
-decides what the site does after the last night.
+weekly corpus copy. At midnight at the end of 14 February the site stops taking tables by
+itself (`FISH_CLOSES`, D138): the lobby says the study's games have ended and thanks people,
+and a game still being played goes on and counts, since it started on the 14th. Withdrawing
+through the website closes at the same moment (Consent Screen §2.7). Then the corpus is given
+its last integrity check and frozen (T4.5, by 28 February).

@@ -2,7 +2,7 @@
 web client, with the same last day to withdraw, and that day ends in US Eastern time."""
 
 import json
-from datetime import UTC, datetime, time, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from pathlib import Path
 from typing import Final
 from zoneinfo import ZoneInfo
@@ -10,7 +10,14 @@ from zoneinfo import ZoneInfo
 import pytest
 
 from fish_agents.delays import load
-from fish_server.study import BOT_DELAYS, LAUNCH, TERMS, VERSIONS
+from fish_server.study import (
+    BOT_DELAYS,
+    COLLECTION_STARTS,
+    LAUNCH,
+    TERMS,
+    VERSIONS,
+    collection,
+)
 
 CLIENT_VERSIONS: Final = (
     Path(__file__).resolve().parents[3] / "client" / "src" / "study" / "versions.json"
@@ -49,10 +56,34 @@ def test_withdrawing_closes_at_the_end_of_the_texts_last_day_in_eastern_time(
 
 
 def test_the_study_never_opens_with_stand_in_bot_delays() -> None:
-    """R.8.8: from the day the study opens, its bots wait as the pilot's people did. Until
-    the pilot report exists (6 or 7 December) ``BOT_DELAYS`` names a stand-in; this test
-    starts failing on 8 December if it still does (docs/runbooks/pilot.md §4 step 3)."""
+    """R.8.8: from the day the study opens, its bots wait as the pilot's people did, by the
+    table built from the pilot (docs/runbooks/pilot.md §4 step 3). A stand-in named here from
+    8 December on fails this test."""
     table = load(BOT_DELAYS)
     assert table.percentiles is not None  # a percentile table, never the pilot's uniform wait
     if datetime.now(UTC).date() >= LAUNCH:
         assert not table.stand_in, f"{BOT_DELAYS} is a stand-in: make the pilot's table"
+
+
+def test_the_study_collects_from_opening_night_to_the_last_day_to_withdraw() -> None:
+    """D138: games count from Sunday 13 December 2026, though the site opened on 8 December,
+    to Sunday 14 February 2027, the last day anyone can withdraw (Consent Screen §1)."""
+    assert collection("v1.0") == (date(2026, 12, 13), date(2027, 2, 14))
+    assert COLLECTION_STARTS.strftime("%A") == "Sunday"
+    assert LAUNCH < COLLECTION_STARTS
+
+
+def test_every_study_text_collects_until_its_last_day_to_withdraw_and_no_pilot_text_does() -> None:
+    """D138: no game counts that its people could no longer withdraw, and the pilot's games
+    are read by the pilot report whatever their day."""
+    for version, text in VERSIONS.items():
+        days = collection(version)
+        if version.endswith("-pilot"):
+            assert days is None
+        else:
+            assert days == (COLLECTION_STARTS, text.withdraw_until)
+
+
+def test_an_unknown_text_has_no_collection_days() -> None:
+    with pytest.raises(ValueError, match="no study information 'v9'"):
+        collection("v9")

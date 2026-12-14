@@ -1,5 +1,7 @@
 """Tests for fish_server.settings (T2.1 subtasks 9, 13 and 14)."""
 
+from datetime import date
+
 import pytest
 from sqlalchemy import make_url
 
@@ -9,11 +11,13 @@ from fish_server.settings import (
     APP_PASSWORD_VAR,
     APP_USER_VAR,
     BOT_DELAYS_VAR,
+    COLLECTION_VAR,
     CONSENT_VERSION_VAR,
     admin_database_url,
     app_login_role,
     app_password,
     bot_delays,
+    collection_days,
     database_url,
     normalize_database_url,
 )
@@ -107,3 +111,26 @@ def test_the_bots_wait_uniformly_on_the_pilot_site_and_by_the_study_s_table_on_i
     monkeypatch.setenv(BOT_DELAYS_VAR, "pilot-v9")
     with pytest.raises(ValueError, match=r"FISH_BOT_DELAYS is one of uniform-1\.5-4s-v1, "):
         bot_delays()
+
+
+def test_collection_days_are_read_from_the_site_and_are_any_without_them(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """D138: FISH_COLLECTION, both days included; unset, every day counts."""
+    monkeypatch.delenv(COLLECTION_VAR, raising=False)
+    assert collection_days() is None
+    monkeypatch.setenv(COLLECTION_VAR, " 2026-12-13/2027-02-14 ")
+    assert collection_days() == (date(2026, 12, 13), date(2027, 2, 14))
+
+
+@pytest.mark.parametrize("raw", ["2026-12-13", "13/12/2026-14/02/2027", "2026-12-13/"])
+def test_collection_days_must_be_two_days(monkeypatch: pytest.MonkeyPatch, raw: str) -> None:
+    monkeypatch.setenv(COLLECTION_VAR, raw)
+    with pytest.raises(ValueError, match="FISH_COLLECTION is two days like"):
+        collection_days()
+
+
+def test_collection_days_must_not_end_before_they_start(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv(COLLECTION_VAR, "2027-02-14/2026-12-13")
+    with pytest.raises(ValueError, match="ends before it starts"):
+        collection_days()

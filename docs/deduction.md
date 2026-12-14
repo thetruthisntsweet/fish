@@ -4,17 +4,17 @@ Layer 1 (T2.7) answers one question for any seat at any moment: given everything
 has seen and remembers, which seats could hold each card? It answers exactly. A seat is named
 for a card if and only if some deal fits everything the seat has seen with the card there. It
 lives in `fish_rules.deduce`, so the environment, the agents, the server's bots and the
-analysis all use the same code (Implementation Environment §5).
+analysis all use the same code (the package boundaries in `pyproject.toml`, docs/testing.md §4).
 
 Later work builds on it:
 
 | Uses it | For |
 |---|---|
 | B1 (T5.2) | its policy acts on exact deduction |
-| B2's sampler (T5.3) | it samples only deals Layer 1 allows, starting from Layer 1's example deal |
+| B2 (T5.3) | it counts exactly the deals that fit Layer 1's constraints, by a dynamic programme over hand sizes, for each card's probabilities and uniform draws (D133) |
 | B3 (T5.5) | its belief is masked by Layer 1, so it puts no weight on impossible places |
 | RQ1 (T6.4) | "Layer 1 only", possible holders equally weighted, is the floor model |
-| RQ2 (T6.5) | certain-miss asks are found exactly, and leakage's alternative hands come from the public view |
+| RQ2 (T6.5) | certain-miss asks are found exactly, and leakage's alternative hands are drawn from the public view by B2's count |
 | T6.7 | B1 and B2 at full, last-k and no memory |
 
 ## Using it

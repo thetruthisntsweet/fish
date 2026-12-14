@@ -35,14 +35,31 @@ VERSIONS: Final[dict[str, Version]] = {
 
 
 BOT_DELAYS: Final = "pilot-2026-12-v1"
-"""The bots' delay table on the study's site (R.8.8; ``fish_agents.delays``). Until the pilot
-report exists it is a stand-in, which the study must never open with: on 6 or 7 December it
-becomes the table built from the pilot (docs/runbooks/pilot.md §4)."""
+"""The bots' delay table on the study's site (R.8.8; ``fish_agents.delays``): the one built
+from the pilot's response times on 7 December (D118; docs/runbooks/pilot.md §4), deployed with
+``site-2026.12.07``. It replaced a stand-in, which the study must never use."""
 LAUNCH: Final = date(2026, 12, 8)
 """The day the study opens (docs/recruitment.md §2): the study's site's ``FISH_OPENS``."""
 PILOT_ENDED: Final = date(2026, 12, 6)
 """The day after the last pilot night (docs/recruitment.md §3): the pilot site's
 ``FISH_PILOT_ENDED``."""
+COLLECTION_STARTS: Final = date(2026, 12, 13)
+"""Opening night (docs/recruitment.md §2), the first Eastern day whose games count for the
+corpus (D138). The study's site has taken tables since ``LAUNCH``, but a game started before
+this day is left out."""
+
+
+def collection(version: str) -> tuple[date, date] | None:
+    """The first and last Eastern days, both included, on which a game played under the study
+    information ``version`` must start to count for the corpus (D138): from
+    ``COLLECTION_STARTS`` to the text's last day to withdraw, after which no game could be
+    withdrawn. None for a pilot text: the pilot's games are never the study's corpus, and the
+    pilot report reads them whatever their day (Consent Screen §4)."""
+    if version not in VERSIONS:
+        raise ValueError(f"no study information {version!r} on this site")
+    if version.endswith("-pilot"):
+        return None
+    return COLLECTION_STARTS, VERSIONS[version].withdraw_until
 
 
 TERMS: Final[tuple[str, ...]] = ("v1.0", "v1.0-pilot")

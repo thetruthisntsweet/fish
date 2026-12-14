@@ -97,7 +97,11 @@ night, so the last copy holds the whole corpus. Use the production service.
    answers added`. The two files never match byte for byte, because each export draws new
    pseudonyms. If it says games are gone, compare the number with the rise in "left out, a
    person withdrew" since last Monday's export (the record in
-   [collection.md](collection.md) §6). If they agree, run it again with `--gone N`. If they
+   [collection.md](collection.md) §6). If they agree, run it again with `--gone N`. Once
+   only, the first copy made after D138 was deployed also loses every game started before
+   13 December that last week's copy held: add the export's "left out, started outside
+   collection" to the withdrawals' rise. If D138 was deployed before the first Monday's
+   export, nothing is lost this way. If they
    don't, or it says a game has changed, stop: keep both copies, and treat it as a fault
    ([collection.md](collection.md) §4).
 3. **Keep only this week's**, on both sides:

@@ -8,8 +8,11 @@ Plan §6). A game enters when it has ended under the rules (finished, or stopped
 asks), at least one person played in it, every person's seat has its consent flags (copied
 from that person's acceptance when the game started, ``seat_consents``), and nobody who held a
 seat in it has withdrawn. One withdrawal removes every game that person played, whole, with
-the other seats' moves. Everyone who plays has agreed to the CC BY 4.0 release, so the one
-export is both the research corpus and the release.
+the other seats' moves. On the study's site a game also counts only if it started within the
+collection days, 13 December 2026 to 14 February 2027 by the Eastern date it started
+(``FISH_COLLECTION``, D138); the summary names the days it used. Everyone who plays has
+agreed to the CC BY 4.0 release, so the one export is both the research corpus and the
+release.
 
 Each game is written as one ``fish-corpus-v2`` record (``fish_rules.corpus``), one per line,
 in order of start time, with each person's seat consent flags. Release game ids are
@@ -36,6 +39,7 @@ import sys
 import uuid
 from collections.abc import Collection, Iterable, Iterator
 from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
 from typing import IO, Final, Literal, cast
 
@@ -47,7 +51,8 @@ from fish_rules.engine import replay
 from fish_rules.state import new_game
 from fish_rules.version import RULESET_VERSION
 from fish_server import db
-from fish_server.settings import database_url
+from fish_server.opening import EASTERN
+from fish_server.settings import collection_days, database_url
 
 COMPLETED: Final = ("finished", "unfinished")
 
@@ -57,6 +62,14 @@ _UNCONSENTED: Final = """
     WHERE seats.player_id IS NOT NULL AND seat_consents.game_id IS NULL
 """
 """Games with a person's seat that has no consent flags."""
+
+_DAYS: Final = f"""
+    SELECT game_id, (started_at AT TIME ZONE '{EASTERN.key}')::date AS day FROM games
+"""
+"""Each game's start day, Eastern."""
+
+type Days = tuple[date, date]
+"""The first and last Eastern start days, both included, of the games that count (D138)."""
 
 _WITHDRAWN: Final = """
     SELECT DISTINCT seats.game_id FROM seats JOIN withdrawals USING (player_id)
@@ -81,6 +94,8 @@ class Summary:
     withdrawn: int = 0
     other_ruleset: int = 0
     excluded: int = 0
+    outside_collection: int = 0
+    days: Days | None = None
     pseudonyms: dict[uuid.UUID, str] = field(default_factory=dict[uuid.UUID, str])
 
     def lines(self) -> list[str]:
@@ -94,7 +109,10 @@ class Summary:
             f"left out, a person withdrew: {self.withdrawn}",
             f"left out, played under another ruleset: {self.other_ruleset}",
             f"left out, excluded after a fault: {self.excluded}",
+            f"left out, started outside collection: {self.outside_collection}",
             f"people: {len(self.pseudonyms)}",
+            "collection days: "
+            + ("any" if self.days is None else f"{self.days[0]} to {self.days[1]}, Eastern"),
         ]
 
 
@@ -208,6 +226,7 @@ type Standing = Literal[
     "not_ended",
     "abandoned",
     "other_ruleset",
+    "outside_collection",
     "excluded",
     "no_person",
     "withdrawn",
@@ -215,16 +234,23 @@ type Standing = Literal[
 ]
 """Where a stored game stands with the corpus: in it, or why it is left out. A game played
 under another ruleset version is analysed apart from this one's (R.10.2), so this corpus
-leaves it out: only test games on staging were played under v1.1. ``excluded``: left out by a
-recorded decision after a fault (``fish_server.exclude``)."""
+leaves it out: only test games on staging were played under v1.1. ``outside_collection``:
+started before or after the collection days (D138). ``excluded``: left out by a recorded
+decision after a fault (``fish_server.exclude``)."""
 
 
-def membership(conn: Connection) -> dict[uuid.UUID, Standing]:
+def membership(conn: Connection, days: Days | None = None) -> dict[uuid.UUID, Standing]:
     """Every stored game's standing with the corpus, now (§6). The export writes the games
-    that stand ``exported``; ``fish_server.stats`` counts them."""
+    that stand ``exported``; ``fish_server.stats`` counts them. With ``days``, a game that
+    started outside them stands ``outside_collection``; the site's commands pass this site's
+    days (``collection_days``)."""
     unconsented = set(conn.execute(text(_UNCONSENTED)).scalars())
     withdrawn = set(conn.execute(text(_WITHDRAWN)).scalars())
     excluded = set(conn.execute(select(db.game_exclusions.c.game_id)).scalars())
+    outside: set[uuid.UUID] = set()
+    if days is not None:
+        first, last = days
+        outside = {r.game_id for r in conn.execute(text(_DAYS)) if not first <= r.day <= last}
     people = set(
         conn.execute(
             select(db.seats.c.game_id).where(db.seats.c.player_id.is_not(None)).distinct()
@@ -243,6 +269,8 @@ def membership(conn: Connection) -> dict[uuid.UUID, Standing]:
             standing[game_id] = "abandoned"
         elif ruleset != RULESET_VERSION:
             standing[game_id] = "other_ruleset"
+        elif game_id in outside:
+            standing[game_id] = "outside_collection"
         elif game_id in excluded:
             standing[game_id] = "excluded"
         elif game_id not in people:
@@ -257,12 +285,17 @@ def membership(conn: Connection) -> dict[uuid.UUID, Standing]:
 
 
 def records(
-    conn: Connection, summary: Summary, only: Collection[uuid.UUID] | None = None
+    conn: Connection,
+    summary: Summary,
+    only: Collection[uuid.UUID] | None = None,
+    days: Days | None = None,
 ) -> Iterator[dict[str, object]]:
     """Every corpus game as a record, in order of start time, one at a time; ``summary``
     counts them as they go, and is complete once the last is taken (§6, §7). With ``only``,
-    just the stored games it names are considered (``fish_server.pilot_report``)."""
-    standing = membership(conn)
+    just the stored games it names are considered (``fish_server.pilot_report``); ``days`` as
+    for ``membership``."""
+    summary.days = days
+    standing = membership(conn, days)
     query = (
         select(db.games, db.game_endings.c.completion)
         .outerjoin(db.game_endings, db.games.c.game_id == db.game_endings.c.game_id)
@@ -283,11 +316,11 @@ def records(
             setattr(summary, where, getattr(summary, where) + 1)
 
 
-def export(conn: Connection) -> tuple[list[dict[str, object]], Summary]:
+def export(conn: Connection, days: Days | None = None) -> tuple[list[dict[str, object]], Summary]:
     """Every corpus game as a record, all at once, and the summary: for tests and small
     corpora. ``main`` writes them one at a time instead."""
     summary = Summary()
-    return list(records(conn, summary)), summary
+    return list(records(conn, summary, days=days)), summary
 
 
 def write_lines(games: Iterable[dict[str, object]]) -> Iterator[str]:
@@ -308,11 +341,12 @@ def main(argv: list[str] | None = None, engine: Engine | None = None) -> int:
     if out.exists():
         parser.error(f"{out} exists; refusing to overwrite it")
     partial = out.with_name(f"{out.name}.partial")
+    days = collection_days()
     engine = engine or create_engine(database_url(), poolclass=pool.NullPool)
     summary = Summary()
     try:
         with engine.connect() as conn, _open(partial) as file:
-            for line in write_lines(records(conn, summary)):
+            for line in write_lines(records(conn, summary, days=days)):
                 file.write(line)
     except ExportError as error:
         partial.unlink(missing_ok=True)

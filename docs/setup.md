@@ -128,6 +128,8 @@ The test suite creates and drops its own throwaway databases and its own login
 | `FISH_CONSENT_VERSION` | the server | the study information shown and accepted: `v1.0` (default) or `v1.0-pilot` (staging) |
 | `FISH_TERMS_VERSION` | the server | the terms of use and privacy policy agreed to with it (T3.8); unset, `v1.0`, or `v1.0-pilot` with a pilot text, which is what both sites use |
 | `FISH_OPENS` | the server | no new tables before this Eastern day, `YYYY-MM-DD` (T4.3, `fish_server.opening`); the study's site: `2026-12-08`. Unset: open |
+| `FISH_CLOSES` | the server | no new tables after this Eastern day, `YYYY-MM-DD` (D138, `fish_server.opening`); the study's site: `2027-02-14`. Unset: open |
+| `FISH_COLLECTION` | the server, `stats`, the export | the Eastern days, both included, on which a game must start to count for the corpus, `YYYY-MM-DD/YYYY-MM-DD` (D138); the study's site: `2026-12-13/2027-02-14`. Unset: every day counts |
 | `FISH_PILOT_ENDED` | the server | no new tables from this Eastern day, and the lobby points to the study; the pilot site: `2026-12-06`. Unset: open |
 | `FISH_TABLES_OPEN` | the server | `yes` takes tables again on a pilot site that has ended, to test on staging. Refused anywhere else |
 | `FISH_BOT_DELAYS` | the server | the bots' delay table (R.8.8, D118); unset: `uniform-1.5-4s-v1` with a pilot text, the study's table (`fish_server.study.BOT_DELAYS`) otherwise. Set it only to rehearse another table on staging |
