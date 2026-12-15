@@ -1988,3 +1988,55 @@ Alternatives: keeping D141's adaptive rule, made conservative with the upper end
 interval, which still needs its threshold validated and still undercovers near ρ = 0.02;
 restricting H1d to the actor's own cards for H2d, which would carry what earlier timing
 revealed; an H2d that estimates I(H;T|A,S) directly, which needs a model of response time.
+
+**D143 · 2026-12-14 · H2c is paired with B2's policy at the same human decision points; the
+equivalence margin is written as a formula; the SS1 extension validates the equivalence test
+on a separate batch; degenerate cases are defined; the confirmatory methodology is frozen until
+S11. D142 is amended in two places.**
+A colleague's review of D142, checked by an independent review, found that Research Questions
+never said where B2's leakage is measured, and that D142's variance for H2c, V_human + V_B2 with
+"V_B2 zero if B2's leakage is computed exactly", is wrong in general: computing B2's leakage
+exactly at a position removes only the Monte Carlo error there, not the sampling variance across
+positions, and estimates on the same positions are correlated. Decided with Dr. Hany on 14
+December, before any outcome has been computed. First, H2c compares human leakage with the
+leakage of B2's policy, at full memory, evaluated at the same human decision points: at each
+aligned human action, B2's term is its expected leakage over its own action distribution, each
+candidate action scored against its own legality-restricted reference with the same procedure
+and correction as the human term (the true hand kept in the reference, or Layer 2's exact sum,
+where B2 is deterministic); decision points are aligned by kind of action, and human Call presses
+without a matching B2 decision are left out and counted. D is the ratio of totals of the
+per-action differences, and its inference is the cohort's two-way procedure on those
+differences, two-sided, with the paired game bootstrap beside it; the covariance is accounted
+for by construction, and D142's phrase is withdrawn. The estimand is B2's policy on the human
+distribution of decision points, not B2's own play; MMA2's check indicates, rather than
+measures, the bias from estimating human leakage with a learned policy and B2's with its known
+one. Second, D137's margin is written as a formula, δ_cohort = max(0.0140, 2.80 × SE₁₅₀), with
+SE₁₅₀ the two-way standard error, projected to a 150-game cohort test set, of RQ1's information
+gain on the training split with SS2's ρ ([mde.md](mde.md) §4); this restates D137. Third, the
+SS1 extension also tests the equivalence rule, at true effects of 0, ±0.5, ±0.9, ±1 and ±1.25
+times the setting's population margin, with the margin estimated in each replication from an
+independent training corpus; a declaration is false when the true effect is at least the
+estimated margin, and false declarations are held to 0.05 + 2 Monte Carlo standard errors in
+every expected setting. Fourth, the extension chooses normal or t on a selection batch and
+validates the result on a fresh batch with new seeds; its expected grid is 195 settings (15
+cells of participation shape and ρ, each under the complete null and the 6 partial nulls with
+false nulls at 1× and 3× their MDE), plus an all-alternative configuration, the stress kinds and
+the equivalence settings; a timed benchmark on the M5 comes first, and if the full grid is too
+long, replications are reduced in stress settings only, amending D142's 4,000 a setting there.
+Fifth, statistical degeneracy (a single player or game among the clusters with observations, a
+zero denominator or standard error) makes a test not testable, with p = 1 in Holm, never
+supported and never equivalence; software or data faults stop the analysis for investigation
+and are never converted into p = 1. Sixth, from this decision until the S11 analysis, the primary
+metrics and estimators, H1a, H2a and H2c and their tests, Holm's correction, the cohort's two-way
+procedure and the rule for adopting the t fallback, the equivalence rule and its margin formula,
+the analysis sets, the partition and the meaning of "locked" (D135–D137, D140–D143) change only
+for a demonstrated mathematical inconsistency, a failed validation criterion, an implementation
+problem that prevents the approved procedure from running, or a new threat to validity supported
+by concrete evidence. Decisions already scheduled (MMA2's closure, MMA5, the margin's record,
+MMA13's configuration, adopting the t fallback by its pre-set rule, H3 and G1) are made under
+their own rules; other concerns are recorded as notes in the Mathematical Methodology Audit; any
+change after S11 is reported as a deviation.
+Alternatives: B2's own bot-versus-bot games for H2c, independent but comparing different mixes
+of positions, and needing its own degrees of freedom for the t fallback; choosing and validating
+the reference distribution on one batch, which could fit Monte Carlo noise; no freeze, which
+would leave the January build chasing a changing specification.
