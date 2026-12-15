@@ -1905,3 +1905,43 @@ Alternatives: keeping §3.1's wording, which states a quantity the estimator doe
 changing the estimator to target the mutual information itself, which would need a model of
 the true hand distribution given the public history, the very thing RQ1 asks about, and would
 no longer separate what the rules force.
+
+**D141 · 2026-12-14 · Confirmatory decision rules; the in-population split is by permanent game
+id; "locked" is defined; G1 gets its form. D135 and Research Questions §5.4 are amended.**
+An independent review of the draft registration of the research and analysis plan found that
+nothing said what result supports a primary hypothesis, that the in-population split would not
+exist until the freeze although T5.5 fine-tunes B3 on human games in January, and that G1 had a
+date but no criteria. Decided with Dr. Hany on 14 December, before any model has used a human
+game and before any outcome has been computed on a corpus game. First, the held-out cohort
+decides RQ1 and RQ2; the in-population results are supporting analyses with ordinary intervals,
+outside the confirmatory family. Each primary metric is a ratio of totals: bits over
+card-decisions for RQ1, bits over actions for RQ2. H1a and H2a are one-sided tests that the
+metric exceeds zero and H2c is two-sided; each p-value inverts the cohort's primary bootstrap
+procedure, the smallest α at which the matching interval excludes zero; Holm's correction across
+the three holds the family-wise error rate at 0.05, and the adjusted p-values decide support,
+with 95% two-sided intervals reported for estimation. This amends Research Questions §5.4,
+which applied Holm only to the secondary family. Second, it amends D135: the cohort's primary
+interval is the two-way one if SS2's estimate of ρ on the training split is 0.05 or more, the
+point at which SS1 found the game-level interval's coverage fell to 87%, and the game-level one
+otherwise; both are always reported, and a disagreement is reported as a robustness concern.
+The MDEs are recomputed under these tests and added to [mde.md](mde.md) §4 beside the pre-launch
+figures. Not rejecting a null is never read as equivalence, which D137's procedure alone tests.
+Third, the in-population split is a deterministic hash of each game's permanent `game_id` with
+a registered seed, so that withdrawals and exclusions move no other game
+([corpus.md](corpus.md) §6); it is implemented, with loaders that enforce it and tests of
+stability, overlap and cohort isolation, before B3 uses any human game. Fourth, "locked" means no
+behavioural analysis, outcome metric, model evaluation, feature selection, tuning or other
+research decision uses a test set; backups, exports, integrity replays, eligibility checks and
+pre-specified monitoring may read it. Fifth, G1's quantitative thresholds, evidence and decision
+authority (the RQ1 and RQ2 milestones, environment and baseline validation, compute, training
+and cross-play runs, remaining hours, protected writing time, the site's readiness for
+cross-play tables and the RQ3 protocol) are agreed before 28 February; H3's rule and whether it
+joins the confirmatory family are fixed before G1; if G1 fails, RQ3 is deferred and the site does
+not reopen for cross-play. The primary metrics, hypotheses and the equivalence rule are
+unchanged. The audit records the rules as MMA14 and the split as part of MMA13.
+Alternatives: leaving the decision rules to the analysis, which would let the choice of
+interval, direction or correction follow the results; keeping D135's game-level interval primary
+for the cohort, which SS1 showed undercovers when players recur; drawing the split at the
+freeze on release game numbers, which withdrawals and exclusions would renumber and which would
+leave January's B3 work unable to tell future test games from training games; developing B3 on
+synthetic games only until the freeze, which would push T5.5 into March.

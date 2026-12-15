@@ -183,8 +183,16 @@ reader gets the same sets without trusting a stored copy.
   with both cohort and non-cohort people (possible only through group joins) are excluded
   from the cohort test set and from training.
 - **In-population split:** every other corpus game, assigned to train 70%, validation 15%
-  and test 15% by a frozen draw on the release game number, with the seed recorded at the
-  freeze (T4.5).
+  and test 15% in expectation by a deterministic hash of its permanent `game_id` and a seed
+  fixed in the registration (D141). Adding, excluding or withdrawing a game moves no other
+  game, the realized sizes are reported, and the seed is never changed to get a better
+  allocation. The algorithm (hash, id encoding, seed and thresholds) is recorded here with its
+  implementation, and the loaders enforce it, before B3 uses any human game; until then no
+  human game is used for any model.
+- **Locked test sets:** no behavioural analysis, outcome metric, model evaluation, feature
+  selection, tuning or other research decision uses either test set before the S11 analysis.
+  Backups, exports, integrity replays, eligibility checks and the monitoring of
+  [collection.md](runbooks/collection.md) may read them (D141).
 - **Synthetic set:** bot-only games are played under environment mechanics, not website
   mechanics, so they are not `fish-corpus-v2` records; T5.4 defines their format, which
   shares the game record of determinism.md §8.
