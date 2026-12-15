@@ -56,9 +56,16 @@ RQ3: two arms of that many finished games each.
 
 ## 4. When B2 and B3 exist
 
-T6.4 and T6.5 recompute each MDE with the real metric on the training split's games, by the
-same method, and add them here as a new section, with the date. The figures in §3 stay as they
-were recorded before launch.
+T6.4 and T6.5 recompute each MDE with the real metric on the training split's games and add
+them here as a new section, with the date. The figures in §3 stay as they were recorded before
+launch. Since D141 and D142 the confirmatory tests are one-sided for H1a and H2a and two-sided
+for H2c, with Holm across the three, and the held-out cohort's primary interval is the two-way
+one. So the new section gives, for each, from the cohort's two-way standard error at the
+realized number of eligible games: the MDE under its own test (2.49 standard errors one-sided,
+2.80 two-sided, at 80% power), the MDE at Holm's strictest threshold, 0.05/3 (2.97 and 3.24),
+and, from SS1's extension of the whole procedure, its simulated power for each hypothesis and
+for supporting all three. These are normal approximations; the simulation is the authority.
+The cohort's equivalence margin below does not follow them (D142).
 
 The game-level bootstrap treats games as independent, but the same people play many games.
 SS1's simulation ([ss1.md](ss1.md), D135, D136) found that once players have lasting traits,
