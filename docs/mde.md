@@ -76,4 +76,8 @@ the game-level bootstrap, as here, and from the two-way standard error on player
 (`fish_research.ss1.intervals`), with the player share of variance that SS2 measures on the
 same games. The cohort's RQ1 MDE at 150 games from the two-way standard error, never below
 ±0.0140, becomes the cohort's equivalence margin (Research Questions §6, D137), recorded here
-with its date before any test set is opened.
+with its date before any test set is opened. As a formula (D143): δ_cohort = max(0.0140, 2.80 ×
+SE₁₅₀), where SE₁₅₀ is the two-way standard error, projected to a 150-game cohort test set, of
+RQ1's information gain computed with the real metric on the training split's games, with the ρ
+that SS2 measures there. The multiplier stays 2.80 and the reference size 150 games, whatever
+the MDEs above or the t fallback give; the in-population set's margin stays ±0.0140.
