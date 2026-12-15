@@ -2040,3 +2040,38 @@ Alternatives: B2's own bot-versus-bot games for H2c, independent but comparing d
 of positions, and needing its own degrees of freedom for the t fallback; choosing and validating
 the reference distribution on one batch, which could fit Monte Carlo noise; no freeze, which
 would leave the January build chasing a changing specification.
+
+**D144 · 2026-12-15 · A withdrawn game is in nothing used after its removal: models and
+recorded numbers behind results, decisions or the release come only from the frozen export
+taken after withdrawal closes, with manifests checked against withdrawals; the H1c placebo
+takes its timing from the main study, not the pilot.**
+The main-study consent text says "Removed games are never used or published", and withdrawal
+is open until 14 February 2027, but T5.5 fine-tunes B3 on the human training split from 18
+January, and SS2's ρ, D143's SE₁₅₀ and the recomputed MDEs are computed on that split. The
+pilot consent says pilot games "are not used to build or test AI agents", yet the H1c placebo
+was to train on B0 games timed by the pilot's delay tables. Found by the Research Ethics
+Verification and checked by an independent review; decided with Dr. Hany on 15 December.
+"Never used" is read as from removal onwards, and the paper says so. Before withdrawal closes,
+work on human games is development: its models and numbers guide the build and are never
+reported or recorded as a decision's number, and design choices made on it (an architecture, a
+learning rate) are not undone. Every model and recorded number behind a result, a decision or
+the release (B3, B3-no-time, ρ, SE₁₅₀ and the margin, the MDEs) is trained or computed from the
+frozen export alone, from weights that have seen no human data, before any test set is opened;
+the frozen export, its cut-off, the manifests, the deletion of interim exports and removals
+after the freeze are as [corpus.md](corpus.md) §6 sets out. The partition is unaffected: it
+hashes the permanent `game_id` (D141), so a withdrawal moves no other game. The placebo's B0
+games take their response times from the frozen export; the bots' delay table for live play
+and the pilot-based floor of 0.0140 in the margin stay, as setting the bots' timing and planning
+the study's statistics, which the pilot consent allows. Aggregates computed from pilot games
+before a pilot withdrawal (the delay table, never changed once used, and the pilot MDE) are not
+recomputed; "further use" in the pilot consent is read as no new use of the withdrawn games.
+Nothing frozen by D143 changes: withdrawn games were always outside every analysis set, and the
+estimators, tests and margin formula are unchanged; this fixes which export they run on
+(registration amendment A6). The manifest check and a benchmark of fine-tuning time on the M5
+are a January subtask, before T5.5 uses human games; the comments in `fish_agents.delays` and
+`fish_server.pilot_report` that name the placebo are corrected with it.
+Alternatives: closing withdrawal before any training, which participants were not told;
+starting human training only after the freeze, losing five weeks of development; retraining
+only if a manifest holds a withdrawn game, though the final models need the complete data
+anyway; keeping pilot timing in the placebo, an arguable conflict with the pilot consent for no
+scientific gain.

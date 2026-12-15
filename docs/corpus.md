@@ -196,6 +196,22 @@ reader gets the same sets without trusting a stored copy.
 - **Synthetic set:** bot-only games are played under environment mechanics, not website
   mechanics, so they are not `fish-corpus-v2` records; T5.4 defines their format, which
   shares the game record of determinism.md §8.
+- **Frozen export and manifests (D144):** withdrawal closes at 23:59 Eastern on 14 February
+  2027 (05:00 UTC on 15 February, when the website stops taking withdrawals); a request by
+  email counts if received by then, and every request is processed by the end of 16
+  February. The frozen export is the first taken after that, named by its SHA-256, and the
+  released corpus is that file. Before it, human games are used only for development. Every
+  model and recorded number behind a result, a decision or the release is trained or computed
+  from the frozen export alone, starting from weights that have seen no human data, before
+  any test set is opened. Each carries a manifest: the export's date and SHA-256 and the
+  permanent `game_id`s it used (release ids are renumbered on every export, so they cannot
+  serve); a check fails if any of them has a withdrawal record, before any result is computed
+  and again before release. Interim exports and provisional models are deleted when replaced;
+  their date, hash and manifest are kept on the server and deleted with the study database.
+  A removal after the freeze (a player found to be under age) makes a new corpus version
+  with a changelog; before S11 the affected models and numbers are recomputed, after it the
+  change is reported as a deviation. Cross-play games follow the same rules with 31 March
+  as the cut-off.
 
 ## 7. What is released
 

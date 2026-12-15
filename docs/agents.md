@@ -145,8 +145,9 @@ delay table, which every game records by version (`bot_delays`, corpus.md §3):
 `DelayTable.draw(rng, kind)` is the one draw; `KIND_OF_PHASE` gives a seat's kind of decision
 from the phase. A person's response time runs from when they could act to when their input
 reached the server, so a bot that waits that long before its action is sent looks the same to
-the other players: no network allowance is subtracted. The same tables give the H1c
-placebo's B0 games human timing (T5.5).
+the other players: no network allowance is subtracted. The H1c placebo's B0 games take their
+human timing from the main study's frozen export, not from these pilot tables, because the
+pilot consent says pilot games are not used to build or test AI agents (D144).
 
 ## Checks that use B0 and B1
 

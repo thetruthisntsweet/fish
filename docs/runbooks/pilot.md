@@ -7,7 +7,7 @@ study opens knowing four things:
 |---|---|---|
 | How long a game takes, deal to end | the pilot report (§4) | M3's "about {N} minutes" ([recruitment.md](../recruitment.md) §5); Research Plan §3 "Time asked" |
 | The share of game time spent in call windows | the pilot report | Research Plan §2 |
-| Human response times, by kind of action | the pilot report | the bots' delays (R.8.8) and the H1c placebo (Research Questions §2) |
+| Human response times, by kind of action | the pilot report | the bots' delays (R.8.8); not the H1c placebo, which uses the main study's frozen export (D144) |
 | The minimum detectable effect of each primary metric | the pilot's games (`docs/mde.md`) | Research Questions §5.4, recorded before launch |
 
 And it confirms, at real tables, that the site shows events and timers as they happen.
