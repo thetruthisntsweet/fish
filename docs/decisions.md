@@ -1945,3 +1945,46 @@ for the cohort, which SS1 showed undercovers when players recur; drawing the spl
 freeze on release game numbers, which withdrawals and exclusions would renumber and which would
 leave January's B3 work unable to tell future test games from training games; developing B3 on
 synthetic games only until the freeze, which would push T5.5 into March.
+
+**D142 · 2026-12-14 · The held-out cohort's primary interval is the two-way one, always; the
+confirmatory p-values and a t fallback are defined; H2d is redefined; SS1 is extended to the
+whole procedure. D141 is amended.**
+A colleague's review of D141, checked by an independent review, found that D141 called each
+confirmatory p-value an inversion of "the cohort's primary bootstrap procedure", while the
+two-way interval of `fish_research.ss1.intervals` is r ± 1.96·√V from a cluster-robust variance,
+not a bootstrap; that choosing the interval by SS2's estimate of ρ could pick the game-level one
+when it undercovers, and SS1 found the game-level interval already at 91.9% (RQ1) and 90.3%
+(RQ2) for the cohort at ρ = 0.02, below D141's threshold; and that SS1 never tested the whole
+procedure. Decided with Dr. Hany on 14 December, before any outcome has been computed. First,
+D141's adaptive rule is replaced: the cohort's primary interval is the two-way one, always, with
+the game-level one beside it, subject to the validation below. Second, the p-values: for H1a and
+H2a, z = r / √V and p = 1 − Φ(z); H2c's statistic is D, human leakage minus the B2 policy's, with
+z = D / √(V_human + V_B2) (V_B2 zero if B2's leakage is exact) and p = 2(1 − Φ(|z|)); a negative V
+takes the existing fallback, max(V_player, V_game). Where the game-level bootstrap is used, p =
+(1 + #{bootstrap values ≤ 0}) / (B + 1), B = 10,000, doubled from the smaller tail for H2c. An
+untestable metric enters Holm with p = 1. The one-sided 95% lower bounds are reported,
+unadjusted. Third, if the validation finds the normal reference anti-conservative, a t
+distribution with G − 1 degrees of freedom (G the smaller of the numbers of players and games)
+replaces it in every cohort two-way interval, bound and test, D137's 90% equivalence intervals
+included; D137's margin stays 2.80 × the two-way standard error at 150 games, never below
+±0.0140, whatever the recomputed MDEs ([mde.md](mde.md) §4) give. Fourth, SS1 is extended to
+the whole procedure on synthetic data before any test set is opened: training and cohort
+corpora from SS1's generator, ρ estimated on the training corpus, the cohort's two-way tests,
+Holm; expected settings (participation shapes 0.5, 1.0, 1.5 crossed with ρ 0, 0.02, 0.05, 0.1,
+0.2, under the complete null and each partial null, false nulls at 1× and 3× their MDE) decide,
+stress settings (shape 2.5, informative participation, carryover, a cohort with twice the
+training split's player share) are reported; 4,000 replications a setting; each Type I error
+and the family-wise error at most 0.05 + 2 Monte Carlo standard errors, coverage at least 93%,
+fixed before it runs; if the t fallback also fails, the rule returns to Dr. Hany. Fifth, H2d
+becomes the difference in action-level belief updates between B3 and B3-no-time on the acting
+player's hidden cards, from the other seats' views; it does not isolate the current action's
+timing, since B3 also conditions on earlier response times, and an estimator of I(H;T|A,S) with
+a model of response time stays an exploratory extension (MMA12). The cohort's monitoring gains
+distinct cohort players with a primary game, games per cohort player and the share of cohort
+primary-game seats held by the five most frequent cohort players, counts only, added to `stats`
+in January. The primary metrics, the directions of H1a, H2a and H2c, the analysis sets and the
+equivalence margin are unchanged.
+Alternatives: keeping D141's adaptive rule, made conservative with the upper end of ρ's
+interval, which still needs its threshold validated and still undercovers near ρ = 0.02;
+restricting H1d to the actor's own cards for H2d, which would carry what earlier timing
+revealed; an H2d that estimates I(H;T|A,S) directly, which needs a model of response time.
