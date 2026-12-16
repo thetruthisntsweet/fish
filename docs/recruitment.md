@@ -304,10 +304,12 @@ group's game nights, Eastern time:" and the list ends with "Sunday 14 February, 
 >
 > The Fish study closed last night. Thank you for playing.
 >
-> What happens next, as the study information said: the games are now frozen and
-> anonymised, so they can no longer be removed, and in March they're published as a dataset
-> under the Creative Commons Attribution 4.0 licence. The email list, including your address, is deleted on
-> 31 March 2027.
+> What happens next, as the study information said: withdrawals that reached me by the
+> deadline are being processed now, and by the end of February the games are frozen and
+> anonymised, after which they can no longer be removed. In March they're published as a
+> dataset under the Creative Commons Attribution 4.0 licence. The email list, including your
+> address, is deleted on 31 March 2027, here and at the email service that sends these
+> messages.
 >
 > If one of the study's AI agents passes its test at the end of February, I may invite you
 > to play some extra games with it in March. Otherwise, this is the last email you'll get
