@@ -216,11 +216,15 @@ reader gets the same sets without trusting a stored copy.
   released corpus is that file. Before it, human games are used only for development. Every
   model and recorded number behind a result, a decision or the release is trained or computed
   from the frozen export alone, starting from weights that have seen no human data, before
-  any test set is opened. Each carries a manifest: the export's date and SHA-256 and the
-  permanent `game_id`s it used (release ids are renumbered on every export, so they cannot
-  serve); a check fails if any of them has a withdrawal record, before any result is computed
-  and again before release. Interim exports and provisional models are deleted when replaced;
-  their date, hash and manifest are kept on the server and deleted with the study database.
+  any test set is opened. Each carries a manifest (`fish_research.manifest`,
+  `fish-manifest-v1`): the export's name, date and SHA-256, the partition and sets it read,
+  and the deal seed of every game it used (release ids are renumbered on every export, so
+  they cannot serve; the seed is permanent, D145). `scripts/check_manifest.py` fails if any
+  of those games is missing from the newest export (withdrawn, excluded after a fault or
+  removed after the freeze), or, given the frozen export's SHA-256, if the manifest was made
+  from any other file; it runs before any result is computed and again before release (D146).
+  Interim exports and provisional models are deleted when replaced; a manifest holds no
+  personal data and is kept with what it describes.
   A removal after the freeze (a player found to be under age) makes a new corpus version
   with a changelog; before S11 the affected models and numbers are recomputed, after it the
   change is reported as a deviation. Cross-play games follow the same rules with 31 March

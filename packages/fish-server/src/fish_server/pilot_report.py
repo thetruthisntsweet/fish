@@ -15,7 +15,7 @@ the same games and the same definitions as the study's analyses:
 - **response times by kind**: a person's turn (an ask or a call), Call press, assignment and
   after-call choice (a choice or a vote), as ``fish_rules.corpus.response_times`` defines them
   (docs/corpus.md §5.3). With ``--out``, all 101 percentiles of each go to a JSON file: the
-  bots' delays are drawn from them (R.8.8) and the H1c placebo uses them;
+  bots' delays are drawn from them (R.8.8); the H1c placebo does not use them (D144);
 - **round trips**, **handovers**, **disconnections** and **rejected inputs**, and how many
   games were abandoned or are still being played.
 """

@@ -2108,3 +2108,22 @@ estimand, test, analysis set's definition or margin changes (registration amendm
 Alternatives: the internal `game_id` with a `split` field in a new `fish-corpus-v3` and a
 production deploy; a drawn partition seed; mixed games hashed like the others and kept only if
 they fall in the in-population test set.
+
+**D146 · 2026-12-16 · Manifests list deal seeds and are checked against the newest export.**
+D144 asked every model and recorded number to carry a manifest of the permanent `game_id`s it
+used, checked against the withdrawal records and kept on the server. The training code reads
+the export, which carries no internal id, and the withdrawal records are on the production
+server, so that check would need the server and a production deploy during collection. The
+deal seed is as permanent and is in every record (D145). Decided by the primary researcher:
+a manifest (`fish_research.manifest`, `fish-manifest-v1`) lists the export's name, date and
+SHA-256, the partition and sets, and the deal seeds of the games used, and
+`scripts/check_manifest.py` fails if any of them is missing from the newest export. A game
+leaves the export when a person in it withdraws, when it is excluded after a fault and when it
+is removed after the freeze, so this catches all three, which is stricter than D144's check of
+withdrawal records alone. Given the frozen export's SHA-256, the check also fails for a
+manifest made from any other file, so no development model can pass as a final one. A
+manifest holds no personal data, so it is kept with what it describes rather than deleted with
+the study database. D144's purpose and rules are otherwise unchanged; nothing D143 froze is
+touched. The comments in `fish_agents.delays` and `fish_server.pilot_report` that named the
+placebo are corrected (D144).
+Alternatives: internal `game_id`s checked on the production server, as D144 first wrote it.
