@@ -1825,7 +1825,7 @@ opened (S11), and the paper states it. A true gain of zero then passes about two
 three whatever ρ is, at the cost of a wider margin when ρ is large: at shape 1.0 about 1.5
 times at ρ 0.1 and 2 times at ρ 0.2. The in-population test set keeps ±0.0140 and its
 game-level interval, since its claim is about its own players and ρ does not affect it.
-Decided by the student on 9 December under Dr. Hany's delegation of the choice.
+Decided by the primary researcher on 9 December under Dr. Hany's delegation of the choice.
 Alternatives: keeping ±0.0140 for the cohort and stating in advance that its test is
 underpowered, which would likely conclude nothing if ρ is near 0.1; making the equivalence
 claim on the in-population set only, which drops the claim about new players that the cohort
@@ -1853,7 +1853,7 @@ that cannot count; signing in, the study information and the account page stay u
 already being played goes on. `try_server` expects `collection_over` from that day. If the
 stretch gate passes (G1, 28 February), T8.3's cross-play games in March need tables again,
 kept apart from the corpus; that is a new decision then, not a change to this one. Decided by
-the student on 12 December.
+the primary researcher on 12 December.
 Alternatives: counting the games of 8 to 12 December, which the invitations did not ask for;
 taking the days from the consent text on each game's seats, which needs no setting but puts
 wall-clock dates inside every function the tests call, so every test that plays a game today
@@ -1871,7 +1871,7 @@ after each game and recorded with it (T1.6, [corpus.md](corpus.md)). R.2.5 now s
 R.10.1 asks for a new version when a rule changes; this corrects a description of what the
 platform records, not a rule of play: no legal action, outcome, timer or observation differs,
 `RULESET_VERSION` stays "1.2", and the golden games and the replay digest are unchanged. The
-changelog in [rules.md](rules.md) records the correction with its date. Decided by the student
+changelog in [rules.md](rules.md) records the correction with its date. Decided by the primary researcher
 on 13 December.
 Alternatives: v1.3, which would give games played under identical rules two labels in the
 middle of collection, to be analysed separately by R.10.2 unless shown not to affect play,
@@ -2075,3 +2075,36 @@ starting human training only after the freeze, losing five weeks of development;
 only if a manifest holds a withdrawn game, though the final models need the complete data
 anyway; keeping pilot timing in the placebo, an arguable conflict with the pilot consent for no
 scientific gain.
+
+**D145 · 2026-12-16 · The in-population split hashes each game's deal seed, not its internal
+`game_id`; mixed games are in no set; the partition is `fish-partition-v1` with a seed derived
+from its name, and the loader locks the test sets.**
+D141 split the in-population games by a hash of each game's permanent internal `game_id`. That
+id never leaves the server and release ids are renumbered on every export, so the split could
+be computed only on the server: a new record format carrying it, a bridge in
+`scripts/check_export.py` from last week's copy, and a production deploy during collection.
+Every record already carries the game's deal seed, which never changes between exports and is
+released. Decided with Dr. Hany: the split hashes the deal seed. It keeps every property D141
+asked for (fixed before any outcome, unchanged when other games are added, excluded or
+withdrawn) and adds one: anyone can recompute it from the released corpus. The algorithm,
+`fish-partition-v1`, is in [corpus.md](corpus.md) §6 with its thresholds (⌊0.70 · 2^64⌋,
+⌊0.85 · 2^64⌋, exact integers); `fish_rules.partition` implements it with golden vectors. Its seed
+is not drawn but derived from the name (the first 8 bytes of SHA-256 of `fish-partition-v1`):
+collection opened on 13 December, and the weekly export of 14 December held 33 corpus games,
+so a drawn seed could in principle have been tried until those games fell well; a derived one
+cannot, and anyone can check it. No corpus game has been used for any model and no outcome has
+been computed on one. Two games with the same seed, which the integrity check `seeds` flags,
+always land in the same set. Games mixing cohort and other people, which D141 kept out of the
+cohort test set and training and Research Questions §5.1 keeps out of validation (the cohort's
+games are never used for training, validation or tuning), are in no set at all, counted and
+reported. The loader (`fish_research.splits`) refuses a test set without the S11 analysis's
+unlock value; it guards against accidental use, and a test checks that nothing else names that
+value. D144's remark that the partition hashes the permanent `game_id` is superseded; its point
+stands, since the seed is as permanent. This changes the wording of D141's partition, which D143
+froze. The registered procedure could run, but only with a new corpus format and a production
+deploy during collection, itself a risk to the data; the new key keeps every property D141
+required, and Dr. Hany judged that this meets D143's ground of an implementation problem. No
+estimand, test, analysis set's definition or margin changes (registration amendment A7).
+Alternatives: the internal `game_id` with a `split` field in a new `fish-corpus-v3` and a
+production deploy; a drawn partition seed; mixed games hashed like the others and kept only if
+they fall in the in-population test set.

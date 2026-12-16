@@ -179,20 +179,33 @@ reader gets the same sets without trusting a stored copy.
   handover to a bot (RQ1 only, bot actions not scored; no website seat is bot-filled). Games where some answers
   are `unanswered` or `declined` are counted and reported, and a second sensitivity run
   excludes them.
-- **Cohort test set:** corpus games in which every person was in the held-out cohort. Games
-  with both cohort and non-cohort people (possible only through group joins) are excluded
-  from the cohort test set and from training.
+- **Cohort test set:** corpus games in which every person was in the held-out cohort.
+- **Mixed games:** games with both cohort and non-cohort people (possible only through group
+  joins) are in no set: not the cohort test set, nor training, validation or the
+  in-population test set. They are counted and reported (D145).
 - **In-population split:** every other corpus game, assigned to train 70%, validation 15%
-  and test 15% in expectation by a deterministic hash of its permanent `game_id` and a seed
-  fixed in the registration (D141). Adding, excluding or withdrawing a game moves no other
-  game, the realized sizes are reported, and the seed is never changed to get a better
-  allocation. The algorithm (hash, id encoding, seed and thresholds) is recorded here with its
-  implementation, and the loaders enforce it, before B3 uses any human game; until then no
-  human game is used for any model.
+  and test 15% in expectation by a hash of its deal seed, which every record carries and
+  which never changes between exports (D141, D145; `fish_rules.partition`,
+  `fish-partition-v1`): u = the first 8 bytes, big-endian, of SHA-256 of the ASCII bytes
+  `fish-partition-v1`, then the partition seed 4550962349483549771, then the game's seed,
+  each seed as 8 bytes big-endian; `train` if u < 12912720851596686131 (⌊0.70 · 2^64⌋),
+  `validation` if u < 15679732462653118873 (⌊0.85 · 2^64⌋), `test` otherwise, in exact
+  integer arithmetic. The partition seed is not drawn: it is the first 8 bytes, big-endian,
+  of SHA-256 of `fish-partition-v1`, so nobody chose it and anyone can check it. A game's
+  set depends only on its own seed and people, so adding, excluding or withdrawing a game
+  moves no other game, and anyone can recompute the split from the released corpus. Two
+  games with the same seed, which the integrity check `seeds` flags, always land in the same
+  set, so one deal is never in both training and a test set. The realized sizes are
+  reported. Until the loaders below are used, no human game is used for any model.
 - **Locked test sets:** no behavioural analysis, outcome metric, model evaluation, feature
   selection, tuning or other research decision uses either test set before the S11 analysis.
   Backups, exports, integrity replays, eligibility checks and the monitoring of
-  [collection.md](runbooks/collection.md) may read them (D141).
+  [collection.md](runbooks/collection.md) may read them (D141). Everything that trains,
+  tunes, selects or evaluates a model reads human games through `fish_research.splits.load`,
+  which refuses `test` and `cohort-test` unless it is passed `UNLOCK`, and refuses mixed
+  games; `sizes` counts every set without unlocking. This guards against accidental use: a
+  test checks that no source file but `fish_research.splits` names `UNLOCK` until the S11
+  analysis is added as its one caller.
 - **Synthetic set:** bot-only games are played under environment mechanics, not website
   mechanics, so they are not `fish-corpus-v2` records; T5.4 defines their format, which
   shares the game record of determinism.md §8.
