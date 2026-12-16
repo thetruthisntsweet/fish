@@ -13,8 +13,9 @@ and gives each wait in whole microseconds from one generator:
   integers, so a game's waits follow from its seed on any machine.
 
 Percentile tables are JSON files in ``fish_agents/delay_tables/``, named by version, and are
-never changed once a game has used them: a new pilot or a fix is a new version. The same
-tables give the H1c placebo's games human timing (Research Questions §2).
+never changed once a game has used them: a new pilot or a fix is a new version. They set the
+bots' timing only: the H1c placebo takes its human timing from the main study's frozen export,
+since the pilot consent says pilot games are not used to build or test AI agents (D144).
 """
 
 import json
