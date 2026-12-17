@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from typing import Final, Literal
 
 from fish_research.confirmatory.bootstrap import Bootstrap
-from fish_research.confirmatory.twoway import Result
+from fish_research.confirmatory.twoway import Result, Sides
 
 type Hypothesis = Literal["H1a", "H2a", "H2c"]
 type Verdict = Literal["supported", "not supported", "not testable"]
@@ -32,7 +32,7 @@ type Concern = Literal[
 ]
 
 FAMILY: Final[tuple[Hypothesis, ...]] = ("H1a", "H2a", "H2c")
-SIDES: Final[dict[Hypothesis, str]] = {"H1a": "one", "H2a": "one", "H2c": "two"}
+SIDES: Final[dict[Hypothesis, Sides]] = {"H1a": "one", "H2a": "one", "H2c": "two"}
 ALPHA: Final = 0.05
 
 
