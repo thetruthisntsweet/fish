@@ -77,4 +77,4 @@ def test_explore_report_compares_every_variant(settings, tmp_path, monkeypatch) 
         assert set(summary.worst[v]["coverage of H2c"]) == {cell}
     text = markdown(summary)
     assert "| shape / rho | normal | t | option 1 | option 2 |" in text
-    assert "Outcome of the reference rule" not in text
+    assert "Outcome of the rule" not in text

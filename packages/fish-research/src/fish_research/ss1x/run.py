@@ -45,7 +45,7 @@ from fish_research.ss1.corpus import TRAIN, Corpus, generate
 from fish_research.ss1.settings import DECISIONS, SEATS
 from fish_research.ss1.truth import population_truths
 from fish_research.ss1x.criteria import Replication
-from fish_research.ss1x.grid import Batch, Setting, root
+from fish_research.ss1x.grid import PER_ROOT, POOLED, Batch, Setting, source
 from fish_research.ss2 import components, games_per_player, project_se
 
 CHUNK: Final = 200
@@ -83,14 +83,17 @@ class Variant:
 
 
 D142: Final = (Variant("normal", "normal"), Variant("t", "t"))
+D148: Final = (Variant("option 1", "t", "CR2", "bell-mccaffrey"),)
 VARIANTS: Final[dict[Batch, tuple[Variant, ...]]] = {
     "selection": D142,
     "validation": D142,
     "explore": (
         *D142,
-        Variant("option 1", "t", "CR2", "bell-mccaffrey"),
+        *D148,
         Variant("option 2", "t", "CR1", "effective"),
     ),
+    "selection-2": D148,
+    "validation-2": D148,
 }
 
 
@@ -108,13 +111,19 @@ class Outcome:
 
 
 def _seed(batch: Batch, index: int, k: int) -> int:
-    state = np.random.SeedSequence(root(batch), spawn_key=(index, k)).generate_state(1)
+    base, local = source(batch, k)
+    state = np.random.SeedSequence(base, spawn_key=(index, local)).generate_state(1)
     return int(state[0])
 
 
-def replicate(setting: Setting, index: int, batch: Batch, k: int, population=None) -> Outcome:
-    """Replication ``k`` of ``setting`` (the grid's ``index``-th) in ``batch``."""
-    corpus = generate(setting.settings, root(batch), k, population)
+def replicate(
+    setting: Setting, index: int, batch: Batch, k: int, population=None,
+    chosen: tuple[Variant, ...] | None = None,
+) -> Outcome:  # fmt: skip
+    """Replication ``k`` of ``setting`` (the grid's ``index``-th) in ``batch``, under the
+    batch's variants or ``chosen`` (the benchmark's: corpora outside every batch's range)."""
+    base, local = source(batch, k)
+    corpus = generate(setting.settings, base, local, population)
     test = corpus.test_set("cohort")
     obs: dict[Hypothesis, Observations] = {
         "H1a": from_ss1(test, "rq1", fallback=corpus.uses_fallback),
@@ -136,7 +145,7 @@ def replicate(setting: Setting, index: int, batch: Batch, k: int, population=Non
         except ValueError:
             margin = None
     by_variant: dict[str, Replication] = {}
-    for v in variants(batch):
+    for v in chosen if chosen is not None else variants(batch):
         results: dict[Hypothesis, Result] = {
             "H1a": one_sided(obs["H1a"], v.reference, variance=v.variance, dof=v.dof),
             "H2a": one_sided(obs["H2a"], v.reference, variance=v.variance, dof=v.dof),
@@ -170,7 +179,10 @@ def run_chunk(
 ) -> Path:
     """Run replications ``start`` to ``start + count`` and write their chunk file."""
     path = chunk_path(out, batch, index, start)
-    population = population_truths(setting.settings, root(batch))
+    base, _ = source(batch, start)
+    if batch in POOLED and start // PER_ROOT != (start + count - 1) // PER_ROOT:
+        raise ValueError("a chunk of a pooled batch must lie within one root")
+    population = population_truths(setting.settings, base)
     names = [v.name for v in variants(batch)]
     shape = (count, len(names), len(FAMILY))
     p, supported, covered, testable = (np.zeros(shape) for _ in range(4))

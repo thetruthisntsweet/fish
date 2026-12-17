@@ -20,10 +20,11 @@ from fish_research.ss1x.criteria import (
     Outcome,
     allowance,
     choose,
+    confirm,
     failed,
     measures,
 )
-from fish_research.ss1x.grid import Batch, Setting
+from fish_research.ss1x.grid import POOLED, Batch, Setting
 from fish_research.ss1x.run import D142, load_arrays, variants
 
 type Cell = tuple[float, float]
@@ -42,7 +43,10 @@ class Summary:
     failures: dict[str, list[Failure]]
     """By variant."""
     outcome: Outcome | None
-    """The reference rule's outcome (selection and validation batches only)."""
+    """The rule's outcome: D142's reference rule for selection and validation batch 1, D148's
+    for the pooled batches; None for the exploratory batch."""
+    limit: float | None
+    """D148's derived error-rate limit (pooled batches), or None for D142's allowance."""
     worst: dict[str, dict[str, dict[Cell, float]]]
     """Variant -> criterion -> cell -> worst value over the cell's judged settings (largest
     error rate, smallest coverage)."""
@@ -54,7 +58,13 @@ class Summary:
     """Stress settings: name -> variant -> measure -> value."""
 
 
-def summarise(settings: list[Setting], out: Path, batch: Batch) -> Summary:
+def summarise(
+    settings: list[Setting], out: Path, batch: Batch, limit: float | None = None
+) -> Summary:
+    """``limit`` is required for the pooled batches (D148) and refused for the others."""
+    if (batch in POOLED) != (limit is not None):
+        wanted = "the derived limit" if batch in POOLED else "D142's allowance"
+        raise ValueError(f"the {batch} batch is judged against {wanted}")
     names = tuple(v.name for v in variants(batch))
     failures: dict[str, list[Failure]] = {v: [] for v in names}
     worst: dict[str, dict[str, dict[Cell, float]]] = {v: defaultdict(dict) for v in names}  # type: ignore[misc]
@@ -69,7 +79,7 @@ def summarise(settings: list[Setting], out: Path, batch: Batch) -> Summary:
             continue
         for j, name in enumerate(names):
             values = measures(setting, data, j)
-            failures[name] += failed(setting, values, n)
+            failures[name] += failed(setting, values, n, limit)
             for criterion, value in values.items():
                 cells = worst[name][criterion]
                 previous = cells.get(setting.cell)
@@ -89,8 +99,12 @@ def summarise(settings: list[Setting], out: Path, batch: Batch) -> Summary:
                 if nulls:
                     found["family-wise error"] = float(supported[:, nulls].any(axis=1).mean())
                 stress.setdefault(setting.name, {})[name] = found
-    outcome = choose(failures) if names == tuple(v.name for v in D142) else None
-    return Summary(names, failures, outcome, {v: dict(c) for v, c in worst.items()},
+    outcome: Outcome | None = None
+    if batch in POOLED:
+        outcome = confirm(failures)
+    elif names == tuple(v.name for v in D142):
+        outcome = choose(failures)
+    return Summary(names, failures, outcome, limit, {v: dict(c) for v, c in worst.items()},
                    fewest or 0, power, stress)  # fmt: skip
 
 
@@ -101,8 +115,11 @@ def _cell(cell: Cell) -> str:
 def markdown(summary: Summary) -> str:
     lines: list[str] = []
     if summary.outcome is not None:
-        lines += [f"Outcome of the reference rule: **{summary.outcome}**.", ""]
-    limit = allowance(summary.replications) if summary.replications else float("nan")
+        lines += [f"Outcome of the rule: **{summary.outcome}**.", ""]
+    if summary.limit is not None:
+        limit = summary.limit
+    else:
+        limit = allowance(summary.replications) if summary.replications else float("nan")
     lines += [
         f"Replications per setting: {summary.replications}. Error-rate limit {limit:.4f}; "
         f"coverage limit {COVERAGE:.2f}. A star marks a cell whose worst setting fails.",
