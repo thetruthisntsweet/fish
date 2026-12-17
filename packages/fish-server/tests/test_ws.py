@@ -301,11 +301,23 @@ def away_and_back(
     """Drop ``socket``, wait until the server has recorded it, and connect again with the same
     session: the new socket, and the first update the server sends on it."""
     (game_id,) = _games(app)
-    before = count(app, db.server_log, game_id=game_id, type="connection")
+    before = connection_states(app, game_id).count("disconnected")
     socket.close()
-    wait_for(lambda: count(app, db.server_log, game_id=game_id, type="connection") > before)
+    wait_for(lambda: connection_states(app, game_id).count("disconnected") > before)
     again = connect(http, token)
     return again, until(again, "update")
+
+
+def connection_states(app: Engine, game_id: Any) -> list[str]:
+    """The game's connection rows written so far, oldest first. The hub writes rows from a
+    background task, so a test waits for the rows it needs rather than reading once."""
+    with app.connect() as conn:
+        rows = conn.execute(
+            select(db.server_log.c.data)
+            .where(db.server_log.c.type == "connection", db.server_log.c.game_id == game_id)
+            .order_by(db.server_log.c.at_us)
+        ).scalars()
+        return [d["state"] for d in rows]
 
 
 def test_a_player_who_drops_on_their_turn_comes_back_to_it_with_its_timer_running(
@@ -323,13 +335,9 @@ def test_a_player_who_drops_on_their_turn_comes_back_to_it_with_its_timer_runnin
     (timer,) = back["timers"]
     assert timer["name"] == "turn"
     assert 0 < timer["ms_left"] < before["timers"][0]["ms_left"]  # running, not restarted
-    with app.connect() as conn:
-        states = conn.execute(
-            select(db.server_log.c.data)
-            .where(db.server_log.c.type == "connection")
-            .order_by(db.server_log.c.at_us)
-        ).scalars()
-        assert [d["state"] for d in states][-2:] == ["disconnected", "reconnected"]
+    (game_id,) = _games(app)
+    wait_for(lambda: "reconnected" in connection_states(app, game_id))
+    assert connection_states(app, game_id)[-2:] == ["disconnected", "reconnected"]
 
 
 def test_a_caller_and_a_voter_who_drop_come_back_to_what_they_must_do(
