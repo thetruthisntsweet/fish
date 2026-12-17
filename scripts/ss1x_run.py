@@ -5,15 +5,19 @@ again to resume.
 
     uv run python scripts/ss1x_run.py selection --out ~/FishSS1x
     uv run python scripts/ss1x_run.py selection --out ~/FishSS1x --report
+    uv run python scripts/ss1x_run.py explore --out ~/FishSS1x    (docs/ss1x.md §6)
+
+Besides printing the report, it saves each cell's worst values as OUT/<batch>-worst.json.
 """
 
 import argparse
+import json
 import sys
 import time
 from pathlib import Path
 
 from fish_research.ss1x.grid import REPLICATIONS, grid, read_calibration
-from fish_research.ss1x.report import markdown, summarise
+from fish_research.ss1x.report import markdown, summarise, worst_as_json
 from fish_research.ss1x.run import run
 
 CALIBRATION = Path(__file__).resolve().parents[1] / "docs" / "ss1x-calibration.json"
@@ -21,7 +25,7 @@ CALIBRATION = Path(__file__).resolve().parents[1] / "docs" / "ss1x-calibration.j
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run a batch of the SS1 extension.")
-    parser.add_argument("batch", choices=["selection", "validation"])
+    parser.add_argument("batch", choices=["selection", "validation", "explore"])
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--workers", type=int, default=None, help="default: every core")
     parser.add_argument("--stress", type=int, default=REPLICATIONS, help="stress replications")
@@ -41,7 +45,11 @@ def main() -> int:
 
         ran = run(settings, args.batch, replications, args.out, args.workers, progress)
         print(f"\nran {ran} chunks")
-    print(markdown(summarise(settings, args.out, args.batch)))
+    summary = summarise(settings, args.out, args.batch)
+    (args.out / f"{args.batch}-worst.json").write_text(
+        json.dumps(worst_as_json(summary), indent=1, sort_keys=True) + "\n"
+    )
+    print(markdown(summary))
     return 0
 
 

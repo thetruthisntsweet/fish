@@ -30,6 +30,8 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Final, Literal
 
+import numpy as np
+
 from fish_research.confirmatory.family import FAMILY, Hypothesis
 from fish_research.ss1x.grid import Setting
 
@@ -103,3 +105,43 @@ def choose(failures: Mapping[str, Iterable[Failure]]) -> Outcome:
     if not list(failures["t"]):
         return "t"
     return "returns to Dr. Hany"
+
+
+def measures(setting: Setting, data: Mapping[str, np.ndarray], j: int) -> dict[str, float]:
+    """The measures ``judge`` compares with its limits, for variant ``j`` of arrays as
+    ``fish_research.ss1x.run.load_arrays`` returns them (keyed by criterion; a setting that is
+    not judged has none)."""
+    n = data["p"].shape[0]
+    if setting.kind not in ("expected", "equivalence") or n == 0:
+        return {}
+    out: dict[str, float] = {}
+    for h in setting.true_nulls:
+        m = FAMILY.index(h)
+        rejected = (data["testable"][:, j, m] > 0) & (data["p"][:, j, m] <= ALPHA)
+        out[f"Type I error of {h}"] = float(rejected.mean())
+    if setting.true_nulls:
+        nulls = [FAMILY.index(h) for h in setting.true_nulls]
+        out["family-wise error"] = float((data["supported"][:, j, nulls] > 0).any(axis=1).mean())
+    for m, h in enumerate(FAMILY):
+        out[f"coverage of {h}"] = float((data["covered"][:, j, m] > 0).mean())
+    if setting.kind == "equivalence":
+        theta = abs(setting.effects["H1a"])
+        margin = data["margin"]
+        known = ~np.isnan(margin)
+        wrong = (data["declared"][:, j] == 1) & known & (theta >= np.where(known, margin, 0.0))
+        out["false equivalence"] = float(wrong.mean())
+    return out
+
+
+def failed(setting: Setting, values: Mapping[str, float], n: int) -> list[Failure]:
+    """The criteria among ``values`` (from ``measures``) that fail over ``n`` replications,
+    in ``judge``'s order."""
+    limit = allowance(n)
+    out = []
+    for criterion, value in values.items():
+        if criterion.startswith("coverage"):
+            if value < COVERAGE:
+                out.append(Failure(setting.name, criterion, value, COVERAGE))
+        elif value > limit:
+            out.append(Failure(setting.name, criterion, value, limit))
+    return out
