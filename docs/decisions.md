@@ -2153,3 +2153,36 @@ names this method and its measured accuracy.
 Alternatives: a REML fit of the crossed random-effects model, slower and harder to run thousands
 of times in the simulation; the training split's own participation, which understates the
 cohort's repeat play; a simulated cohort from a fitted participation model.
+
+
+**D148 · 2026-12-17 · The two-way test's small-sample treatment, and the SS1 extension's
+selection rule.**
+Selection batch 1 of the SS1 extension (commit 501eaff, docs/ss1x.md §4) returned to Dr. Hany
+under D142's rule: neither the normal nor the t reference on CR1 kept Type I error, family-wise
+error and coverage within the criteria when player participation is uneven. The estimates are
+unbiased but the variance is too small, because H2c's variance comes almost entirely from about
+44 player clusters of very unequal size. Dr. Hany asked for two remedies to be compared on
+exploratory seeds (§6), and decided:
+1. **The procedure's two-way tests use the CR2 variance and the t reference with Bell-McCaffrey
+   degrees of freedom** (option 1), for H1a, H2a and H2c and for RQ1's equivalence interval.
+   This replaces D142's choice between the normal and t references on CR1, which D143 froze.
+   On the exploratory batch it beat option 2 (CR1 with effective-cluster degrees of freedom) on
+   every error criterion. Its worst H2c Type I error was 0.064, against 0.089 for t on CR1, and
+   every coverage and false-equivalence criterion passed. Most of its failures did not recur on
+   a second root; H1a at about 0.058 in the most uneven cell did. It costs 3 to 6 points of
+   power for all three hypotheses together.
+2. **The selection rule pools two roots and derives its limit from the number of checks.**
+   Selection batch 2 and validation batch 2 each pool two fresh roots at 4,000 replications
+   per root, so 8,000 per setting, and judge option 1 alone. The error-rate limit (Type I,
+   family-wise error, false equivalence) is set so that a test that is exactly valid passes
+   every check together with 95% probability, using the real dependence between checks
+   (corpora are paired across the grid). It is calibrated from the exploratory batch's option-1
+   p-values turned into ranks within each check, which keeps the dependence but removes option
+   1's actual rates. It is computed and committed before either batch runs. Coverage stays at
+   0.93. Option 1 is confirmed if it passes both batches; otherwise the question returns to
+   Dr. Hany. Pooling makes the estimates more precise, and the derived limit corrects for
+   multiplicity: with about 2 SEs per check across the grid, even an exactly valid test would
+   fail one to three cells by chance.
+Alternatives: option 2; a wild cluster bootstrap; keeping D142's references and reporting the
+inflation; for the rule, keeping it unchanged, judging pre-specified cells only, pooling
+alone, or a margin chosen by eye.

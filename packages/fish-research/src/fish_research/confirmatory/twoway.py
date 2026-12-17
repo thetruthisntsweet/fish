@@ -22,8 +22,10 @@ se = √V:
 and both report the two-sided 95% interval r ± q(0.975)·se and the 90% interval
 r ± q(0.95)·se that RQ §6's equivalence rule uses.
 
-Small-sample options (exploratory, for the SS1 extension's comparison; the defaults are the
-procedure D143 froze and nothing else uses the options until a decision adopts one):
+Small-sample options. The confirmatory procedure runs option 1 of the SS1 extension's
+comparison, CR2 with the t reference on Bell-McCaffrey degrees of freedom (D148;
+``procedure.two_way_test``). This module's defaults stay CR1 with G - 1 degrees of freedom,
+D142's references, so earlier results reproduce:
 
 - ``variance="CR2"``: the bias-reduced variance (Bell and McCaffrey, 2002; Pustejovsky and
   Tipton, 2018) in place of the C/(C - 1) factors. The working model is independent errors with

@@ -114,11 +114,11 @@ Not yet run.
 
 ## 6. Small-sample options under comparison
 
-Selection batch 1 (commit 501eaff; §4 will record it) found both references anti-conservative
-when player participation is uneven. Dr. Hany asked for two remedies to be compared on
-exploratory seeds before he decides.
-Both are options of `fish_research.confirmatory.twoway`; its defaults remain the procedure D143
-froze, and nothing else uses the options until a decision adopts one.
+Selection batch 1 (§4) found both references anti-conservative when player participation is
+uneven. Dr. Hany asked for two remedies to be compared on exploratory seeds before he decided.
+Both are options of `fish_research.confirmatory.twoway`. Dr. Hany adopted option 1 (D148): the
+confirmatory procedure runs it, while `twoway`'s defaults stay D142's so earlier results
+reproduce.
 
 - **Option 1:** `variance="CR2", dof="bell-mccaffrey"`. CR2 scales each cluster's squared
   residual total by W_g / v_g, where v_g is that total's variance under a working model of

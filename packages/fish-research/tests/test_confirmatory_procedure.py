@@ -8,7 +8,8 @@ import pytest
 
 from fish_research.confirmatory.family import FAMILY
 from fish_research.confirmatory.observations import Observations
-from fish_research.confirmatory.procedure import analyse, from_ss1
+from fish_research.confirmatory.procedure import analyse, from_ss1, two_way_test
+from fish_research.confirmatory.twoway import one_sided, two_sided
 from fish_research.ss1.corpus import TestSet, generate
 from fish_research.ss1.intervals import data, two_way
 from fish_research.ss1.settings import Settings
@@ -36,8 +37,6 @@ def _family(test: TestSet, b2: float) -> dict[str, Observations]:
 @pytest.mark.parametrize("question", ["rq1", "rq2"])
 def test_from_ss1_gives_ss1_s_two_way_interval(corpus_sets, question: str) -> None:
     cohort, _ = corpus_sets
-    from fish_research.confirmatory.twoway import one_sided
-
     mine = one_sided(from_ss1(cohort, question))  # type: ignore[arg-type]
     ss1 = two_way(data(cohort, question))  # type: ignore[arg-type]
     assert mine.estimate == pytest.approx(ss1.estimate)
@@ -62,13 +61,31 @@ def test_the_whole_procedure_runs_and_reproduces(corpus_sets) -> None:
     assert report.decisions["H2a"].result.estimate > 0
 
 
-def test_the_t_reference_is_more_conservative(corpus_sets) -> None:
+def test_the_procedure_runs_d148s_test(corpus_sets) -> None:
     cohort, _ = corpus_sets
-    normal = analyse(_family(cohort, 0.0), seed=1, resamples=200)  # type: ignore[arg-type]
-    t = analyse(_family(cohort, 0.0), seed=1, reference="t", resamples=200)  # type: ignore[arg-type]
+    family = _family(cohort, 0.0)
+    report = analyse(family, seed=1, resamples=200)  # type: ignore[arg-type]
+    assert (report.reference, report.variance, report.dof) == ("t", "CR2", "bell-mccaffrey")
     for h in FAMILY:
-        assert t.decisions[h].result.p >= normal.decisions[h].result.p
-        assert t.decisions[h].result.df is not None
+        result = report.decisions[h].result
+        run = one_sided if h != "H2c" else two_sided
+        want = run(family[h], "t", variance="CR2", dof="bell-mccaffrey")
+        assert repr(result) == repr(want)
+        assert repr(two_way_test(family[h], h)) == repr(result)
+        assert result.variance == "CR2"
+        assert result.dof == "bell-mccaffrey"
+        assert result.df is not None
+        assert result.df < min(result.players, result.games) - 1  # fewer than D142's t
+
+
+def test_d148_is_at_least_as_conservative_as_d142s_references(corpus_sets) -> None:
+    cohort, _ = corpus_sets
+    family = _family(cohort, 0.0)
+    for h in FAMILY:
+        run = one_sided if h != "H2c" else two_sided
+        new = two_way_test(family[h], h)
+        for reference in ("normal", "t"):
+            assert new.p >= run(family[h], reference).p  # type: ignore[arg-type]
 
 
 def test_no_se150_means_no_cohort_equivalence(corpus_sets) -> None:
