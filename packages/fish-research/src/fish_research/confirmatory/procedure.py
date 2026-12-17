@@ -1,0 +1,106 @@
+"""The whole confirmatory procedure in one call (Research Questions §5.4, §6; D141 to D143).
+
+``analyse`` takes each hypothesis's observations in the held-out cohort (H1a: RQ1's gain, H2a:
+RQ2's leakage, H2c: the per-action differences between human and B2 leakage) and, optionally,
+the same metrics in the in-population test set, and returns a ``Report``:
+
+- the cohort's two-way test of each, under the chosen reference (``twoway``), with the
+  game-level bootstrap beside it (``bootstrap``), Holm across the three and the verdicts
+  (``family``);
+- the in-population game-level bootstraps, supporting analyses outside the family;
+- RQ1's equivalence in each test set (``equivalence``): the cohort's only if SE150 is given,
+  since its margin must be recorded before any test set is opened.
+
+The bootstraps draw from seeds derived from ``seed``: ``seed + 1 + i`` for the cohort's i-th
+hypothesis in ``FAMILY`` order and ``seed + 101 + i`` for the in-population set's, so a report
+is reproduced from its seed alone.
+
+``from_ss1`` turns a test set of SS1's simulated corpus (``fish_research.ss1``) into the
+observations of RQ1 or RQ2, so the SS1 extension can run this procedure on synthetic data.
+"""
+
+from dataclasses import dataclass
+from typing import Literal
+
+from fish_research.confirmatory.bootstrap import RESAMPLES, Bootstrap, game_bootstrap
+from fish_research.confirmatory.equivalence import (
+    Equivalence,
+    cohort,
+    cohort_margin,
+    in_population,
+)
+from fish_research.confirmatory.family import FAMILY, SIDES, Decision, Hypothesis, decide
+from fish_research.confirmatory.observations import Observations
+from fish_research.confirmatory.twoway import Reference, Result, one_sided, two_sided
+from fish_research.ss1.corpus import TestSet
+
+
+@dataclass(frozen=True, slots=True)
+class Report:
+    """The confirmatory results of one analysis."""
+
+    reference: Reference
+    seed: int
+    resamples: int
+    decisions: dict[Hypothesis, Decision]
+    in_population: dict[Hypothesis, Bootstrap]
+    cohort_equivalence: Equivalence | None
+    """RQ1's in the cohort; None if no SE150 was given."""
+    in_population_equivalence: Equivalence | None
+    """RQ1's in the in-population set; None if its RQ1 observations were not given."""
+
+
+def _test(obs: Observations, h: Hypothesis, reference: Reference) -> Result:
+    return one_sided(obs, reference) if SIDES[h] == "one" else two_sided(obs, reference)
+
+
+def analyse(
+    cohort_obs: dict[Hypothesis, Observations],
+    in_population_obs: dict[Hypothesis, Observations] | None = None,
+    *,
+    seed: int,
+    reference: Reference = "normal",
+    se150: float | None = None,
+    resamples: int = RESAMPLES,
+) -> Report:
+    """Run the confirmatory procedure. ``cohort_obs`` must hold H1a, H2a and H2c."""
+    if set(cohort_obs) != set(FAMILY):
+        raise ValueError(f"the cohort needs observations for {FAMILY}, got {sorted(cohort_obs)}")
+    results: dict[Hypothesis, Result] = {h: _test(cohort_obs[h], h, reference) for h in FAMILY}
+    companions: dict[Hypothesis, Bootstrap] = {
+        h: game_bootstrap(cohort_obs[h], SIDES[h], seed=seed + 1 + i, resamples=resamples)
+        for i, h in enumerate(FAMILY)
+    }
+    decisions = decide(results, companions)
+    supporting: dict[Hypothesis, Bootstrap] = {}
+    for i, h in enumerate(FAMILY):
+        if in_population_obs is not None and h in in_population_obs:
+            supporting[h] = game_bootstrap(
+                in_population_obs[h],
+                SIDES[h],
+                seed=seed + 101 + i,
+                resamples=resamples,
+            )
+    cohort_eq = (
+        cohort(results["H1a"], companions["H1a"], cohort_margin(se150))
+        if se150 is not None
+        else None
+    )
+    in_pop_eq = in_population(supporting["H1a"]) if "H1a" in supporting else None
+    return Report(reference, seed, resamples, decisions, supporting, cohort_eq, in_pop_eq)
+
+
+def from_ss1(
+    test: TestSet, question: Literal["rq1", "rq2"], fallback: bool = False
+) -> Observations:
+    """RQ1's (gain over shares, with the game-level observations) or RQ2's (leakage over
+    actions) observations in ``test``."""
+    games, players = test.obs_game.tolist(), test.obs_player.tolist()
+    if question == "rq2":
+        return Observations.of(test.obs_leak.tolist(), test.obs_actions.tolist(), games, players)
+    shares = test.obs_share_fallback if fallback else test.obs_share
+    level = [
+        (g, float(y), float(d))
+        for g, (y, d) in enumerate(zip(test.game_gain, test.game_share(fallback), strict=True))
+    ]
+    return Observations.of(test.obs_gain.tolist(), shares.tolist(), games, players, level)
