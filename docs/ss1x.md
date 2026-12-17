@@ -84,3 +84,23 @@ Not yet run.
 ## 5. Validation batch
 
 Not yet run.
+
+## 6. Small-sample options under comparison
+
+Selection batch 1 (commit 501eaff; §4 will record it) found both references anti-conservative
+when player participation is uneven. Dr. Hany asked for two remedies to be compared on
+exploratory seeds before he decides.
+Both are options of `fish_research.confirmatory.twoway`; its defaults remain the procedure D143
+froze, and nothing else uses the options until a decision adopts one.
+
+- **Option 1:** `variance="CR2", dof="bell-mccaffrey"`. CR2 scales each cluster's squared
+  residual total by W_g / v_g, where v_g is that total's variance under a working model of
+  independent errors with variance proportional to |d| (RQ1's shares can be negative). With
+  every d ≥ 0 this is the familiar 1 / (1 - h_g). The t reference then takes Satterthwaite
+  degrees of freedom for the signed sum of the three parts under the same working model.
+- **Option 2:** `dof="effective"`, with the CR1 variance unchanged. The t reference takes
+  G* - 1 degrees of freedom, where G* is the smaller of the effective numbers of players and
+  games, (Σ W_g)² / Σ W_g², and W_g is a cluster's Σ |d|.
+
+Both closed forms are checked against dense-matrix computations in
+`tests/test_confirmatory_small_sample.py`.
