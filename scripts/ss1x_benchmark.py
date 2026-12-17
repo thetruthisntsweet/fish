@@ -3,7 +3,10 @@ benchmark comes first). Times a few replications of an expected setting and of a
 setting (which runs the bootstrap), then projects the whole grid at 4,000 replications over
 every core.
 
-    uv run python scripts/ss1x_benchmark.py
+    uv run python scripts/ss1x_benchmark.py            (the selection batch's variants)
+    uv run python scripts/ss1x_benchmark.py explore    (with the small-sample options)
+
+It uses corpora numbered from 10,000, which no batch of 4,000 replications reaches.
 """
 
 import os
@@ -19,6 +22,9 @@ SAMPLE = 20
 
 
 def main() -> int:
+    batch = sys.argv[1] if len(sys.argv) > 1 else "selection"
+    if batch not in ("selection", "validation", "explore"):
+        raise SystemExit(f"unknown batch {batch!r}")
     settings = list(grid(read_calibration(CALIBRATION)))
     pick = {
         "expected": next(
@@ -32,7 +38,7 @@ def main() -> int:
     for kind, index in pick.items():
         began = time.perf_counter()
         for k in range(SAMPLE):
-            replicate(settings[index], index, "selection", 10_000 + k)
+            replicate(settings[index], index, batch, 10_000 + k)  # type: ignore[arg-type]
         seconds[kind] = (time.perf_counter() - began) / SAMPLE
         print(f"{kind}: {seconds[kind] * 1000:.0f} ms a replication")
     counts = {

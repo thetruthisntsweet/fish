@@ -44,7 +44,7 @@ from fish_research.confirmatory.twoway import one_sided, two_sided
 from fish_research.ss1.corpus import generate
 from fish_research.ss1.settings import Settings
 
-type Batch = Literal["calibration", "selection", "validation"]
+type Batch = Literal["calibration", "selection", "validation", "explore"]
 type Kind = Literal["expected", "all-alternative", "equivalence", "stress"]
 
 SHAPES: Final = (0.5, 1.0, 1.5)

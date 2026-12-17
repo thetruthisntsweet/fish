@@ -5,16 +5,18 @@ Replication k of a setting in a batch is corpus k of that setting from the batch
 corpora are paired across settings (as in SS1). In it:
 
 - the cohort's H1a (RQ1's gain), H2a (RQ2's leakage) and H2c (the per-action differences)
-  are tested two-way under each reference, normal and t, and Holm decides support; RQ1 uses
+  are tested two-way under each of the batch's variants (``VARIANTS``: the normal and t
+  references of D142 in the selection and validation batches; in the exploratory batch also
+  the small-sample options of docs/ss1x.md §6), and Holm decides support; RQ1 uses
   the fallback shares when the corpus's validation split calls for them (SS1, item 2);
 - in an equivalence setting, the game-level bootstrap of H1a (B = 10,000, its seed derived from
   the batch root, the setting and k) runs, the margin δ̂ is projected from the corpus's
   training split (``fish_research.ss2``, D147, with fallback shares so every size is positive)
-  and RQ1's cohort equivalence is judged under each reference.
+  and RQ1's cohort equivalence is judged under each variant.
 
 A chunk file holds, for its replications: ``p``, ``supported``, ``covered`` and ``testable``,
-shape (replications, 2 references, 3 hypotheses), and ``declared`` (-1 where not judged) of
-shape (replications, 2) and ``margin`` (NaN where not judged).
+shape (replications, variants, 3 hypotheses), ``declared`` (-1 where not judged) of shape
+(replications, variants), ``margin`` (NaN where not judged) and ``variants``, their names.
 """
 
 import os
@@ -31,7 +33,14 @@ from fish_research.confirmatory.equivalence import cohort, cohort_margin
 from fish_research.confirmatory.family import FAMILY, Hypothesis, decide
 from fish_research.confirmatory.observations import Observations
 from fish_research.confirmatory.procedure import from_ss1
-from fish_research.confirmatory.twoway import REFERENCES, Result, one_sided, two_sided
+from fish_research.confirmatory.twoway import (
+    Dof,
+    Reference,
+    Result,
+    Variance,
+    one_sided,
+    two_sided,
+)
 from fish_research.ss1.corpus import TRAIN, Corpus, generate
 from fish_research.ss1.settings import DECISIONS, SEATS
 from fish_research.ss1.truth import population_truths
@@ -64,10 +73,38 @@ def training_rq1(corpus: Corpus) -> Observations:
 
 
 @dataclass(frozen=True, slots=True)
-class Outcome:
-    """One replication under both references."""
+class Variant:
+    """One way of running the two-way tests."""
 
-    by_reference: dict[str, Replication]
+    name: str
+    reference: Reference
+    variance: Variance = "CR1"
+    dof: Dof = "clusters"
+
+
+D142: Final = (Variant("normal", "normal"), Variant("t", "t"))
+VARIANTS: Final[dict[Batch, tuple[Variant, ...]]] = {
+    "selection": D142,
+    "validation": D142,
+    "explore": (
+        *D142,
+        Variant("option 1", "t", "CR2", "bell-mccaffrey"),
+        Variant("option 2", "t", "CR1", "effective"),
+    ),
+}
+
+
+def variants(batch: Batch) -> tuple[Variant, ...]:
+    if batch not in VARIANTS:
+        raise ValueError(f"no variants for the {batch!r} batch")
+    return VARIANTS[batch]
+
+
+@dataclass(frozen=True, slots=True)
+class Outcome:
+    """One replication under each of its batch's variants."""
+
+    by_variant: dict[str, Replication]
 
 
 def _seed(batch: Batch, index: int, k: int) -> int:
@@ -98,18 +135,18 @@ def replicate(setting: Setting, index: int, batch: Batch, k: int, population=Non
             margin = cohort_margin(se)
         except ValueError:
             margin = None
-    by_reference: dict[str, Replication] = {}
-    for reference in REFERENCES:
+    by_variant: dict[str, Replication] = {}
+    for v in variants(batch):
         results: dict[Hypothesis, Result] = {
-            "H1a": one_sided(obs["H1a"], reference),
-            "H2a": one_sided(obs["H2a"], reference),
-            "H2c": two_sided(obs["H2c"], reference),
+            "H1a": one_sided(obs["H1a"], v.reference, variance=v.variance, dof=v.dof),
+            "H2a": one_sided(obs["H2a"], v.reference, variance=v.variance, dof=v.dof),
+            "H2c": two_sided(obs["H2c"], v.reference, variance=v.variance, dof=v.dof),
         }
         decisions = decide(results)
         declared = None
         if bootstrap is not None:
             declared = margin is not None and cohort(results["H1a"], bootstrap, margin).shown
-        by_reference[reference] = Replication(
+        by_variant[v.name] = Replication(
             testable={h: results[h].testable for h in FAMILY},
             p={h: results[h].p for h in FAMILY},
             supported={h: decisions[h].verdict == "supported" for h in FAMILY},
@@ -121,7 +158,7 @@ def replicate(setting: Setting, index: int, batch: Batch, k: int, population=Non
             declared=declared,
             margin=margin,
         )
-    return Outcome(by_reference)
+    return Outcome(by_variant)
 
 
 def chunk_path(out: Path, batch: Batch, index: int, start: int) -> Path:
@@ -134,14 +171,15 @@ def run_chunk(
     """Run replications ``start`` to ``start + count`` and write their chunk file."""
     path = chunk_path(out, batch, index, start)
     population = population_truths(setting.settings, root(batch))
-    shape = (count, len(REFERENCES), len(FAMILY))
+    names = [v.name for v in variants(batch)]
+    shape = (count, len(names), len(FAMILY))
     p, supported, covered, testable = (np.zeros(shape) for _ in range(4))
-    declared = np.full((count, len(REFERENCES)), -1, dtype=np.int8)
+    declared = np.full((count, len(names)), -1, dtype=np.int8)
     margin = np.full(count, np.nan)
     for i in range(count):
         outcome = replicate(setting, index, batch, start + i, population)
-        for j, reference in enumerate(REFERENCES):
-            r = outcome.by_reference[reference]
+        for j, name in enumerate(names):
+            r = outcome.by_variant[name]
             for m, h in enumerate(FAMILY):
                 p[i, j, m] = r.p[h]
                 supported[i, j, m] = r.supported[h]
@@ -154,7 +192,7 @@ def run_chunk(
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(".tmp.npz")
     np.savez_compressed(temporary, p=p, supported=supported, covered=covered, testable=testable,
-                        declared=declared, margin=margin)  # fmt: skip
+                        declared=declared, margin=margin, variants=np.array(names))  # fmt: skip
     temporary.rename(path)
     return path
 
@@ -189,27 +227,52 @@ def run(
     return len(todo)
 
 
-def load(out: Path, batch: Batch, index: int) -> dict[str, list[Replication]]:
-    """Every stored replication of the ``index``-th setting, by reference."""
-    records: dict[str, list[Replication]] = {r: [] for r in REFERENCES}
+ARRAYS: Final = ("p", "supported", "covered", "testable", "declared", "margin")
+
+
+def load_arrays(out: Path, batch: Batch, index: int) -> dict[str, np.ndarray]:
+    """Every stored replication of the ``index``-th setting as arrays, chunks in order, with
+    the variant axis in ``variants(batch)``'s order. Chunks written before files named their
+    variants (selection batch 1) are the D142 pair."""
+    names = [v.name for v in variants(batch)]
+    parts: dict[str, list[np.ndarray]] = {k: [] for k in ARRAYS}
     for path in sorted((out / batch / f"{index:03d}").glob("[0-9]*.npz")):
-        data = np.load(path)
-        for i in range(data["p"].shape[0]):
-            for j, reference in enumerate(REFERENCES):
-                d = int(data["declared"][i, j])
-                margin = float(data["margin"][i])
-                records[reference].append(
-                    Replication(
-                        testable={h: bool(data["testable"][i, j, m]) for m, h in enumerate(FAMILY)},
-                        p={h: float(data["p"][i, j, m]) for m, h in enumerate(FAMILY)},
-                        supported={
-                            h: bool(data["supported"][i, j, m]) for m, h in enumerate(FAMILY)
-                        },
-                        covered={h: bool(data["covered"][i, j, m]) for m, h in enumerate(FAMILY)},
-                        declared=None if d < 0 else bool(d),
-                        margin=None if np.isnan(margin) else margin,
-                    )
-                )
+        if path.name.endswith(".tmp.npz"):
+            continue
+        with np.load(path) as stored:
+            stored_names = (
+                [str(x) for x in stored["variants"]] if "variants" in stored.files
+                else [v.name for v in D142]
+            )  # fmt: skip
+            if stored_names != names:
+                raise ValueError(f"{path}: variants {stored_names}, expected {names}")
+            for k in ARRAYS:
+                parts[k].append(stored[k])
+    if not parts["p"]:
+        empty = (0, len(names), len(FAMILY))
+        return {"p": np.zeros(empty), "supported": np.zeros(empty), "covered": np.zeros(empty),
+                "testable": np.zeros(empty), "declared": np.zeros((0, len(names)), np.int8),
+                "margin": np.zeros(0)}  # fmt: skip
+    return {k: np.concatenate(v) for k, v in parts.items()}
+
+
+def load(out: Path, batch: Batch, index: int) -> dict[str, list[Replication]]:
+    """Every stored replication of the ``index``-th setting, by variant (slow: for tests and
+    spot checks; the report works on ``load_arrays``)."""
+    data = load_arrays(out, batch, index)
+    records: dict[str, list[Replication]] = {}
+    for j, v in enumerate(variants(batch)):
+        records[v.name] = [
+            Replication(
+                testable={h: bool(data["testable"][i, j, m]) for m, h in enumerate(FAMILY)},
+                p={h: float(data["p"][i, j, m]) for m, h in enumerate(FAMILY)},
+                supported={h: bool(data["supported"][i, j, m]) for m, h in enumerate(FAMILY)},
+                covered={h: bool(data["covered"][i, j, m]) for m, h in enumerate(FAMILY)},
+                declared=None if data["declared"][i, j] < 0 else bool(data["declared"][i, j]),
+                margin=None if np.isnan(data["margin"][i]) else float(data["margin"][i]),
+            )
+            for i in range(data["p"].shape[0])
+        ]
     return records
 
 

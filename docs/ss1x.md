@@ -104,3 +104,17 @@ froze, and nothing else uses the options until a decision adopts one.
 
 Both closed forms are checked against dense-matrix computations in
 `tests/test_confirmatory_small_sample.py`.
+
+The exploratory batch (`explore`, its own root) runs the whole grid at 4,000 replications
+and records four variants from the same corpora and bootstraps: the D142 pair (normal and t,
+CR1, G - 1 degrees of freedom) as the baseline, option 1 and option 2. Each is judged by the
+criteria of §3. The report gives each criterion's worst value per cell of the grid. Corpora are
+paired across a cell's settings, so the cell is the unit to read, not a count of failing
+settings. The selection and validation batches keep running the D142 pair only, so their
+results are unchanged.
+
+    uv run python scripts/ss1x_benchmark.py explore
+    caffeinate -i uv run python scripts/ss1x_run.py explore --out ~/FishSS1x
+
+Its results inform Dr. Hany's choice; they select nothing. A change to the procedure is
+followed by new selection and validation batches on fresh roots.
