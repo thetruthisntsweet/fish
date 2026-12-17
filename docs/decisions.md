@@ -2127,3 +2127,29 @@ the study database. D144's purpose and rules are otherwise unchanged; nothing D1
 touched. The comments in `fish_agents.delays` and `fish_server.pilot_report` that named the
 placebo are corrected (D144).
 Alternatives: internal `game_id`s checked on the production server, as D144 first wrote it.
+
+
+**D147 · 2026-12-16 · SS2's estimator of ρ and the projection of SE₁₅₀ for the cohort's
+margin.**
+D143 wrote the cohort's equivalence margin as max(0.0140, 2.80 × SE₁₅₀) without saying how SE₁₅₀,
+the two-way standard error of RQ1's gain in a 150-game cohort test set, is projected from the
+training split; that is part of the margin's record (MMA6), under D137's delegation. Decided by
+the primary researcher, before any test set is opened (`fish_research.ss2`). The variance
+components are moment estimates: with x = y/d − r each observation's per-unit residual, the
+player component is the size-weighted mean of x·x' over pairs of observations sharing a player,
+the game component the same over pairs sharing a game, and the residual comes from the squared
+residuals; ρ is the player's share of an average observation's variance, as in SS1. The
+projection gives each seat the training split's mean size and takes each game's own variance,
+beyond its players', directly from the training split's game totals, so it includes RQ1's
+game-level observation; the player term uses the cohort's realized games per player at the
+freeze, scaled to 150 games, which are counts and not outcomes. On SS1's generator the estimator
+recovers ρ (mean 0.002, 0.100 and 0.199 at true 0, 0.1 and 0.2 for RQ2; 0.093 and 0.187 at 0.1
+and 0.2 for RQ1), and the projection is 0.93 to 1.02 of the cohort's actual spread for RQ2 but
+0.84 to 0.90 of the cohort's own two-way standard error for RQ1 at ρ 0.1 to 0.2, partly because
+the estimate of ρ runs about 7% low there. A margin that comes out small makes equivalence
+harder to declare, not easier; the SS1 extension's equivalence validation, with the margin
+estimated in each replication as D143 requires, measures the effect. MMA6's record of the margin
+names this method and its measured accuracy.
+Alternatives: a REML fit of the crossed random-effects model, slower and harder to run thousands
+of times in the simulation; the training split's own participation, which understates the
+cohort's repeat play; a simulated cohort from a fitted participation model.
