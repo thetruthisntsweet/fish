@@ -26,7 +26,7 @@ must meet every criterion again, or the rule returns to Dr. Hany.
 """
 
 import math
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Final, Literal
 
@@ -96,7 +96,7 @@ def judge(setting: Setting, records: Sequence[Replication]) -> list[Failure]:
 type Outcome = Literal["normal", "t", "returns to Dr. Hany"]
 
 
-def choose(failures: dict[str, Iterable[Failure]]) -> Outcome:
+def choose(failures: Mapping[str, Iterable[Failure]]) -> Outcome:
     """The selection batch's rule: ``failures`` by reference, ``"normal"`` and ``"t"``."""
     if not list(failures["normal"]):
         return "normal"
