@@ -75,7 +75,7 @@ def test_chunks_round_trip_and_resume(settings, tmp_path, monkeypatch):
         assert got.margin == pytest.approx(want.margin)
     summary = summarise(chosen, tmp_path, "selection")
     assert summary.replications == 2  # the fewest in any setting
-    assert "Outcome of the reference rule" in markdown(summary)
+    assert "Outcome of the rule" in markdown(summary)
 
 
 def test_interrupted_chunk_is_rerun(settings, tmp_path, monkeypatch):

@@ -25,7 +25,9 @@ complete-null corpora, and delta* = max(0.0140, 2.80 x the standard deviation of
 ratio) (``calibrate``, docs/ss1x-calibration.json).
 
 **Seeds.** Each batch's root seed is derived from its name: the first 8 bytes, big-endian, of
-SHA-256 of ``fish-ss1x-<batch>``, so none was chosen.
+SHA-256 of ``fish-ss1x-<batch>``, so none was chosen. The batches of D148 (``POOLED``) pool two
+roots, ``<batch>/1`` and ``<batch>/2``: replication k < 4,000 is corpus k from the first and
+replication k >= 4,000 is corpus k - 4,000 from the second (``source``).
 """
 
 import hashlib
@@ -44,7 +46,9 @@ from fish_research.confirmatory.twoway import one_sided, two_sided
 from fish_research.ss1.corpus import generate
 from fish_research.ss1.settings import Settings
 
-type Batch = Literal["calibration", "selection", "validation", "explore"]
+type Batch = Literal[
+    "calibration", "selection", "validation", "explore", "selection-2", "validation-2"
+]
 type Kind = Literal["expected", "all-alternative", "equivalence", "stress"]
 
 SHAPES: Final = (0.5, 1.0, 1.5)
@@ -66,10 +70,25 @@ STRESS: Final[dict[str, dict[str, float]]] = {
 STRESS_CELL: Final = (1.0, 0.1)
 
 
-def root(batch: Batch) -> int:
-    """The batch's root seed, derived from its name."""
+POOLED: Final[dict[str, int]] = {"selection-2": 2, "validation-2": 2}
+"""D148's batches and the number of roots each pools."""
+PER_ROOT: Final = REPLICATIONS
+
+
+def root(batch: str) -> int:
+    """The root seed of a batch, or of one part of a pooled batch, derived from its name."""
     digest = hashlib.sha256(f"fish-ss1x-{batch}".encode("ascii")).digest()
     return int.from_bytes(digest[:8], "big")
+
+
+def source(batch: str, k: int) -> tuple[int, int]:
+    """(root, corpus number) of replication ``k`` of ``batch``."""
+    if batch not in POOLED:
+        return root(batch), k
+    part, local = divmod(k, PER_ROOT)
+    if not 0 <= part < POOLED[batch]:
+        raise ValueError(f"{batch} pools {POOLED[batch]} x {PER_ROOT} replications; k = {k}")
+    return root(f"{batch}/{part + 1}"), local
 
 
 @dataclass(frozen=True, slots=True)

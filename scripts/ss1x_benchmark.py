@@ -6,7 +6,8 @@ every core.
     uv run python scripts/ss1x_benchmark.py            (the selection batch's variants)
     uv run python scripts/ss1x_benchmark.py explore    (with the small-sample options)
 
-It uses corpora numbered from 10,000, which no batch of 4,000 replications reaches.
+It times the batch's variants on the exploratory root's corpora numbered from 10,000, which
+no batch uses.
 """
 
 import os
@@ -14,8 +15,8 @@ import sys
 import time
 from pathlib import Path
 
-from fish_research.ss1x.grid import REPLICATIONS, grid, read_calibration
-from fish_research.ss1x.run import replicate
+from fish_research.ss1x.grid import POOLED, REPLICATIONS, grid, read_calibration
+from fish_research.ss1x.run import replicate, variants
 
 CALIBRATION = Path(__file__).resolve().parents[1] / "docs" / "ss1x-calibration.json"
 SAMPLE = 20
@@ -23,7 +24,7 @@ SAMPLE = 20
 
 def main() -> int:
     batch = sys.argv[1] if len(sys.argv) > 1 else "selection"
-    if batch not in ("selection", "validation", "explore"):
+    if batch not in ("selection", "validation", "explore", "selection-2", "validation-2"):
         raise SystemExit(f"unknown batch {batch!r}")
     settings = list(grid(read_calibration(CALIBRATION)))
     pick = {
@@ -38,7 +39,9 @@ def main() -> int:
     for kind, index in pick.items():
         began = time.perf_counter()
         for k in range(SAMPLE):
-            replicate(settings[index], index, batch, 10_000 + k)  # type: ignore[arg-type]
+            # Corpora numbered from 10,000 of the exploratory root: no batch uses them.
+            replicate(settings[index], index, "explore", 10_000 + k,
+                      chosen=variants(batch))  # type: ignore[arg-type]  # fmt: skip
         seconds[kind] = (time.perf_counter() - began) / SAMPLE
         print(f"{kind}: {seconds[kind] * 1000:.0f} ms a replication")
     counts = {
@@ -48,7 +51,8 @@ def main() -> int:
     plain = (counts["expected"] + counts["all-alternative"] + counts["stress"]) * seconds[
         "expected"
     ]
-    total = (plain + counts["equivalence"] * seconds["equivalence"]) * REPLICATIONS
+    each = REPLICATIONS * POOLED.get(batch, 1)
+    total = (plain + counts["equivalence"] * seconds["equivalence"]) * each
     cores = os.cpu_count() or 1
     print(f"settings: {counts}")
     hours = total / 3600

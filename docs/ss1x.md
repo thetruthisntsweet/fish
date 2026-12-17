@@ -185,3 +185,35 @@ the M5; every chunk present, judged again from the raw files). Each cell's worst
 - **Chance failures.** The limit is about two standard errors above 0.05, and the table takes
   the worst of several correlated criteria over 15 cells. Even a test whose true rate is
   exactly 0.05 would be expected to fail in one to three cells.
+
+## 7. D148's pooled batches
+
+Dr. Hany adopted option 1 (D148). Selection batch 2 and then validation batch 2 confirm it.
+Each pools two fresh roots (`selection-2/1` and `selection-2/2`, `validation-2/1` and
+`validation-2/2`), 4,000 replications from each, so 8,000 per setting in every setting, stress
+included. They run option 1 alone (`fish_research.ss1x.run.D148`).
+
+**The limit.** Every error check (each true null's Type I error, each setting's family-wise
+error and each false-equivalence rate) is judged against one limit, derived before either batch
+runs so that an exactly valid test passes every check together with probability 0.95
+(`fish_research.ss1x.limit`, `docs/ss1x-limit.json`). The derivation:
+
+1. It takes the exploratory batch's option-1 p-values (§6) and replaces them by their ranks
+   within each check. Each check then rejects exactly 5% of replications while keeping its
+   dependence on the others; option 1's own rates are removed.
+2. It draws 2,000 bootstrap batches of 8,000 replications and takes the 95th percentile of the
+   largest standardised excess over the 930 checks (268 distinct, since paired corpora repeat
+   them).
+
+The result is z* = 3.08, so **L = 0.0575** (460 of 8,000). Bonferroni over the same 930 checks
+would give 0.0594. Other bootstrap seeds move L by one step of 1/8,000 at most (0.05738).
+Coverage keeps its fixed 0.93.
+
+**The rule.** Option 1 is confirmed if it fails no criterion in selection batch 2 and then in
+validation batch 2. Otherwise the question returns to Dr. Hany. Run validation batch 2 only after
+selection batch 2 passes.
+
+    uv run python scripts/ss1x_benchmark.py selection-2
+    caffeinate -dims uv run python scripts/ss1x_run.py selection-2 --out ~/FishSS1x
+
+One pooled batch is about twice the exploratory batch: about 4 hours on the M5.

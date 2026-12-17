@@ -95,7 +95,7 @@ def judge(setting: Setting, records: Sequence[Replication]) -> list[Failure]:
     return failures
 
 
-type Outcome = Literal["normal", "t", "returns to Dr. Hany"]
+type Outcome = Literal["normal", "t", "option 1 confirmed", "returns to Dr. Hany"]
 
 
 def choose(failures: Mapping[str, Iterable[Failure]]) -> Outcome:
@@ -105,6 +105,12 @@ def choose(failures: Mapping[str, Iterable[Failure]]) -> Outcome:
     if not list(failures["t"]):
         return "t"
     return "returns to Dr. Hany"
+
+
+def confirm(failures: Mapping[str, Iterable[Failure]]) -> Outcome:
+    """D148's rule for selection batch 2 and validation batch 2: option 1 is confirmed if it
+    fails no criterion against the derived limit (``fish_research.ss1x.limit``)."""
+    return "option 1 confirmed" if not list(failures["option 1"]) else "returns to Dr. Hany"
 
 
 def measures(setting: Setting, data: Mapping[str, np.ndarray], j: int) -> dict[str, float]:
@@ -133,10 +139,14 @@ def measures(setting: Setting, data: Mapping[str, np.ndarray], j: int) -> dict[s
     return out
 
 
-def failed(setting: Setting, values: Mapping[str, float], n: int) -> list[Failure]:
+def failed(
+    setting: Setting, values: Mapping[str, float], n: int, limit: float | None = None
+) -> list[Failure]:
     """The criteria among ``values`` (from ``measures``) that fail over ``n`` replications,
-    in ``judge``'s order."""
-    limit = allowance(n)
+    in ``judge``'s order. Error rates are judged against ``limit`` if given (D148's derived
+    limit), else against D142's ``allowance(n)``."""
+    if limit is None:
+        limit = allowance(n)
     out = []
     for criterion, value in values.items():
         if criterion.startswith("coverage"):
