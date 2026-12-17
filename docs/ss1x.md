@@ -61,7 +61,23 @@ criterion, otherwise t with G − 1 degrees of freedom if it does, otherwise the
 Dr. Hany (D142). On the validation batch, with fresh seeds, the adopted reference must meet every
 criterion again, or the rule returns to Dr. Hany.
 
-## 4. Selection batch
+## 3a. Running a batch (`fish_research.ss1x.run`, `scripts/ss1x_run.py`)
+
+Replication k of a setting is corpus k from the batch's root, so corpora are paired across
+settings. Each replication records, under both references, every hypothesis's p-value,
+testability, Holm support and whether its 95% interval covers the cohort's truth; in an
+equivalence setting it also records the projected margin and whether RQ1's cohort equivalence
+was declared. The game bootstrap's seed comes from the batch root, the setting and k.
+
+Replications run in chunks of 200 across every core, and each chunk is written as one `.npz`
+file once it is complete, so a run can be stopped and started again without losing work.
+`--report` judges what is on disk and prints the outcome of the reference rule, power in the
+all-alternative settings and the stress measures.
+
+`scripts/ss1x_benchmark.py` times a replication and projects one batch. In the workspace an
+expected replication took about 40 ms and an equivalence replication (with the bootstrap)
+about 100 ms: about 25 core-hours a batch, so roughly 2.5 to 3 hours on ten cores.
+
 
 Not yet run.
 
