@@ -1,9 +1,9 @@
 """Tests for the SS1 extension's generator (subtask 1; D142, D143): each confirmatory
 hypothesis's effect can be set on its own, H2c's paired observations exist when B2's leakage
 is set, the cohort's player share can differ from the training split's, and every default
-leaves a corpus exactly as it was before (digests taken before the change)."""
+leaves a corpus exactly as it was before (fingerprints taken from the code before the change)."""
 
-import hashlib
+import math
 
 import numpy as np
 import pytest
@@ -14,10 +14,34 @@ from fish_research.ss1.settings import Settings
 
 ROOT = 20261216
 
-BEFORE = {
-    "central": "23bfe8f56a1354c3496a5a42de651f0c649fcacf9d380729d544ef44f0353623",
-    "heavy": "88eef325b684204c27b80ff52af0eb4fbc232c685adc48757703ef895d103779",
-    "informative": "afa33b416e3cff17dce77d2e1c0282ba967d7c5bc9cb2d8a17c819751085e22b",
+BEFORE: dict[str, list[tuple[float, ...]]] = {
+    "central": [
+        (12600.0, 1196358.7564068364, 606542.7973524074, 2911479029.512415),
+        (12600.0, 56727.51800304948, 28386.53670968292, 283152.9138205081),
+        (2100.0, 137347.1124517291, 84690.19907015479, 1019147281.6236012),
+        (113400.0, 284369.0, 142161.3763227513, 2124719.0),
+        (300.0, 0.0, 0.0, 0.0),
+        (300.0, 0.0, 0.0, 0.0),
+        (2100.0, 62984592.45726201, 31613130.629635263, 2056127720601.8694),
+    ],
+    "heavy": [
+        (12600.0, 1287598.7986467776, 657291.954844917, 3056964409.1273556),
+        (12600.0, 56134.821596713235, 28030.709399516232, 278695.30513914034),
+        (2100.0, 137347.1124517291, 84690.19907015479, 1019147281.6236012),
+        (113400.0, 284369.0, 142161.3763227513, 2124719.0),
+        (300.0, 0.07749377408044861, 0.06614514896961222, 0.14769934785378652),
+        (300.0, 0.05519700741057915, -0.003932234308475793, 0.0418918304826803),
+        (2100.0, 62984592.45726201, 31613130.629635263, 2056127720601.8694),
+    ],
+    "informative": [
+        (12600.0, 2012938.6807875007, 1020609.1928167369, 3421901338.4154625),
+        (12600.0, 57686.29551283847, 28805.403944841353, 294037.28247360757),
+        (2100.0, 137347.1124517291, 84690.19907015479, 1019147281.6236012),
+        (113400.0, 284369.0, 142161.3763227513, 2124719.0),
+        (300.0, 0.025558628056759666, 0.06059930452937262, 0.32484507546893615),
+        (300.0, 0.03557986396532336, -0.020990549375344256, 0.08759623844788658),
+        (2100.0, 62984592.45726201, 31613130.629635263, 2056127720601.8694),
+    ],
 }
 SETTINGS = {
     "central": Settings(),
@@ -26,29 +50,46 @@ SETTINGS = {
 }
 
 
-def _digest(c: Corpus) -> str:
-    h = hashlib.sha256()
+def _fingerprint(c: Corpus) -> list[tuple[float, ...]]:
+    """Size, sum, position-weighted sum and sum of squares of each array. Compared at a
+    relative tolerance, since numpy's maths differs in the last bit between CPUs (CI's
+    runners and an M-series Mac do not match this workspace byte for byte)."""
+    out = []
     for a in (c.obs_gain, c.obs_leak, c.game_gain, c.counts, c.players.u, c.players.u2,
               c.game_cards):  # fmt: skip
-        h.update(np.ascontiguousarray(a).tobytes())
-    return h.hexdigest()
+        x = np.asarray(a, dtype=float).ravel()
+        w = np.arange(1, x.size + 1) / x.size
+        out.append((float(x.size), float(x.sum()), float((x * w).sum()), float((x * x).sum())))
+    return out
+
+
+def _same(c: Corpus, name: str) -> bool:
+    got, want = _fingerprint(c), BEFORE[name]
+    return all(
+        g[0] == w[0]
+        and all(
+            math.isclose(u, v, rel_tol=1e-9, abs_tol=1e-9)
+            for u, v in zip(g[1:], w[1:], strict=True)
+        )
+        for g, w in zip(got, want, strict=True)
+    )
 
 
 @pytest.mark.parametrize("name", list(SETTINGS))
 def test_defaults_reproduce_the_corpora_from_before(name: str) -> None:
-    assert _digest(generate(SETTINGS[name], ROOT, 3)) == BEFORE[name]
+    assert _same(generate(SETTINGS[name], ROOT, 3), name)
 
 
 @pytest.mark.parametrize("name", list(SETTINGS))
 def test_explicit_defaults_change_nothing(name: str) -> None:
     s = SETTINGS[name]
     explicit = s.with_(cohort_leak=s.leak, cohort_rho=s.rho)
-    assert _digest(generate(explicit, ROOT, 3)) == BEFORE[name]
+    assert _same(generate(explicit, ROOT, 3), name)
 
 
 def test_b2_leakage_adds_observations_without_moving_the_others() -> None:
     corpus = generate(Settings(b2_leak=0.15), ROOT, 3)
-    assert _digest(corpus) == BEFORE["central"]
+    assert _same(corpus, "central")
     assert corpus.obs_b2 is not None
     assert corpus.obs_b2.shape == corpus.obs_leak.shape
 
