@@ -331,3 +331,25 @@ play is unlikely to look like this, since a player's asks are bounded by their t
   freeze, before the test sets are opened.
 - **The fallback artefact** (§3.4): the simulated game-level observation carries some gain
   where a real game's carries about none.
+
+## 8. The extension's generator (D142, D143)
+
+The SS1 extension runs the whole confirmatory procedure (`fish_research.confirmatory`) on
+corpora from this generator, so each confirmatory hypothesis's effect can be set on its own.
+Every default leaves a corpus bit for bit as before; the tests compare digests taken before
+the change.
+
+- **H1a**: the cohort's gain per card-decision, through `cohort_shift` (-1 makes it zero; the
+  true shares then fall back to the unshifted expected gain over μ).
+- **H2a**: `cohort_leak`, the cohort's leakage per action (default `leak`).
+- **H2c**: `b2_leak`, B2's expected leakage per action at the same decision points. Each player
+  observation gets B2's leakage over the same actions, drawn from a new stream appended after
+  the others: the same game effect as the human's, since B2 plays from the same positions, no
+  trait, and noise `b2_noise` (default 0.5) times the human's. H2c's observations are the
+  per-action differences, human less B2, and its truth is the cohort's RQ2 truth less `b2_leak`.
+- **A cohort with its own player share**: `cohort_rho` sets the cohort players' traits from the
+  same draws at that share, the other players' unchanged. D142's stress setting gives the
+  cohort twice the training split's ρ.
+
+The other stress settings (participation shape 2.5, informative participation, carryover)
+were already here.

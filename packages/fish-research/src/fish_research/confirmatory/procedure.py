@@ -91,11 +91,16 @@ def analyse(
 
 
 def from_ss1(
-    test: TestSet, question: Literal["rq1", "rq2"], fallback: bool = False
+    test: TestSet, question: Literal["rq1", "rq2", "h2c"], fallback: bool = False
 ) -> Observations:
-    """RQ1's (gain over shares, with the game-level observations) or RQ2's (leakage over
-    actions) observations in ``test``."""
+    """RQ1's (gain over shares, with the game-level observations), RQ2's (leakage over
+    actions) or H2c's (human leakage less B2's, over actions) observations in ``test``."""
     games, players = test.obs_game.tolist(), test.obs_player.tolist()
+    if question == "h2c":
+        if test.obs_b2 is None:
+            raise ValueError("this corpus has no B2 leakage (Settings.b2_leak)")
+        differences = test.obs_leak - test.obs_b2
+        return Observations.of(differences.tolist(), test.obs_actions.tolist(), games, players)
     if question == "rq2":
         return Observations.of(test.obs_leak.tolist(), test.obs_actions.tolist(), games, players)
     shares = test.obs_share_fallback if fallback else test.obs_share

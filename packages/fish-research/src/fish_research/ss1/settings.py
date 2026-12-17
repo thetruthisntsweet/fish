@@ -55,7 +55,8 @@ EVENT_MIX: Final = 4
 NOISE: Final = 5
 TRUTH: Final = 6
 RESAMPLING: Final = 7
-PARTS: Final = 8
+B2: Final = 8
+PARTS: Final = 9
 """The random streams of one corpus, in a fixed order (SS1 Simulation Plan, item 4). A new part
 goes at the end, so earlier runs can be reproduced."""
 
@@ -135,12 +136,31 @@ class Settings:
     noise: bool = True
     """False turns off every random effect and all noise: the exact checks of the tests."""
 
+    # The SS1 extension (D142, D143): each confirmatory hypothesis's effect, and the stress
+    # settings. Every default leaves a corpus exactly as before.
+    cohort_leak: float | None = None
+    """The cohort's leakage per action, H2a's effect; None: ``leak``. (H1a's effect is the
+    cohort's gain, set through ``cohort_shift``: -1 makes it zero.)"""
+    b2_leak: float | None = None
+    """B2's expected leakage per action at the same decision points, H2c's comparator; None:
+    no H2c observations. H2c's effect in the cohort is ``cohort_leak - b2_leak``."""
+    b2_noise: float = 0.5
+    """The sd of B2's estimated leakage around its expectation, as a fraction of the human
+    leakage's noise. B2 sees the same positions, so it shares the game effect."""
+    cohort_rho: float | None = None
+    """The cohort's player share of variance; None: ``rho``. A stress setting gives it twice
+    the training split's."""
+
     labels: dict[str, str] = field(default_factory=dict[str, str], compare=False, hash=False)
     """Free-form labels for reports; not used by the simulation."""
 
     def __post_init__(self) -> None:
         if not 0 <= self.rho < 1:
             raise ValueError("rho must be in [0, 1)")
+        if self.cohort_rho is not None and not 0 <= self.cohort_rho < 1:
+            raise ValueError("cohort_rho must be in [0, 1)")
+        if self.b2_noise < 0:
+            raise ValueError("b2_noise must be at least 0")
         if not -1 <= self.informative <= 1:
             raise ValueError("informative must be in [-1, 1]")
         if abs(sum(self.split) - 1) > 1e-9:
@@ -182,6 +202,10 @@ class Settings:
         proportional."""
         gain = RATES * self.gain_weights()
         return float(gain[KIND_OF == 0].sum() / gain.sum())
+
+    def cohort_leak_rate(self) -> float:
+        """The cohort's leakage per action."""
+        return self.leak if self.cohort_leak is None else self.cohort_leak
 
     def cohort_mu(self) -> float:
         """The cohort's gain per card-decision: mu, scaled by how much the shift raises the

@@ -30,6 +30,7 @@ from fish_research.ss1.model import (
     Floats,
     Ints,
     Players,
+    cohort_scales,
     draw_traits,
     lean,
     previous_seat,
@@ -62,19 +63,23 @@ def expected_terms(
 
 
 def _ratios(
-    settings: Settings, r_pop: float, games: int, terms: tuple[float, float, float]
+    settings: Settings,
+    r_pop: float,
+    games: int,
+    terms: tuple[float, float, float],
+    leak_pop: float | None = None,
 ) -> tuple[float, float]:
     gain, actions, leak = terms
     return (
         r_pop + gain / (games * settings.game_length),
-        settings.leak + leak / actions,
+        (settings.leak if leak_pop is None else leak_pop) + leak / actions,
     )
 
 
 def population_truths(settings: Settings, root: int) -> dict[TestSetName, tuple[float, float]]:
     """The cohort's and the 1,000-game set's truths, (RQ1, RQ2): once per setting."""
     exact: dict[TestSetName, tuple[float, float]] = {
-        "cohort": (settings.cohort_mu(), settings.leak),
+        "cohort": (settings.cohort_mu(), settings.cohort_leak_rate()),
         "thousand": (settings.mu, settings.leak),
     }
     if not settings.informative or settings.fresh_players or not settings.noise:
@@ -93,14 +98,16 @@ def population_truths(settings: Settings, root: int) -> dict[TestSetName, tuple[
     for name, (size, games, r_pop) in pools.items():
         totals = np.zeros(3)
         repeats = ceil(POPULATION_GAMES / games)
+        is_cohort = np.full(size, name == "cohort")
         for _ in range(repeats):
             z = rng.standard_normal(size)
-            u, u2 = draw_traits(settings, z, rng, scale)
+            u, u2 = draw_traits(settings, z, rng, scale, is_cohort, cohort_scales(settings))
             rates = lean(settings, rng.standard_normal(size), z)
             tables = seat(np.exp(settings.participation * z), games, rng)
             totals += expected_terms(settings, u, u2, rates, tables)
         gain, actions, leak = (float(t) for t in totals)
-        truths[name] = _ratios(settings, r_pop, repeats * games, (gain, actions, leak))
+        leak_pop = settings.cohort_leak_rate() if name == "cohort" else settings.leak
+        truths[name] = _ratios(settings, r_pop, repeats * games, (gain, actions, leak), leak_pop)
     return truths
 
 
