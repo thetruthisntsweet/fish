@@ -76,10 +76,37 @@ all-alternative settings and the stress measures.
 
 `scripts/ss1x_benchmark.py` times a replication and projects one batch. In the workspace an
 expected replication took about 40 ms and an equivalence replication (with the bootstrap)
-about 100 ms: about 25 core-hours a batch, so roughly 2.5 to 3 hours on ten cores.
+about 100 ms: about 25 core-hours a batch, so roughly 2.5 to 3 hours on ten cores. On the
+M5 (ten cores) the selection batch's benchmark measured 20.5 core-hours, about 2.1 hours.
 
+Keep the Mac awake for the whole run with `caffeinate -dims` (display, idle, disk and system
+sleep; `-s` holds only on mains power), with the lid open.
 
-Not yet run.
+## 4. Selection batch
+
+**Selection batch 1** (commit 501eaff; 4,000 replications in each of 353 settings, run on
+the M5). Every chunk was present and the results were judged again from the raw files.
+
+**Outcome: returns to Dr. Hany.** Neither reference passes. Normal fails 601 criteria in 263
+settings (all 15 cells); t fails 284 in 176 settings (10 cells). The failures are Type I and
+family-wise error above 0.0569 and coverage below 0.93. They grow with the participation
+shape and with rho and are worst for H2c. No setting fails false equivalence.
+
+Corpora are paired across a cell's settings, and H2c's null draws are identical across them,
+so t's 160 H2c failures are about ten independent outcomes, one per cell. With t, H2c already
+fails at rho = 0 once the shape is 1.0 or more (0.0575 at 1.0 and 0.0608 at 1.5), and reaches
+0.0720 at 1.5 / 0.2. Each cell's worst values are in `docs/ss1x-selection-1-worst.json`.
+
+The cause is variance underestimation, not bias. Under the null, z = estimate / SE is centred
+(|mean| ≤ 0.07) with SD 1.05 to 1.16. H2c's variance comes almost entirely from about 44
+player clusters of very unequal size: about 16 effective clusters at shape 1.5. This is the
+known few-clusters behaviour of cluster-robust variance (MacKinnon and Webb, 2017; Carter,
+Schnepel and Steigerwald, 2017). H1a and H2a are protected at low rho by about 150 balanced
+game clusters. An independent review found no defect: stored replications regenerate exactly,
+and the criteria, truths and clustering are right.
+
+That review also simulated 300 corpora from the validation root, so the next selection and
+validation batches use new roots (`selection-2`, `validation-2`).
 
 ## 5. Validation batch
 
@@ -114,7 +141,47 @@ settings. The selection and validation batches keep running the D142 pair only, 
 results are unchanged.
 
     uv run python scripts/ss1x_benchmark.py explore
-    caffeinate -i uv run python scripts/ss1x_run.py explore --out ~/FishSS1x
+    caffeinate -dims uv run python scripts/ss1x_run.py explore --out ~/FishSS1x
 
 Its results inform Dr. Hany's choice; they select nothing. A change to the procedure is
 followed by new selection and validation batches on fresh roots.
+
+### 6.1 Results
+
+**Exploratory batch** (commit aa2f654; 4,000 replications in each of 353 settings, run on
+the M5; every chunk present, judged again from the raw files). Each cell's worst values are in
+`docs/ss1x-explore-worst.json`.
+
+| | normal | t | option 1 | option 2 |
+|---|---|---|---|---|
+| Cells failing (of 15) | 15 | 12 | 6 | 10 |
+| Worst H2c Type I error | 0.0973 | 0.0885 | 0.0640 | 0.0703 |
+| Worst family-wise error | 0.0973 | 0.0885 | 0.0640 | 0.0703 |
+| Lowest coverage | 0.9028 | 0.9115 | 0.9360 | 0.9297 |
+| Worst false equivalence | 0.0395 | 0.0372 | 0.0367 | 0.0362 |
+| Power, all three supported (mean) | 0.547 | 0.522 | 0.488 | 0.498 |
+| Power at 1.5 / 0.2 | 0.539 | 0.516 | 0.460 | 0.477 |
+
+- **Option 1** fails in six cells. H2c's Type I error is 0.060 to 0.064 at shape 1.5 with
+  rho ≥ 0.02. H1a's is 0.0580 at 1.0 / 0.2 and 0.0605 at 1.5 / 0.2. Family-wise error is
+  0.0585 at 0.5 / 0.1 and 0.0580 at 1.0 / 0.2. Every coverage criterion and every
+  false-equivalence criterion passes. At rho = 0 it is slightly conservative (0.045 to 0.048).
+- **Option 2** fails in ten cells. It is worse than option 1 on every judged error criterion:
+  H2a reaches 0.0620 and H1a 0.0592 at 1.5 / 0.2, and H2c's coverage falls to 0.9297 there.
+  Its power is about one point higher.
+- **Stress settings** (reported, not judged): at shape 2.5, family-wise error is 0.092 with t,
+  0.053 with option 1 and 0.057 with option 2. With informative participation 0.3, no variant
+  controls it (0.22 to 0.25): that setting breaks the design, not the variance.
+- **This root ran high.** Corpora are paired across every cell, so rejections are correlated
+  between cells (about 0.7), and a root's luck is shared by the whole grid. This root rejects
+  more often than the selection root in 38 of 45 complete-null comparisons (baseline t for H2c
+  at 1.5 / 0.2: 0.0885 here, 0.0720 there; z about 2.7). Nothing is fixed per root in the
+  judged settings, so this is one unlucky draw, not many independent signals.
+- **A second root.** An independent review ran the options on the selection root's complete
+  nulls at shape 1.5 (4,000 replications each). Option 1's H2c and family-wise failures did
+  not recur: at 1.5 / 0.05, H2c 0.0498 and family-wise 0.0418; at 1.5 / 0.2, H2c 0.0518
+  and family-wise 0.0445. H1a at 1.5 / 0.2 was 0.0580 on that root too, which looks like a
+  real, slight excess. Option 2's H2c stayed at 0.056 to 0.060 at shape 1.5.
+- **Chance failures.** The limit is about two standard errors above 0.05, and the table takes
+  the worst of several correlated criteria over 15 cells. Even a test whose true rate is
+  exactly 0.05 would be expected to fail in one to three cells.
