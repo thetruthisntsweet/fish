@@ -95,16 +95,33 @@ def lean(settings: Settings, eta: Floats, z: Floats) -> Floats:
 
 
 def draw_traits(
-    settings: Settings, z: Floats, rng: np.random.Generator, scale: Scales
+    settings: Settings,
+    z: Floats,
+    rng: np.random.Generator,
+    scale: Scales,
+    cohort: Bools | None = None,
+    cohort_scale: Scales | None = None,
 ) -> tuple[Floats, Floats]:
-    """RQ1 and RQ2 traits, each correlated ``informative`` with the log activity z."""
+    """RQ1 and RQ2 traits, each correlated ``informative`` with the log activity z. With
+    ``cohort`` and ``cohort_scale``, the cohort's players take that scale's trait sizes from the
+    same draws (``Settings.cohort_rho``)."""
     kappa = settings.informative
     eps = rng.standard_normal((2, len(z)))
     rest = np.sqrt(1 - kappa**2)
+    unit1, unit2 = kappa * z + rest * eps[0], kappa * z + rest * eps[1]
+    if cohort is None or cohort_scale is None:
+        return scale.trait_rq1 * unit1, scale.trait_rq2 * unit2
     return (
-        scale.trait_rq1 * (kappa * z + rest * eps[0]),
-        scale.trait_rq2 * (kappa * z + rest * eps[1]),
+        np.where(cohort, cohort_scale.trait_rq1, scale.trait_rq1) * unit1,
+        np.where(cohort, cohort_scale.trait_rq2, scale.trait_rq2) * unit2,
     )
+
+
+def cohort_scales(settings: Settings) -> Scales | None:
+    """The scales of the cohort's traits, if ``cohort_rho`` sets them apart."""
+    if settings.cohort_rho is None:
+        return None
+    return scales(settings.with_(rho=settings.cohort_rho))
 
 
 def seat(weights: Floats, games: int, rng: np.random.Generator) -> Ints:

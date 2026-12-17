@@ -44,6 +44,7 @@ from fish_research.ss1.model import (
     Floats,
     Ints,
     Players,
+    cohort_scales,
     draw_traits,
     lean,
     previous_seat,
@@ -51,6 +52,7 @@ from fish_research.ss1.model import (
     seat,
 )
 from fish_research.ss1.settings import (
+    B2,
     DECISIONS,
     EVENT_MIX,
     GAME_EFFECTS,
@@ -117,6 +119,10 @@ class TestSet:
     obs_leak: Floats
     truth_rq1: float
     truth_rq2: float
+    obs_b2: Floats | None = None
+    """B2's expected leakage at each observation's actions (``Settings.b2_leak``), or None."""
+    truth_h2c: float | None = None
+    """H2c's truth: human leakage less B2's, per action."""
 
     @property
     def games(self) -> int:
@@ -168,6 +174,8 @@ class Corpus:
     r_val_se: float
     """Its game-level standard error."""
     truths: dict[TestSetName, tuple[float, float]]
+    obs_b2: Floats | None = None
+    """B2's expected leakage at each player observation's actions, or None."""
 
     @property
     def uses_fallback(self) -> bool:
@@ -186,6 +194,7 @@ class Corpus:
         cards = self.game_cards[games]
         decisions = self.counts[rows] @ DECISIONS
         truth_rq1, truth_rq2 = self.truths[name]
+        b2 = self.settings.b2_leak
         return TestSet(
             name=name,
             game_cards=cards,
@@ -199,6 +208,8 @@ class Corpus:
             obs_leak=self.obs_leak[rows],
             truth_rq1=truth_rq1,
             truth_rq2=truth_rq2,
+            obs_b2=None if self.obs_b2 is None else self.obs_b2[rows],
+            truth_h2c=None if b2 is None else truth_rq2 - b2,
         )
 
 
@@ -265,7 +276,7 @@ def generate(
     )
 
     # Traits.
-    u, u2 = draw_traits(settings, z, rng[TRAITS], scale)
+    u, u2 = draw_traits(settings, z, rng[TRAITS], scale, cohort, cohort_scales(settings))
 
     # Game effects: length and the two effects.
     sigma = np.sqrt(np.log(1 + settings.game_length_cv**2))
@@ -304,7 +315,14 @@ def generate(
     )
     obs_gain = by_category.sum(axis=1)
 
-    n_true = settings.mu * (counts * weight).sum(axis=1) / r_pop_obs
+    # An observation's true share: its expected gain over its pool's rate. A cohort whose rate
+    # is zero (H1a's null, cohort_shift -1) takes the limit, its unshifted expected gain over mu.
+    n_true = np.divide(
+        settings.mu * (counts * weight).sum(axis=1),
+        r_pop_obs,
+        out=(counts * settings.gain_weights()[None, :]).sum(axis=1),
+        where=r_pop_obs != 0,
+    )
     remainder = cards - np.bincount(obs_game, n_true, minlength=total_games)
     r_pop_game = np.where(game_split == COHORT, settings.cohort_mu(), settings.mu)
     size_game = np.abs(remainder)
@@ -314,11 +332,19 @@ def generate(
 
     actions = counts.sum(axis=1)
     trait_actions = counts @ settings.trait_mask
+    leak_rate = np.where(in_cohort, settings.cohort_leak_rate(), settings.leak)
     obs_leak = (
-        actions * (settings.leak + v2[obs_game])
+        actions * (leak_rate + v2[obs_game])
         + u2[obs_player] * trait_actions
         + scale.noise_rq2 * np.sqrt(actions) * noise_leak
     )
+    obs_b2 = None
+    if settings.b2_leak is not None:
+        noise_b2 = rng[B2].standard_normal(len(obs_player))
+        obs_b2 = (
+            actions * (settings.b2_leak + v2[obs_game])
+            + settings.b2_noise * scale.noise_rq2 * np.sqrt(actions) * noise_b2
+        )
 
     # The validation split's estimates.
     val_games = game_split == VALIDATION
@@ -351,4 +377,5 @@ def generate(
         r_val=r_val,
         r_val_se=r_val_se,
         truths=truths,
+        obs_b2=obs_b2,
     )
