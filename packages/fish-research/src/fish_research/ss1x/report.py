@@ -29,6 +29,12 @@ from fish_research.ss1x.run import D142, load_arrays, variants
 
 type Cell = tuple[float, float]
 
+REPORTED_ONLY: dict[str, frozenset[Cell]] = {
+    "validation-2": frozenset((1.5, rho) for rho in (0.0, 0.02, 0.05, 0.1, 0.2)),
+}
+"""Cells a batch measures and reports but does not judge (D149: validation batch 2 names the
+shape-1.5 cells in advance as known to be marginal for option 1)."""
+
 CRITERIA: tuple[str, ...] = (
     *(f"Type I error of {h}" for h in FAMILY),
     "family-wise error",
@@ -46,6 +52,8 @@ class Summary:
     """The rule's outcome: D142's reference rule for selection and validation batch 1, D148's
     for the pooled batches; None for the exploratory batch."""
     limit: float | None
+    noted: dict[str, list[Failure]]
+    """By variant: criteria over the limit in the batch's reported-only cells (D149)."""
     """D148's derived error-rate limit (pooled batches), or None for D142's allowance."""
     worst: dict[str, dict[str, dict[Cell, float]]]
     """Variant -> criterion -> cell -> worst value over the cell's judged settings (largest
@@ -67,6 +75,7 @@ def summarise(
         raise ValueError(f"the {batch} batch is judged against {wanted}")
     names = tuple(v.name for v in variants(batch))
     failures: dict[str, list[Failure]] = {v: [] for v in names}
+    noted: dict[str, list[Failure]] = {v: [] for v in names}
     worst: dict[str, dict[str, dict[Cell, float]]] = {v: defaultdict(dict) for v in names}  # type: ignore[misc]
     power: dict[str, dict[str, dict[str, float]]] = {}
     stress: dict[str, dict[str, dict[str, float]]] = {}
@@ -79,7 +88,11 @@ def summarise(
             continue
         for j, name in enumerate(names):
             values = measures(setting, data, j)
-            failures[name] += failed(setting, values, n, limit)
+            found = failed(setting, values, n, limit)
+            if setting.cell in REPORTED_ONLY.get(batch, frozenset()):
+                noted[name] += found
+            else:
+                failures[name] += found
             for criterion, value in values.items():
                 cells = worst[name][criterion]
                 previous = cells.get(setting.cell)
@@ -104,7 +117,7 @@ def summarise(
         outcome = confirm(failures)
     elif names == tuple(v.name for v in D142):
         outcome = choose(failures)
-    return Summary(names, failures, outcome, limit, {v: dict(c) for v, c in worst.items()},
+    return Summary(names, failures, outcome, limit, noted, {v: dict(c) for v, c in worst.items()},
                    fewest or 0, power, stress)  # fmt: skip
 
 
@@ -116,6 +129,11 @@ def markdown(summary: Summary) -> str:
     lines: list[str] = []
     if summary.outcome is not None:
         lines += [f"Outcome of the rule: **{summary.outcome}**.", ""]
+    for v, found in summary.noted.items():
+        if found:
+            cells = sorted({f.setting.split(":")[0] for f in found})
+            lines += [f"{v}: {len(found)} criteria over the limit in the reported-only cells "
+                      f"(D149), not judged: {', '.join(cells)}.", ""]  # fmt: skip
     if summary.limit is not None:
         limit = summary.limit
     else:

@@ -117,3 +117,26 @@ def test_pooled_batches_are_judged_on_the_derived_limit(settings, tmp_path, monk
     assert loose.variants == ("option 1",)
     coverage_failed = any(f.criterion.startswith("coverage") for f in loose.failures["option 1"])
     assert loose.outcome == ("returns to Dr. Hany" if coverage_failed else "option 1 confirmed")
+
+
+def test_validation_2_reports_the_shape_1_5_cells_without_judging_them(
+    settings, tmp_path, monkeypatch
+) -> None:
+    monkeypatch.setattr(runner, "CHUNK", 2)
+    marginal = next(s for s in settings if s.kind == "expected" and s.cell == (1.5, 0.2))
+    other = next(s for s in settings if s.kind == "expected" and s.cell == (1.0, 0.2))
+    for batch in ("validation-2", "selection-2"):
+        runner.run([marginal], batch, {"expected": 2}, tmp_path, workers=1)
+        summary = summarise([marginal], tmp_path, batch, -1.0)  # every error rate fails
+        if batch == "validation-2":
+            assert summary.failures["option 1"] == []
+            assert summary.noted["option 1"]
+            assert summary.outcome == "option 1 confirmed"
+        else:
+            assert summary.noted["option 1"] == []  # selection batch 2 judged every cell
+            assert summary.outcome == "returns to Dr. Hany"
+    both = tmp_path / "both"
+    runner.run([marginal, other], "validation-2", {"expected": 2}, both, workers=1)
+    summary = summarise([marginal, other], both, "validation-2", -1.0)
+    assert {f.setting for f in summary.failures["option 1"]} == {other.name}
+    assert summary.outcome == "returns to Dr. Hany"

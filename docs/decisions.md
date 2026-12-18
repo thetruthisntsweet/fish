@@ -2186,3 +2186,22 @@ exploratory seeds (§6), and decided:
 Alternatives: option 2; a wild cluster bootstrap; keeping D142's references and reporting the
 inflation; for the rule, keeping it unchanged, judging pre-specified cells only, pooling
 alone, or a margin chosen by eye.
+
+**D149 · 2026-12-17 · Option 1 accepted with its residual excess disclosed.**
+Selection batch 2 (commit 9a9333a, docs/ss1x.md §7.1) returned to Dr. Hany under D148's rule.
+Option 1 failed in three of 15 cells, all at participation shape 1.5. The one reproducible
+excess is H1a's Type I error at shape 1.5, rho 0.2: 0.0594 pooled over four independent
+roots (95% CI 0.056 to 0.063), against a limit of 0.0575; that cell's family-wise failures
+(up to 0.0635) mostly follow from it. H2c at shape 1.5, rho 0.05 was marginal (465 rejections
+against 460). Coverage and false equivalence passed everywhere. Dr. Hany decided:
+1. **Option 1 stays the procedure** (D148), and the failed criterion is reported as a deviation
+   from D148's rule. Under highly uneven participation H1a's Type I error is about 0.059
+   rather than 0.05, and this is reported as a limitation of the procedure.
+2. **Validation batch 2 runs as planned**, with the same limit (0.0575), and the five
+   shape-1.5 cells are named in advance as known to be marginal: they are measured and
+   reported, not judged (`fish_research.ss1x.report.REPORTED_ONLY`). Option 1 is confirmed if
+   it fails no criterion in the other ten cells; otherwise the question returns to Dr. Hany.
+Alternatives: Imbens-Kolesar degrees of freedom with an estimated within-cluster correlation;
+a wild cluster bootstrap; tying the claim to the cohort's measured participation shape and rho.
+Each would have been a further change after seeing results, and the first two another round of
+batches.
