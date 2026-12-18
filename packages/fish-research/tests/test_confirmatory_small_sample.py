@@ -167,3 +167,101 @@ def test_unknown_options_raise() -> None:
         one_sided(obs, dof="kenward-roger")  # type: ignore[arg-type]
     with pytest.raises(ValueError, match="variance"):
         parts(obs, "HC3")  # type: ignore[arg-type]
+
+
+def correlated_omega(obs: Observations, rho_p: float, rho_g: float) -> np.ndarray:
+    """Option 3's working covariance, built directly."""
+    seats, levels = len(obs.y), len(obs.game_y)
+    d = np.concatenate([obs.d, obs.game_d])
+    root = np.sqrt(np.abs(d))
+    omega = (1 - rho_p - rho_g) * np.diag(np.abs(d))
+    for p in range(obs.players):
+        s = root * np.r_[obs.player == p, np.zeros(levels, bool)]
+        omega += rho_p * np.outer(s, s)
+    for g in range(obs.games):
+        s = root * np.r_[obs.game == g, obs.game_level_game == g]
+        omega += rho_g * np.outer(s, s)
+    assert seats + levels == len(d)
+    return omega
+
+
+def brute_correlated(obs: Observations, variance: str, signs, rho_p: float, rho_g: float):
+    d, n, rows = dense(obs)
+    independent = np.diag(np.abs(d))
+    omega = correlated_omega(obs, rho_p, rho_g)
+    d_total = d.sum()
+    sizes = {"player": obs.players, "game": obs.games, "seat": len(obs.y)}
+    sign_of = dict(zip(("player", "game", "seat"), signs, strict=True))
+    q_matrix = np.zeros((n, n))
+    for member, _, kind in rows:
+        m = member.astype(float) - d[member].sum() / d_total
+        w_g = np.abs(d[member]).sum()
+        k = w_g / (m @ independent @ m) if variance == "CR2" else sizes[kind] / (sizes[kind] - 1)
+        q_matrix += sign_of[kind] * k * np.outer(m, m)
+    qo = q_matrix @ omega
+    return np.trace(qo) ** 2 / np.trace(qo @ qo)
+
+
+@pytest.mark.parametrize(("seed", "negative", "levels"), CASES)
+@pytest.mark.parametrize("variance", ["CR1", "CR2"])
+@pytest.mark.parametrize("signs", [(1, 1, -1), (1, 0, 0), (0, 1, 0)])
+@pytest.mark.parametrize("rho", [(0.3, 0.0), (0.0, 0.25), (0.2, 0.1)])
+def test_imbens_kolesar_matches_the_dense_computation(
+    seed: int, negative: bool, levels: bool, variance: str, signs, rho
+) -> None:
+    obs = sample(seed, negative=negative, levels=levels)
+    want = brute_correlated(obs, variance, signs, *rho)
+    got = twoway._satterthwaite(twoway._rows(obs), signs, variance, rho)  # type: ignore[arg-type]
+    assert got == pytest.approx(want, rel=1e-9)
+
+
+def test_imbens_kolesar_reduces_to_bell_mccaffrey_without_correlation() -> None:
+    obs = sample(3, negative=True, levels=True)
+    rows = twoway._rows(obs)
+    assert twoway._satterthwaite(rows, (1, 1, -1), "CR2", (0.0, 0.0)) == twoway._satterthwaite(
+        rows, (1, 1, -1), "CR2"
+    )
+    tiny = twoway._satterthwaite(rows, (1, 1, -1), "CR2", (1e-9, 1e-9))
+    assert tiny == pytest.approx(twoway._satterthwaite(rows, (1, 1, -1), "CR2"), rel=1e-6)
+
+
+def test_working_correlation_matches_pairs_counted_directly() -> None:
+    obs = sample(5, negative=True, levels=True)
+    rows = twoway._rows(obs)
+    keep = rows.d != 0
+    r = np.where(keep, rows.e / np.sqrt(np.where(keep, np.abs(rows.d), 1.0)), 0.0)
+    scale = (r[keep] ** 2).mean()
+    want = []
+    for cluster in (rows.player, rows.game):
+        cross, pairs = 0.0, 0
+        for i in range(len(r)):
+            for j in range(len(r)):
+                if i != j and keep[i] and keep[j] and cluster[i] >= 0 and cluster[i] == cluster[j]:
+                    cross += r[i] * r[j]
+                    pairs += 1
+        want.append(min(max(cross / (scale * pairs), 0.0), twoway.RHO_CAP))
+    if sum(want) > twoway.RHO_CAP:
+        want = [w * twoway.RHO_CAP / sum(want) for w in want]
+    assert twoway._working_correlation(rows) == pytest.approx(tuple(want))
+
+
+def test_correlated_players_lower_the_degrees_of_freedom() -> None:
+    rng = np.random.default_rng(11)
+    y, d, games, players = [], [], [], []
+    effect = rng.normal(0, 1.0, 12)  # a strong player effect
+    for g in range(40):
+        for p in rng.choice(12, size=4, replace=False):
+            size = float(rng.gamma(2.0 + p, 2.0))
+            d.append(size)
+            y.append(0.1 * size + np.sqrt(size) * (effect[p] + rng.normal()))
+            games.append(g)
+            players.append(int(p))
+    obs = Observations.of(y, d, games, players)
+    rho_p, _ = twoway._working_correlation(twoway._rows(obs))
+    assert rho_p > 0.2
+    bm = two_sided(obs, "t", variance="CR2", dof="bell-mccaffrey")
+    ik = two_sided(obs, "t", variance="CR2", dof="imbens-kolesar")
+    assert ik.se == bm.se  # only the reference distribution moves
+    assert ik.df < bm.df  # type: ignore[operator]
+    assert ik.p > bm.p
+    assert ik.dof == "imbens-kolesar"

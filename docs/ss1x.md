@@ -299,3 +299,19 @@ working model they fall to about 11 and H2c's rate to 0.042, an over-correction.
 by luck: at the pooled rates, one 8,000-replication check exceeds 0.0575 with probability 0.12
 to 0.38, and a root tends to pass or fail a shape's cells together. The independent review
 recomputed every figure from the raw files and regenerated four stored replications exactly.
+
+## 8. Option 3 (D150)
+
+Option 1's excess grows with the within-player correlation, because its Bell-McCaffrey degrees
+of freedom assume independent errors (§7.3). Option 3 keeps CR2 and takes Imbens and Kolesar's
+degrees of freedom instead, whose working model has correlation within players and within
+games, each estimated from the test's own residuals (`dof="imbens-kolesar"`). The closed form
+is checked against dense-matrix computations in `tests/test_confirmatory_small_sample.py`.
+On 800 spent-seed replications it moved H2c's rate from 0.0525 to 0.044 at 1.0 / 0.1 and from
+0.056 to 0.036 at 1.5 / 0.2, and kept rho = 0 at about 0.05: it removes the excess and, at
+high rho, over-corrects, which costs power. A test takes about 6 ms, against 1 ms for option 1.
+
+It is tested once (D150): an exploratory batch comparing options 1 and 3, a limit recalibrated
+from option 3's p-values, then selection batch 3 and validation batch 3, pooling two fresh roots
+each and judging every cell. Whatever they show, the procedure changes no further: option 3 if
+it passes both, otherwise whichever option has the lower pooled excess, disclosed.
