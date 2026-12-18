@@ -95,7 +95,9 @@ def judge(setting: Setting, records: Sequence[Replication]) -> list[Failure]:
     return failures
 
 
-type Outcome = Literal["normal", "t", "option 1 confirmed", "returns to Dr. Hany"]
+type Outcome = Literal[
+    "normal", "t", "option 1 confirmed", "option 3 confirmed", "returns to Dr. Hany"
+]
 
 
 def choose(failures: Mapping[str, Iterable[Failure]]) -> Outcome:
@@ -108,9 +110,17 @@ def choose(failures: Mapping[str, Iterable[Failure]]) -> Outcome:
 
 
 def confirm(failures: Mapping[str, Iterable[Failure]]) -> Outcome:
-    """D148's rule for selection batch 2 and validation batch 2: option 1 is confirmed if it
-    fails no criterion against the derived limit (``fish_research.ss1x.limit``)."""
-    return "option 1 confirmed" if not list(failures["option 1"]) else "returns to Dr. Hany"
+    """The pooled batches' rule (D148 for option 1, D150 for option 3): the batch's one variant
+    is confirmed if it fails no criterion against its derived limit
+    (``fish_research.ss1x.limit``)."""
+    (variant,) = failures
+    if list(failures[variant]):
+        return "returns to Dr. Hany"
+    if variant == "option 1":
+        return "option 1 confirmed"
+    if variant == "option 3":
+        return "option 3 confirmed"
+    raise ValueError(f"no rule confirms {variant!r}")
 
 
 def measures(setting: Setting, data: Mapping[str, np.ndarray], j: int) -> dict[str, float]:

@@ -84,6 +84,7 @@ class Variant:
 
 D142: Final = (Variant("normal", "normal"), Variant("t", "t"))
 D148: Final = (Variant("option 1", "t", "CR2", "bell-mccaffrey"),)
+D150: Final = (Variant("option 3", "t", "CR2", "imbens-kolesar"),)
 VARIANTS: Final[dict[Batch, tuple[Variant, ...]]] = {
     "selection": D142,
     "validation": D142,
@@ -94,6 +95,9 @@ VARIANTS: Final[dict[Batch, tuple[Variant, ...]]] = {
     ),
     "selection-2": D148,
     "validation-2": D148,
+    "explore-2": (*D148, *D150),
+    "selection-3": D150,
+    "validation-3": D150,
 }
 
 

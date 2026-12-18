@@ -47,7 +47,15 @@ from fish_research.ss1.corpus import generate
 from fish_research.ss1.settings import Settings
 
 type Batch = Literal[
-    "calibration", "selection", "validation", "explore", "selection-2", "validation-2"
+    "calibration",
+    "selection",
+    "validation",
+    "explore",
+    "selection-2",
+    "validation-2",
+    "explore-2",
+    "selection-3",
+    "validation-3",
 ]
 type Kind = Literal["expected", "all-alternative", "equivalence", "stress"]
 
@@ -70,8 +78,10 @@ STRESS: Final[dict[str, dict[str, float]]] = {
 STRESS_CELL: Final = (1.0, 0.1)
 
 
-POOLED: Final[dict[str, int]] = {"selection-2": 2, "validation-2": 2}
-"""D148's batches and the number of roots each pools."""
+POOLED: Final[dict[str, int]] = {
+    "selection-2": 2, "validation-2": 2, "selection-3": 2, "validation-3": 2,
+}  # fmt: skip
+"""D148's and D150's batches and the number of roots each pools."""
 PER_ROOT: Final = REPLICATIONS
 
 

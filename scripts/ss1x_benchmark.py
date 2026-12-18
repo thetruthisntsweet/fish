@@ -24,7 +24,8 @@ SAMPLE = 20
 
 def main() -> int:
     batch = sys.argv[1] if len(sys.argv) > 1 else "selection"
-    if batch not in ("selection", "validation", "explore", "selection-2", "validation-2"):
+    if batch not in ("selection", "validation", "explore", "selection-2", "validation-2",
+                     "explore-2", "selection-3", "validation-3"):  # fmt: skip
         raise SystemExit(f"unknown batch {batch!r}")
     settings = list(grid(read_calibration(CALIBRATION)))
     pick = {
