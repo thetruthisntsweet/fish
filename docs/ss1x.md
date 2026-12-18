@@ -267,3 +267,35 @@ error of about 0.059 at shape 1.5, rho 0.2 is reported as a limitation of the pr
 highly uneven participation.
 
     caffeinate -dims uv run python scripts/ss1x_run.py validation-2 --out ~/FishSS1x
+
+### 7.3 Validation batch 2
+
+**Validation batch 2** (commit bf70e0a; 8,000 replications in each of 353 settings from roots
+`validation-2/1` and `validation-2/2`, run on the M5; every chunk present, judged again from
+the raw files). Each cell's worst values are in `docs/ss1x-validation-2-worst.json`.
+
+**Outcome: returns to Dr. Hany.** Outside the five reported-only cells, option 1 fails H2c's
+Type I error (and the family-wise error it drives) in the three shape-1.0 cells with rho of at
+least 0.05: 0.0590, 0.0607 and 0.0612 against 0.0575. H2c's draws are identical across a cell's
+settings, so these are three outcomes, not 51. In the reported-only shape-1.5 cells H2c reaches
+0.0661 and H1a 0.0584. Every coverage is at least 0.934, every false-equivalence rate at most
+0.032, and power for all three hypotheses together is 0.42 to 0.52.
+
+**Pooled over every option-1 root.** Five independent roots (explore, selection-2/1 and /2,
+validation-2/1 and /2) give 20,000 complete-null replications per cell:
+
+| Shape | rho = 0 | rho > 0, H2c | rho = 0.2, H1a |
+|---|---|---|---|
+| 0.5 | 0.051 | 0.053 | 0.051 |
+| 1.0 | 0.050 | 0.055 to 0.057 | 0.057 |
+| 1.5 | 0.050 | 0.058 to 0.061 | 0.059 |
+
+Option 1 is exact when players' observations are independent (rho = 0) at every shape, and its
+excess grows with the within-player correlation. Its Bell-McCaffrey degrees of freedom come from
+a working model of independent errors, so they do not change with rho: an independent review
+found a median of about 20 at both rho 0 and 0.1 at shape 1.0. With the true correlation in the
+working model they fall to about 11 and H2c's rate to 0.042, an over-correction. Roughly 20 to
+30% fewer degrees of freedom would remove the excess. Selection batch 2 passed shape 1.0 partly
+by luck: at the pooled rates, one 8,000-replication check exceeds 0.0575 with probability 0.12
+to 0.38, and a root tends to pass or fail a shape's cells together. The independent review
+recomputed every figure from the raw files and regenerated four stored replications exactly.
