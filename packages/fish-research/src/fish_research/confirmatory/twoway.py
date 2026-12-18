@@ -39,6 +39,12 @@ D142's references, so earlier results reproduce:
   (Bell and McCaffrey, 2002; Imbens and Kolesár, 2016): with V = ε'Qε / D², df = tr(QΩ)² /
   tr(QΩQΩ), Ω = diag(|d|), computed in closed form from cluster sums (``_satterthwaite``).
   The three parts enter with their signs; if V falls back to one part, df is that part's.
+- ``dof="imbens-kolesar"`` (option 3, D150): Satterthwaite degrees of freedom as above, but
+  under Imbens and Kolesar's working model with correlation within players and within games,
+  each estimated from the test's own standardised residuals e / √|d| by a moment estimator
+  (``_working_correlation``), kept to [0, 0.95] with their sum at most 0.95. At estimated
+  correlations of zero it is ``"bell-mccaffrey"``. Only the degrees of freedom change; the
+  variance is whichever ``variance`` says.
 - ``dof="effective"``: G* - 1, G* the smaller of the effective numbers of players and games,
   (Σ W_g)² / Σ W_g² (Carter, Schnepel and Steigerwald, 2017, with no within-cluster
   correlation in the working model). Not testable if G* - 1 is not positive.
@@ -61,11 +67,13 @@ from fish_research.confirmatory.observations import Floats, Ints, Observations
 type Reference = Literal["normal", "t"]
 type Sides = Literal["one", "two"]
 type Variance = Literal["CR1", "CR2"]
-type Dof = Literal["clusters", "bell-mccaffrey", "effective"]
+type Dof = Literal["clusters", "bell-mccaffrey", "effective", "imbens-kolesar"]
 
 REFERENCES: Final[tuple[Reference, ...]] = ("normal", "t")
 VARIANCES: Final[tuple[Variance, ...]] = ("CR1", "CR2")
-DOFS: Final[tuple[Dof, ...]] = ("clusters", "bell-mccaffrey", "effective")
+DOFS: Final[tuple[Dof, ...]] = ("clusters", "bell-mccaffrey", "effective", "imbens-kolesar")
+RHO_CAP: Final = 0.95
+"""The working model's correlations sum to at most this (``_working_correlation``)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -199,13 +207,25 @@ def parts(obs: Observations, variance: Variance = "CR1") -> Parts:
     )
 
 
-def _satterthwaite(rows: _Rows, signs: tuple[int, int, int], variance: Variance) -> float:
+def _satterthwaite(
+    rows: _Rows, signs: tuple[int, int, int], variance: Variance,
+    rho: tuple[float, float] = (0.0, 0.0),
+) -> float:  # fmt: skip
     """tr(QΩ)² / tr(QΩQΩ) for V = Σ_c sign_c Σ_g k_g (s_g)², s_g = m_g'ε with
     m_g = 1_g - q_g·1 (the residual totals as linear maps of the errors), k_g the variance's
     factor, Ω = diag(|d|). With a = (c, g) and u_a = sign_c·k_a, the Gram entries are
     G_ab = O_ab + R_ab, O_ab = Σ_{i in a and b} |d_i|, R_ab = -W_a q_b - q_a W_b + W q_a q_b,
     so tr(QΩ) = Σ_a u_a G_aa and tr(QΩQΩ) = Σ_ab u_a u_b G_ab², summed below through each
-    row's clusters (a row lies in at most one cluster of each clustering)."""
+    row's clusters (a row lies in at most one cluster of each clustering).
+
+    With ``rho`` = (rho_p, rho_g) the working covariance is Imbens and Kolesar's, with
+    correlation within players and within games: Ω = alpha·diag(|d|) + L L', with
+    alpha = 1 - rho_p - rho_g,
+    and L a column √rho_p·√|d|·1_p per player and √rho_g·√|d|·1_g per game. Then the Gram is
+    H = alpha·G + B B' with B = M'L, and tr(QΩ) = alpha Σ_a u_a G_aa + Σ_a u_a |b_a|²,
+    tr(QΩQΩ) = alpha² Σ_ab u_a u_b G_ab² + 2alpha Σ_k x_k' G x_k + |B' diag(u) B|²_F, x_k = u ∘ B_k.
+    Game-level rows lie in no player, so their working variance is (alpha + rho_g)·|d|, a little
+    below |d|; this is the working model, not a model of the data."""
     weight = np.abs(rows.d)
     total_w = float(weight.sum())
     comps = _components(rows)
@@ -250,7 +270,74 @@ def _satterthwaite(rows: _Rows, signs: tuple[int, int, int], variance: Variance)
     m_ww, m_qq, m_wq = moment(ws, ws), moment(qs, qs), moment(ws, qs)
     r_r = 2 * m_ww * m_qq + 2 * m_wq**2 + total_w**2 * m_qq**2 - 4 * total_w * m_wq * m_qq
     square = oo + 2 * o_r + r_r
+    rho_p, rho_g = rho
+    if rho_p > 0 or rho_g > 0:
+        alpha = 1.0 - rho_p - rho_g
+        root = np.sqrt(weight)
+        n_players, n_games, _ = rows.sizes
+        on_player, on_game = rows.player >= 0, rows.game >= 0
+        totals = np.concatenate([
+            np.sqrt(rho_p) * _sum(root, rows.player, n_players),
+            np.sqrt(rho_g) * _sum(root, rows.game, n_games),
+        ])  # fmt: skip
+        # B: one block of rows per clustering, columns the players then the games.
+        blocks = []
+        width = n_players + n_games
+        for cluster, clusters, q in zip(clusterings, rows.sizes, qs, strict=True):
+            both_p = (cluster >= 0) & on_player
+            both_g = (cluster >= 0) & on_game
+            flat = np.concatenate(
+                [
+                    cluster[both_p] * width + rows.player[both_p],
+                    cluster[both_g] * width + n_players + rows.game[both_g],
+                ]
+            )
+            values = np.concatenate([np.sqrt(rho_p) * root[both_p],
+                                     np.sqrt(rho_g) * root[both_g]])  # fmt: skip
+            z = np.bincount(flat, values, minlength=clusters * width).reshape(clusters, width)
+            blocks.append(z - np.outer(q, totals))
+        b = np.vstack(blocks)
+        u = np.concatenate(us)
+        trace = alpha * trace + float((u * (b**2).sum(axis=1)).sum())
+        x = u[:, None] * b
+        starts = np.cumsum([0, *rows.sizes])
+        per_row_x = np.zeros((len(rows.d), b.shape[1]))
+        for c, cluster in enumerate(clusterings):
+            inside = cluster >= 0
+            per_row_x[inside] += x[starts[c] + cluster[inside]]
+        w_all, q_all = np.concatenate(ws), np.concatenate(qs)
+        xw, xq = w_all @ x, q_all @ x
+        middle = float((weight[:, None] * per_row_x**2).sum() - 2 * (xw * xq).sum()
+                       + total_w * (xq**2).sum())  # fmt: skip
+        third = float((((b.T * u) @ b) ** 2).sum())
+        square = alpha**2 * square + 2 * alpha * middle + third
     return trace**2 / square if square > 0 else float("nan")
+
+
+def _working_correlation(rows: _Rows) -> tuple[float, float]:
+    """Moment estimates of the working model's correlations within players and within games,
+    from the standardised residuals e / √|d| (rows with d = 0 have no working variance and are
+    left out): the mean cross-product over pairs of rows sharing a player (or a game) over the
+    mean square. Each is kept to [0, RHO_CAP] and their sum to at most RHO_CAP."""
+    keep = rows.d != 0
+    r = np.zeros(len(rows.d))
+    r[keep] = rows.e[keep] / np.sqrt(np.abs(rows.d[keep]))
+    scale = float((r[keep] ** 2).mean()) if keep.any() else 0.0
+    if scale <= 0:
+        return 0.0, 0.0
+    found = []
+    for cluster, clusters in zip((rows.player, rows.game), rows.sizes[:2], strict=True):
+        inside = keep & (cluster >= 0)
+        sums = np.bincount(cluster[inside], r[inside], minlength=clusters)
+        squares = np.bincount(cluster[inside], r[inside] ** 2, minlength=clusters)
+        counts = np.bincount(cluster[inside], minlength=clusters).astype(float)
+        pairs = float((counts * (counts - 1)).sum())
+        cross = float((sums**2 - squares).sum())
+        found.append(min(max(cross / (scale * pairs), 0.0), RHO_CAP) if pairs > 0 else 0.0)
+    total = sum(found)
+    if total > RHO_CAP:
+        found = [f * RHO_CAP / total for f in found]
+    return found[0], found[1]
 
 
 def _effective(rows: _Rows) -> float:
@@ -313,6 +400,9 @@ def _test(
             df = min(obs.players, obs.games) - 1
         elif dof == "effective":
             df = _effective(_rows(obs)) - 1
+        elif dof == "imbens-kolesar":
+            rows = _rows(obs)
+            df = _satterthwaite(rows, signs, variance, _working_correlation(rows))
         else:
             df = _satterthwaite(_rows(obs), signs, variance)
         if not df > 0:

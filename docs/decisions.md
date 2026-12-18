@@ -2205,3 +2205,28 @@ Alternatives: Imbens-Kolesar degrees of freedom with an estimated within-cluster
 a wild cluster bootstrap; tying the claim to the cohort's measured participation shape and rho.
 Each would have been a further change after seeing results, and the first two another round of
 batches.
+
+**D150 · 2026-12-18 · Option 3, and the SS1 extension's stopping rule.**
+Validation batch 2 (commit bf70e0a, docs/ss1x.md §7.3) returned to Dr. Hany under D149's rule:
+option 1 failed H2c's Type I error at participation shape 1.0 with rho of at least 0.05
+(0.059 to 0.061 against 0.0575). Pooled over five independent roots (20,000 replications per
+cell), option 1 is exact at rho = 0 for every shape, and its excess grows with the
+within-player correlation: H2c 0.055 to 0.057 at shape 1.0 and 0.058 to 0.061 at shape 1.5,
+H1a 0.057 to 0.059 at rho 0.2. Its Bell-McCaffrey degrees of freedom assume independent errors
+and do not change with rho. Dr. Hany decided:
+1. **Option 3 is tested: CR2 with Imbens-Kolesar degrees of freedom**, whose working model has
+   correlation within players and within games, each estimated from the test's own residuals
+   (`fish_research.confirmatory.twoway`, `dof="imbens-kolesar"`). The variance is option 1's; at
+   estimated correlations of zero the degrees of freedom are option 1's.
+2. **It is tested once:** an exploratory batch on fresh seeds comparing options 1 and 3; a limit
+   recalibrated by D148's method from option 3's own p-values and committed before the next
+   batch; then selection batch 3 and validation batch 3, each pooling two fresh roots and
+   judging every cell.
+3. **Stopping rule, fixed now:** whatever those batches show, the procedure changes no further.
+   If option 3 passes both, it becomes the procedure. If it fails either, the procedure is
+   whichever of options 1 and 3 has the lower pooled excess, and that excess is disclosed as a
+   limitation, as in D149. An option's pooled excess is the largest complete-null Type I error
+   over 0.05, over every cell and hypothesis, pooling all of that option's independent roots:
+   for option 1 the five roots of §7.3 and the exploratory batch's; for option 3 every root
+   it runs on. The procedure stays option 1 (D148) until then.
+Alternatives: accepting option 1 with a wider disclosure; a wild cluster bootstrap.
