@@ -217,3 +217,42 @@ selection batch 2 passes.
     caffeinate -dims uv run python scripts/ss1x_run.py selection-2 --out ~/FishSS1x
 
 One pooled batch is about twice the exploratory batch: about 4 hours on the M5.
+
+### 7.1 Selection batch 2
+
+**Selection batch 2** (commit 9a9333a; 8,000 replications in each of 353 settings from roots
+`selection-2/1` and `selection-2/2`, run on the M5; every chunk present, judged again from
+the raw files). Each cell's worst values are in `docs/ss1x-selection-2-worst.json`.
+
+**Outcome: returns to Dr. Hany.** Option 1 fails 29 criteria in 25 settings, all in three
+cells at participation shape 1.5. Every other cell passes every criterion. Every coverage is at
+least 0.937 and every false-equivalence rate at most 0.035.
+
+| Cell (shape / rho) | Failing criterion | Worst value | Limit |
+|---|---|---|---|
+| 1.5 / 0.05 | Type I error of H2c; family-wise error | 0.0581 | 0.0575 |
+| 1.5 / 0.1 | family-wise error | 0.0587 | 0.0575 |
+| 1.5 / 0.2 | Type I error of H1a | 0.0595 | 0.0575 |
+| 1.5 / 0.2 | family-wise error | 0.0635 | 0.0575 |
+
+- **H1a at 1.5 / 0.2 is a real, small excess.** Its rate is 0.058 and 0.061 on this batch's two
+  roots, 0.0605 on the exploratory root and 0.058 on the selection root. The roots agree
+  (homogeneity p = 0.91), and pooled over all four the rate is 950 / 16,000 = 0.0594
+  (95% CI 0.056 to 0.063).
+- **The family-wise failures at 1.5 / 0.2 follow from it.** Where one hypothesis is false at
+  3x its MDE, Holm rejects it first and tests the two true nulls at 0.025. The family-wise error
+  is then the chance that either rejects at 0.025: H1a rejects at 0.0330 there (1.32x nominal)
+  and H2c at 0.0311, so 0.0635. With an exact H1a it would be about 0.055.
+- **H2c at 1.5 / 0.05 is marginal.** Its rate is 465 of 8,000 against a limit of 460. Across
+  four roots it is 0.0575, 0.0587, 0.0640 and 0.0498 (pooled 0.0575, 95% CI 0.054 to 0.061),
+  so a small excess is more likely than none.
+- **1.0 / 0.2 is borderline.** Nine of its checks (H1a's Type I error and one family-wise error)
+  sit exactly on the limit, 460 of 8,000, and pass because the rule is "rate > L". Other
+  bootstrap seeds would have set L one step lower.
+- **Verification.** An independent review recomputed every figure from the raw files,
+  regenerated four stored replications exactly (both roots, including an equivalence setting),
+  confirmed the roots are fresh and distinct, and found the limit's derivation sound.
+
+Power for all three hypotheses together ranges from 0.43 to 0.52 across the cells. In the
+stress settings, family-wise error is 0.054 at shape 2.5 and 0.058 with carryover. With
+informative participation it is 0.22, as for every variant (§6.1).
