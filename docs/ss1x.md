@@ -315,3 +315,14 @@ It is tested once (D150): an exploratory batch comparing options 1 and 3, a limi
 from option 3's p-values, then selection batch 3 and validation batch 3, pooling two fresh roots
 each and judging every cell. Whatever they show, the procedure changes no further: option 3 if
 it passes both, otherwise whichever option has the lower pooled excess, disclosed.
+
+**The exploratory batch** (`explore-2`, its own root) runs the whole grid at 4,000
+replications with options 1 and 3 from the same corpora. Its report compares them per cell. Its
+option-3 p-values then give option 3's limit, by D148's method (`scripts/ss1x_limit.py
+--batch explore-2 --variant "option 3" --file ss1x-limit-3.json`), committed as
+`docs/ss1x-limit-3.json` before selection batch 3 runs. Selection batch 3 and validation batch 3
+(`selection-3`, `validation-3`) pool two fresh roots each, run option 3 alone and judge every
+cell against that limit.
+
+    uv run python scripts/ss1x_benchmark.py explore-2
+    caffeinate -dims uv run python scripts/ss1x_run.py explore-2 --out ~/FishSS1x

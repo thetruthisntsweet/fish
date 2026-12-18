@@ -7,6 +7,7 @@ again to resume.
     uv run python scripts/ss1x_run.py selection --out ~/FishSS1x --report
     uv run python scripts/ss1x_run.py explore --out ~/FishSS1x    (docs/ss1x.md §6)
     uv run python scripts/ss1x_run.py selection-2 --out ~/FishSS1x    (D148, §7)
+    uv run python scripts/ss1x_run.py explore-2 --out ~/FishSS1x      (D150, §8)
 
 D148's pooled batches (selection-2, validation-2) run 8,000 replications per setting, two roots
 of 4,000, judge option 1 alone and use the limit in docs/ss1x-limit.json, which must exist.
@@ -21,20 +22,21 @@ import time
 from pathlib import Path
 
 from fish_research.ss1x.grid import POOLED, REPLICATIONS, grid, read_calibration
-from fish_research.ss1x.limit import read_limit
+from fish_research.ss1x.limit import FILES, read_limit
 from fish_research.ss1x.report import markdown, summarise, worst_as_json
 from fish_research.ss1x.run import run
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 CALIBRATION = DOCS / "ss1x-calibration.json"
-LIMIT = DOCS / "ss1x-limit.json"
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run a batch of the SS1 extension.")
     parser.add_argument(
-        "batch", choices=["selection", "validation", "explore", "selection-2", "validation-2"]
-    )
+        "batch",
+        choices=["selection", "validation", "explore", "selection-2", "validation-2",
+                 "explore-2", "selection-3", "validation-3"],
+    )  # fmt: skip
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--workers", type=int, default=None, help="default: every core")
     parser.add_argument("--stress", type=int, default=REPLICATIONS, help="stress replications")
@@ -43,9 +45,10 @@ def main() -> int:
     settings = list(grid(read_calibration(CALIBRATION)))
     limit = None
     if args.batch in POOLED:
-        if not LIMIT.exists():
-            raise SystemExit(f"{LIMIT} is missing: derive the limit first (scripts/ss1x_limit.py)")
-        limit = read_limit(LIMIT).limit
+        path = DOCS / FILES[args.batch]
+        if not path.exists():
+            raise SystemExit(f"{path} is missing: derive the limit first (scripts/ss1x_limit.py)")
+        limit = read_limit(path).limit
     if not args.report:
         each = REPLICATIONS * POOLED.get(args.batch, 1)
         stress = each if args.batch in POOLED else args.stress

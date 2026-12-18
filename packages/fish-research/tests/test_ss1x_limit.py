@@ -22,14 +22,14 @@ def settings():
 
 
 def test_pooled_batches_take_two_fresh_roots() -> None:
-    assert POOLED == {"selection-2": 2, "validation-2": 2}
+    assert POOLED == {"selection-2": 2, "validation-2": 2, "selection-3": 2, "validation-3": 2}
     assert source("selection", 4_500) == (root("selection"), 4_500)
     first, second = source("selection-2", 3_999), source("selection-2", 4_000)
     assert first == (root("selection-2/1"), 3_999)
     assert second == (root("selection-2/2"), 0)
     seen = {root(b) for b in ("calibration", "selection", "validation", "explore")}
     fresh = {root(f"{b}/{i}") for b in POOLED for i in (1, 2)}
-    assert len(fresh) == 4
+    assert len(fresh) == 8
     assert not fresh & seen
     with pytest.raises(ValueError, match="pools"):
         source("validation-2", 8_000)
@@ -140,3 +140,40 @@ def test_validation_2_reports_the_shape_1_5_cells_without_judging_them(
     summary = summarise([marginal, other], both, "validation-2", -1.0)
     assert {f.setting for f in summary.failures["option 1"]} == {other.name}
     assert summary.outcome == "returns to Dr. Hany"
+
+
+def test_d150_batches_run_option_3_on_fresh_roots() -> None:
+    names = {b: [v.name for v in runner.variants(b)] for b in ("explore-2", "selection-3")}
+    assert names == {"explore-2": ["option 1", "option 3"], "selection-3": ["option 3"]}
+    assert [v.name for v in runner.variants("validation-3")] == ["option 3"]
+    (three,) = runner.D150
+    assert (three.reference, three.variance, three.dof) == ("t", "CR2", "imbens-kolesar")
+    used = {root(b) for b in ("calibration", "selection", "validation", "explore")}
+    used |= {root(f"{b}/{i}") for b in ("selection-2", "validation-2") for i in (1, 2)}
+    new = {root("explore-2")} | {root(f"{b}/{i}") for b in ("selection-3", "validation-3")
+                                 for i in (1, 2)}  # fmt: skip
+    assert len(new) == 5
+    assert not new & used
+    assert lim.FILES["selection-3"] == lim.FILES["validation-3"] == "ss1x-limit-3.json"
+    assert lim.FILES["selection-2"] == "ss1x-limit.json"
+
+
+def test_option_3_is_confirmed_by_its_own_batches(settings, tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(runner, "CHUNK", 2)
+    chosen = [s for s in settings if s.kind == "expected"][:1]
+    runner.run(chosen, "selection-3", {"expected": 2}, tmp_path, workers=1)
+    strict = summarise(chosen, tmp_path, "selection-3", -1.0)
+    assert strict.variants == ("option 3",)
+    assert strict.outcome == "returns to Dr. Hany"
+    loose = summarise(chosen, tmp_path, "selection-3", 1.0)
+    coverage_failed = any(f.criterion.startswith("coverage") for f in loose.failures["option 3"])
+    assert loose.outcome == ("returns to Dr. Hany" if coverage_failed else "option 3 confirmed")
+
+
+def test_the_limit_can_be_calibrated_on_option_3(settings, tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(runner, "CHUNK", 4)
+    chosen = [s for s in settings if s.kind == "expected" and s.true_nulls][:2]
+    runner.run(chosen, "explore-2", {"expected": 4}, tmp_path, workers=1)
+    one, names = lim.null_indicators(chosen, tmp_path, "explore-2", "option 1")
+    three, _ = lim.null_indicators(chosen, tmp_path, "explore-2", "option 3")
+    assert one.shape == three.shape == (4, len(names))

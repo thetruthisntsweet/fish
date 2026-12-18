@@ -39,6 +39,14 @@ from fish_research.ss1x.grid import Batch, Setting
 from fish_research.ss1x.run import load_arrays, variants
 
 REPLICATIONS: Final = 8_000
+FILES: Final[dict[str, str]] = {
+    "selection-2": "ss1x-limit.json",
+    "validation-2": "ss1x-limit.json",
+    "selection-3": "ss1x-limit-3.json",
+    "validation-3": "ss1x-limit-3.json",
+}
+"""Each pooled batch's limit file in docs/: D148's for option 1, D150's (calibrated the same
+way on the second exploratory batch's option-3 p-values) for option 3."""
 DRAWS: Final = 2_000
 LEVEL: Final = 0.95
 NAME: Final = "fish-ss1x-limit"
