@@ -256,3 +256,14 @@ least 0.937 and every false-equivalence rate at most 0.035.
 Power for all three hypotheses together ranges from 0.43 to 0.52 across the cells. In the
 stress settings, family-wise error is 0.054 at shape 2.5 and 0.058 with carryover. With
 informative participation it is 0.22, as for every variant (§6.1).
+
+### 7.2 Validation batch 2
+
+Dr. Hany accepted option 1 with its excess disclosed (D149). Validation batch 2 uses the same
+limit, 0.0575, and names the five shape-1.5 cells in advance as known to be marginal: their
+criteria are measured and reported but not judged. Option 1 is confirmed if it fails no
+criterion in the other ten cells; otherwise the question returns to Dr. Hany. H1a's Type I
+error of about 0.059 at shape 1.5, rho 0.2 is reported as a limitation of the procedure under
+highly uneven participation.
+
+    caffeinate -dims uv run python scripts/ss1x_run.py validation-2 --out ~/FishSS1x
