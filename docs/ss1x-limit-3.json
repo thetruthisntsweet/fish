@@ -1,0 +1,11 @@
+{
+ "limit": 0.05725,
+ "z": 2.9753372210469466,
+ "checks": 930,
+ "distinct_checks": 265,
+ "replications": 8000,
+ "draws": 2000,
+ "level": 0.95,
+ "bonferroni": 0.05943720633230356,
+ "calibrated_on": "explore-2 batch, commit babc521, tarball sha256 a2eab124ea6f0740598983aeb56bd30f430e9badd92f61f91d5cefb57a7dcb72"
+}
