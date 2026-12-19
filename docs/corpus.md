@@ -203,7 +203,9 @@ reader gets the same sets without trusting a stored copy.
   [collection.md](runbooks/collection.md) may read them (D141). Everything that trains,
   tunes, selects or evaluates a model reads human games through `fish_research.splits.load`,
   which refuses `test` and `cohort-test` unless it is passed `UNLOCK`, and refuses mixed
-  games; `sizes` counts every set without unlocking. This guards against accidental use: a
+  games; `sizes` counts every set without unlocking, and `cohort_counts` counts each held-out
+  player's games in the cohort test set, sorted and without pseudonyms, for the margin's
+  projection (D147) and for monitoring. This guards against accidental use: a
   test checks that no source file but `fish_research.splits` names `UNLOCK` until the S11
   analysis is added as its one caller.
 - **Synthetic set:** bot-only games are played under environment mechanics, not website

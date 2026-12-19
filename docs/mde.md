@@ -81,5 +81,8 @@ SE₁₅₀), where SE₁₅₀ is the two-way standard error, projected to a 15
 RQ1's information gain computed with the real metric on the training split's games, with the ρ
 that SS2 measures there; how SE₁₅₀ is projected, with SS2's moment estimates of the variance
 components and the cohort's realized games per player, is D147 (`fish_research.ss2`). The
+counts come from the frozen export by `scripts/cohort_counts.py FROZEN --json
+docs/cohort-counts.json` (`fish_research.splits.cohort_counts`: the cohort test set's
+primary-set games per player, counts only, no unlocking), committed with the margin. The
 multiplier stays 2.80 and the reference size 150 games, whatever
 the MDEs above or the t fallback give; the in-population set's margin stays ±0.0140.
