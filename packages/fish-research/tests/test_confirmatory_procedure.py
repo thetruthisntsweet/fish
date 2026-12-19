@@ -61,31 +61,31 @@ def test_the_whole_procedure_runs_and_reproduces(corpus_sets) -> None:
     assert report.decisions["H2a"].result.estimate > 0
 
 
-def test_the_procedure_runs_d148s_test(corpus_sets) -> None:
+def test_the_procedure_runs_option_3(corpus_sets) -> None:
     cohort, _ = corpus_sets
     family = _family(cohort, 0.0)
     report = analyse(family, seed=1, resamples=200)  # type: ignore[arg-type]
-    assert (report.reference, report.variance, report.dof) == ("t", "CR2", "bell-mccaffrey")
+    assert (report.reference, report.variance, report.dof) == ("t", "CR2", "imbens-kolesar")
     for h in FAMILY:
         result = report.decisions[h].result
         run = one_sided if h != "H2c" else two_sided
-        want = run(family[h], "t", variance="CR2", dof="bell-mccaffrey")
+        want = run(family[h], "t", variance="CR2", dof="imbens-kolesar")
         assert repr(result) == repr(want)
         assert repr(two_way_test(family[h], h)) == repr(result)
         assert result.variance == "CR2"
-        assert result.dof == "bell-mccaffrey"
+        assert result.dof == "imbens-kolesar"
         assert result.df is not None
-        assert result.df < min(result.players, result.games) - 1  # fewer than D142's t
 
 
-def test_d148_is_at_least_as_conservative_as_d142s_references(corpus_sets) -> None:
+def test_option_3_moves_only_the_reference_distribution(corpus_sets) -> None:
     cohort, _ = corpus_sets
     family = _family(cohort, 0.0)
     for h in FAMILY:
         run = one_sided if h != "H2c" else two_sided
-        new = two_way_test(family[h], h)
-        for reference in ("normal", "t"):
-            assert new.p >= run(family[h], reference).p  # type: ignore[arg-type]
+        three = two_way_test(family[h], h)
+        one = run(family[h], "t", variance="CR2", dof="bell-mccaffrey")  # D148's option 1
+        assert three.estimate == one.estimate
+        assert three.se == one.se
 
 
 def test_no_se150_means_no_cohort_equivalence(corpus_sets) -> None:

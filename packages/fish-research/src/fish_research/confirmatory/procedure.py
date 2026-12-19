@@ -1,14 +1,16 @@
 """The whole confirmatory procedure in one call (Research Questions §5.4, §6; D141 to D143,
-D148).
+D148, D150, D151).
 
 ``analyse`` takes each hypothesis's observations in the held-out cohort (H1a: RQ1's gain, H2a:
 RQ2's leakage, H2c: the per-action differences between human and B2 leakage) and, optionally,
 the same metrics in the in-population test set, and returns a ``Report``:
 
 - the cohort's two-way test of each (``twoway``) with the CR2 variance and the t reference on
-  Bell-McCaffrey degrees of freedom (D148, replacing D142's choice between the normal and t
-  references on CR1), with the game-level bootstrap beside it (``bootstrap``), Holm across the
-  three and the verdicts (``family``);
+  Imbens-Kolesar degrees of freedom, whose working model has within-player and within-game
+  correlation estimated from the test's residuals (option 3: D151 under D150's stopping rule,
+  replacing D148's Bell-McCaffrey degrees of freedom, which replaced D142's choice between the
+  normal and t references on CR1), with the game-level bootstrap beside it (``bootstrap``),
+  Holm across the three and the verdicts (``family``);
 - the in-population game-level bootstraps, supporting analyses outside the family;
 - RQ1's equivalence in each test set (``equivalence``): the cohort's only if SE150 is given,
   since its margin must be recorded before any test set is opened.
@@ -38,8 +40,8 @@ from fish_research.ss1.corpus import TestSet
 
 REFERENCE: Final[Reference] = "t"
 VARIANCE: Final[Variance] = "CR2"
-DOF: Final[Dof] = "bell-mccaffrey"
-"""The two-way test's small-sample treatment (D148)."""
+DOF: Final[Dof] = "imbens-kolesar"
+"""The two-way test's small-sample treatment (option 3; D148, D150, D151)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -60,7 +62,7 @@ class Report:
 
 
 def two_way_test(obs: Observations, h: Hypothesis) -> Result:
-    """Hypothesis ``h``'s two-way test, as the procedure runs it (D148)."""
+    """Hypothesis ``h``'s two-way test, as the procedure runs it (D151)."""
     run = one_sided if SIDES[h] == "one" else two_sided
     return run(obs, REFERENCE, variance=VARIANCE, dof=DOF)
 
