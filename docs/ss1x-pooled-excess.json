@@ -1,0 +1,37 @@
+{
+ "rule": "D150: largest complete-null Type I error over 0.05, over every cell and hypothesis, pooling all of an option's independent roots",
+ "option 1": {
+  "roots": [
+   "explore",
+   "selection-2/1",
+   "selection-2/2",
+   "validation-2/1",
+   "validation-2/2",
+   "explore-2"
+  ],
+  "replications_per_cell": 24000,
+  "worst": {
+   "cell": "1.5/0.2",
+   "hypothesis": "H2c",
+   "rate": 0.06
+  },
+  "excess": 0.01
+ },
+ "option 3": {
+  "roots": [
+   "explore-2",
+   "selection-3/1",
+   "selection-3/2",
+   "validation-3/1",
+   "validation-3/2"
+  ],
+  "replications_per_cell": 20000,
+  "worst": {
+   "cell": "1.5/0",
+   "hypothesis": "H2a",
+   "rate": 0.0534
+  },
+  "excess": 0.0034
+ },
+ "procedure": "option 3"
+}

@@ -2230,3 +2230,16 @@ and do not change with rho. Dr. Hany decided:
    for option 1 the five roots of §7.3 and the exploratory batch's; for option 3 every root
    it runs on. The procedure stays option 1 (D148) until then.
 Alternatives: accepting option 1 with a wider disclosure; a wild cluster bootstrap.
+
+**D151 · 2026-12-19 · The confirmatory procedure is option 3 (by D150's stopping rule).**
+Option 3 passed selection batch 3 (commit 98bf3c3; docs/ss1x.md §8.2)
+and failed validation batch 3 in one cell: H1a at shape 1.5, rho 0.02, 0.05775 against 0.05725
+(§8.3). D150's stopping rule, fixed before either batch ran, then sets the procedure to
+whichever of options 1 and 3 has the lower pooled excess. Pooled over all their independent
+roots, option 1's is 0.0100 (H2c at 1.5 / 0.2, 0.0600 over six roots) and option 3's 0.0034
+(H2a at 1.5 / 0, 0.0534 over five). So the cohort's two-way tests, and RQ1's 90% equivalence
+intervals, use CR2 with the t reference on Imbens-Kolesar degrees of freedom whose working model
+has within-player and within-game correlation estimated from each test's residuals. Its excess,
+at most 0.0034 in any cell of the grid, is disclosed as a limitation, and validation batch 3's
+failed criterion as a deviation. The SS1 extension is closed and the procedure changes no
+further. Decided by the rule; recorded by the primary researcher.

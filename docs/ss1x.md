@@ -385,3 +385,47 @@ Validation batch 3 follows on fresh roots under the same limit (D150).
 
     git rev-parse HEAD > ~/FishSS1x/validation-3-commit.txt
     caffeinate -dims uv run python scripts/ss1x_run.py validation-3 --out ~/FishSS1x
+
+### 8.3 Validation batch 3
+
+**Validation batch 3** (commit 889be83; 8,000 replications in each of 353 settings from roots
+`validation-3/1` and `validation-3/2`, option 3 alone, run on the M5; every chunk present,
+judged again from the raw files). Each cell's worst values are in
+`docs/ss1x-validation-3-worst.json`.
+
+**Outcome: returns under D150's rule.** Option 3 fails in one cell: H1a's Type I error at
+shape 1.5, rho 0.02 is 0.05775 (462 of 8,000) against 0.05725 (458), in eight settings, and one
+family-wise error with it. Every other criterion passes: the other Type I errors are at most
+0.052, every coverage is at least 0.9445 and every false-equivalence rate at most 0.038. Power
+for all three hypotheses together averages 0.460 (0.366 to 0.517).
+
+## 9. Outcome of the SS1 extension
+
+D150's stopping rule decides between options 1 and 3 by pooled excess, the largest
+complete-null Type I error over 0.05 across every cell and hypothesis, pooling all of an
+option's independent roots (`docs/ss1x-pooled-excess.json`):
+
+| | Roots | Replications per cell | Worst pooled rate | Pooled excess |
+|---|---|---|---|---|
+| Option 1 | 6 | 24,000 | H2c at 1.5 / 0.2: 0.0600 (95% CI 0.057 to 0.063) | 0.0100 |
+| Option 3 | 5 | 20,000 | H2a at 1.5 / 0: 0.0534 (95% CI 0.050 to 0.057) | 0.0034 |
+
+**The procedure is option 3** (D151): CR2 with the t reference on Imbens-Kolesar degrees of
+freedom whose working model has within-player and within-game correlation estimated from each
+test's residuals (`fish_research.confirmatory.procedure`). Its remaining excess is disclosed as
+a limitation: across five independent roots, no cell's complete-null Type I error exceeds
+0.0534. H1a at 1.5 / 0.02, the cell validation batch 3 failed, pools to 0.0533 (95% CI 0.050
+to 0.057). Option 3 costs about 1.5 points of power for all three hypotheses together against
+option 1, more where rho is high. Coverage of every hypothesis held at 0.93 or more in every
+batch, and false equivalence stayed under 0.04.
+
+An independent review recomputed every figure from the raw files and regenerated stored
+replications exactly. The choice holds under every other reading of the rule it tried (option 1
+on five roots or on exploratory batch 2 alone, option 3 on its pooled batches alone, every
+setting's true nulls rather than complete nulls only): option 1's excess is 0.0092 to 0.0106
+and option 3's 0.0034 to 0.0038. Averaged over the complete-null cells, option 3 rejects 0.0492
+of the time and option 1 0.0515. The roots agree on H1a at 1.5 / 0.02 (p about 0.2), and the
+largest of 45 rates at 20,000 replications would reach about 0.0534 by chance alone, so option
+3's residual excess is small and may be zero.
+
+The SS1 extension is closed. The procedure changes no further (D150).
