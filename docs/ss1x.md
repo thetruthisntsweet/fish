@@ -326,3 +326,42 @@ cell against that limit.
 
     uv run python scripts/ss1x_benchmark.py explore-2
     caffeinate -dims uv run python scripts/ss1x_run.py explore-2 --out ~/FishSS1x
+
+### 8.1 Second exploratory batch
+
+**Exploratory batch 2** (commit babc521; 4,000 replications in each of 353 settings, options
+1 and 3 from the same corpora, run on the M5; every chunk present, judged again from the raw
+files). Each cell's worst values are in `docs/ss1x-explore-2-worst.json`.
+
+| | option 1 | option 3 |
+|---|---|---|
+| Settings failing (against 0.0569) | 48 | 32 |
+| Cells failing (of 15) | 3 | 2 |
+| Worst H1a Type I error | 0.0593 (1.5 / 0.2) | 0.0533 |
+| Worst H2c Type I error | 0.0578 (1.5 / 0.2) | 0.0550 |
+| Worst H2a Type I error | 0.0553 | 0.0588 (1.5 / 0) |
+| Lowest coverage | 0.940 | 0.9415 |
+| Power, all three supported (mean; lowest cell) | 0.494; 0.446 | 0.479; 0.379 |
+
+- **Option 3 removes option 1's excess** for H1a and H2c at high rho, where option 1 failed
+  again on this root (1.0 / 0.2, 1.5 / 0.1 and 1.5 / 0.2).
+- **It is a little liberal for H2a without player correlation.** Leakage has a strong game
+  component, and option 3 estimates a within-game correlation of about 0.2 even at rho = 0. In
+  its working model that raises H2a's degrees of freedom (median 46 against option 1's 14 at
+  1.5 / 0). H2a's rate rises with it: 0.0570 at 0.5 / 0 and 0.0588 at 1.5 / 0 here, its two failing cells, though
+  only 0.045 on 1,500 spent-seed replications at 1.5 / 0. This root also ran high for H2a under
+  option 1.
+- **Its power cost is about 1.5 points on average**, more where rho is high (lowest cell 0.379
+  against 0.446).
+- **In the stress settings** option 3's family-wise error is 0.040 at shape 2.5, 0.053 with
+  carryover and 0.037 with doubled rho; with informative participation it is 0.21, as for every
+  variant.
+
+Option 3 is tested as specified (D150), so this changes nothing before the pooled batches.
+
+**Option 3's limit** (`docs/ss1x-limit-3.json`), by D148's method from this batch's option-3
+p-values: z* = 2.98 over 930 checks (265 distinct), so **L = 0.05725** (458 of 8,000), against
+0.0594 for Bonferroni. Other bootstrap seeds give 0.05725 to 0.0575.
+
+    git rev-parse HEAD > ~/FishSS1x/selection-3-commit.txt
+    caffeinate -dims uv run python scripts/ss1x_run.py selection-3 --out ~/FishSS1x
