@@ -365,3 +365,23 @@ p-values: z* = 2.98 over 930 checks (265 distinct), so **L = 0.05725** (458 of 8
 
     git rev-parse HEAD > ~/FishSS1x/selection-3-commit.txt
     caffeinate -dims uv run python scripts/ss1x_run.py selection-3 --out ~/FishSS1x
+
+### 8.2 Selection batch 3
+
+**Selection batch 3** (commit 98bf3c3; 8,000 replications in each of 353 settings from roots
+`selection-3/1` and `selection-3/2`, option 3 alone, run on the M5; every chunk present,
+judged again from the raw files). Each cell's worst values are in
+`docs/ss1x-selection-3-worst.json`.
+
+**Outcome: option 3 passes.** It fails no criterion in any of the 15 cells against its limit
+of 0.05725. Its worst Type I errors are 0.0534 for H1a (0.5 / 0.2), 0.0521 for H2a (1.5 / 0)
+and 0.0514 for H2c (0.5 / 0), and its worst family-wise error 0.0534. Every coverage is at
+least 0.944 and every false-equivalence rate at most 0.035. Power for all three hypotheses
+together averages 0.463 over the all-alternative settings (0.367 to 0.523). In the stress
+settings its family-wise error is 0.041 at shape 2.5, 0.048 with carryover and 0.035 with
+doubled rho; with informative participation it is 0.196.
+
+Validation batch 3 follows on fresh roots under the same limit (D150).
+
+    git rev-parse HEAD > ~/FishSS1x/validation-3-commit.txt
+    caffeinate -dims uv run python scripts/ss1x_run.py validation-3 --out ~/FishSS1x
