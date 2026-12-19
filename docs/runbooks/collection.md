@@ -18,9 +18,11 @@ In this order, before M4 goes out at 9:00 am:
    fault with its game: then §4, the same day.
 3. **The players' segments and M4** ([email.md](email.md) at the top, §3 and §4).
 4. **The weekly corpus copy** ([backups.md](backups.md) §2), compared with last week's copy
-   from the second Monday on. If it reports a changed or missing game: §4.
-5. **A row in §6**, from what `stats`, the integrity check and the export printed, and
-   anything you acted on.
+   from the second Monday on. If it reports a changed or missing game: §4. Then
+   `uv run python scripts/cohort_counts.py` on the copy, on the laptop: group 2's players and
+   games per player in its primary set (counts only, D147).
+5. **A row in §6**, from what `stats`, the integrity check, the export and `cohort_counts`
+   printed, and anything you acted on.
 
 ## 2. Each game night
 
@@ -43,6 +45,7 @@ group or the other, 8:00 – 10:00 pm.
 | **Pace** | `stats`: "last full week" | two full weeks in a row short of 110 (it says so) | Add a Friday night, 8:00 – 10:00 pm, for everyone ([recruitment.md](../recruitment.md) §3), and include it in that week's M4 |
 | **Group 2's games** | `stats`: the week's "group 2 tables" | no group 2 table on its Wednesday, two of its Wednesdays in a row | Its test set needs about 150 games by 14 February, about 17 a week. Tell Dr. Hany, with the counts: the fix is recruitment, not the site |
 | **The primary set** | `stats`: the week's "primary" against its "corpus" | under 70% of a full week's corpus games | RQ1 is answered on primary-set games, so this is the count that matters. "Analysis sets" says where the rest went: a bot handover (the row below), rooms, or a yes to note-taking. Tell Dr. Hany if it stays low two weeks running |
+| **Group 2's spread** | `cohort_counts`: "effective players" against "players" | none: record it | How unevenly group 2 plays. The confirmatory tests were validated over a range of uneven participation, and their small remaining excess is largest where a few players hold most seats (docs/ss1x.md §9, D151). Nothing is decided from it |
 | **Bots** | `stats`: the week's "with a handover", and "a bot held a seat" | more than 20% of a week's corpus games | Games with a bot are left out of RQ1's primary set, so the primary set grows slower than the corpus. `stats`' "seats handed to a bot" says why: mostly **a turn ran out** means people stepped away mid-game; mostly **a person dropped out** means connections, so check **Logs** and **Metrics** for restarts around the game nights |
 | **Abandoned games** | `stats`: "ended, left out", abandoned | more than 10% of a week's started games | A game is abandoned when its people all leave or the server restarts. Look in **Events** for a deploy or restart at those times, and in **Logs** for `ERROR` lines |
 | **Database** | `stats`: "Database", size | 80% of the disk (it says so) | Raise `diskSizeGB` for `fish-production-db` in `render.yaml`, and `DISK_GB["study"]` in `fish_server/stats.py` to match (`test_blueprint.py` checks they agree). It can grow but never shrink |
@@ -108,9 +111,9 @@ one study. So from 13 December:
 
 One row per Monday, and one for anything acted on in between.
 
-| Date | Corpus (week / all) | Primary (week / all) | Group 2 primary (all) | With a handover (week) | Abandoned (week) | Withdrawn games (export) | Integrity | Copy against last week's | Database | What was done | By |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| Mon 14 Dec | 33 / 33 | 27 / 27 | 4 | 3 | 1 | 0 | PASS | none (first copy); check_export PASS: exported 33, people 96, sha256 matches the server | 24 MB (0% of disk) | D138 live before the export (site-2026.12.14): left out, started outside collection 0; M4 sent to both groups; corpus copied to ~/FishBackups | Sanjeev |
+| Date | Corpus (week / all) | Primary (week / all) | Group 2 primary (all) | Group 2 players (effective) | With a handover (week) | Abandoned (week) | Withdrawn games (export) | Integrity | Copy against last week's | Database | What was done | By |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Mon 14 Dec | 33 / 33 | 27 / 27 | 4 | not yet recorded | 3 | 1 | 0 | PASS | none (first copy); check_export PASS: exported 33, people 96, sha256 matches the server | 24 MB (0% of disk) | D138 live before the export (site-2026.12.14): left out, started outside collection 0; M4 sent to both groups; corpus copied to ~/FishBackups | Sanjeev |
 
 ## 7. After the last night
 

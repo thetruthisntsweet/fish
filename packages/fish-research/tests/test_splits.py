@@ -118,3 +118,64 @@ def test_only_the_s11_analysis_names_the_unlock_value() -> None:
     sources = [*root.glob("packages/*/src/**/*.py"), *root.glob("scripts/**/*.py")]
     named = {str(p.relative_to(root)) for p in sources if "UNLOCK" in p.read_text(encoding="utf-8")}
     assert named == {"packages/fish-research/src/fish_research/splits.py"} | S11_CALLERS
+
+
+def _cohort_record(
+    seed: int, people: list[str], number: int, note: str = "no"
+) -> dict[str, object]:
+    actions, causes, times = random_website_game(seed, 3, 200)
+    *_, (state, _) = replay(seed, actions)
+    seats = [{"person": person, "cohort": True, "agent": None, "memory": "human", "k": None,
+              "note": note, "consent": dict(CONSENT)} for person in people]  # fmt: skip
+    game = {"id": f"g-{number:06d}", "month": "2026-12",
+            "completion": "abandoned" if state.outcome is None else str(state.outcome),
+            "matchmaking": "solo", "cohort_table": True, "server_commit": "abc1234",
+            "protocol_version": 1, "bot_delays": "uniform-1.5-4s-v1"}  # fmt: skip
+    return corpus_record(seed, actions, state, game=game, seats=seats, times=times, causes=causes)
+
+
+def test_cohort_counts_count_players_without_opening_anything(tmp_path: Path) -> None:
+    from fish_research.splits import cohort_counts
+    from fish_rules.corpus import analysis_flags, read_corpus_record
+
+    a = ["ana", "bo", "cy", "di", "ed", "flo"]
+    b = ["ana", "bo", "cy", "gus", "hal", "ida"]
+    records = [_record(seed, cohorts, n) for n, (cohorts, seed) in enumerate(EXPORT, start=1)]
+    cohort = [_cohort_record(18, a, 10), _cohort_record(18, b, 11),
+              _cohort_record(18, a, 12, note="yes")]  # fmt: skip
+    path = tmp_path / "corpus.jsonl"
+    path.write_text("".join(json.dumps(r) + "\n" for r in records + cohort), encoding="utf-8")
+    assert analysis_flags(read_corpus_record(cohort[0])).primary  # the fixture game finished
+    found = cohort_counts(path)  # the "yes" game is outside the primary set
+    assert found.games == 3  # EXPORT's cohort game and the two "no" games
+    assert found.games_per_player[:3] == (2, 2, 2)
+    assert sorted(found.games_per_player) == [1] * 12 + [2] * 3
+    everything = cohort_counts(path, primary_only=False)
+    assert everything.games == 4
+    assert everything.games_per_player[:3] == (3, 3, 3)
+    assert everything.players == 15
+    # three players at 3 games, three at 2, nine at 1: 24 seats, sum of squares 48
+    assert everything.effective_players == pytest.approx(24**2 / 48)
+    with pytest.raises(LockedSetError):  # the games themselves stay locked
+        load(path, ["cohort-test"])
+
+
+def test_the_cohort_counts_script(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "cohort_counts", Path(__file__).resolve().parents[3] / "scripts" / "cohort_counts.py"
+    )
+    assert spec is not None
+    assert spec.loader is not None
+    script = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(script)
+    export = _write(tmp_path / "corpus.jsonl")
+    out = tmp_path / "counts.json"
+    assert script.main([str(export), "--all-games", "--json", str(out)]) == 0
+    printed = capsys.readouterr().out
+    assert "1 games, 6 players" in printed
+    assert "effective players: 6.0 of 6" in printed
+    record = json.loads(out.read_text())
+    assert record == {"export": "corpus.jsonl", "primary_only": False, "games": 1,
+                      "games_per_player": [1] * 6}  # fmt: skip
