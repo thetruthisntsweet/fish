@@ -43,6 +43,22 @@ for card in range(54):
         print(card_name(card), "is with seat", seat)
 ```
 
+**Symmetry** (`fish_rules.symmetry`) relabels cards and seats in any state, action, record,
+view or deduction. Every shuffle of the sets and of the cards within them is an exact symmetry
+of the rules; so, over random seeds, are 18 seat maps:
+
+```python
+from fish_rules.engine import apply, legal_actions
+from fish_rules.state import new_game
+from fish_rules.symmetry import CardMap
+
+g = CardMap((1, 2, 3, 4, 5, 6, 7, 8, 0), [(1, 2, 3, 4, 5, 0)] * 9)  # moves every card
+state = new_game(42)
+action = legal_actions(state, state.current)[0]
+after, _ = apply(state, action)
+assert apply(g.map(state), g.map(action))[0] == g.map(after)
+```
+
 Install with `pip install fish-rules` (Python 3.14 or later). For a multi-agent environment
 built on it, see [fish-env](https://pypi.org/project/fish-env/); for baseline agents,
 [fish-agents](https://pypi.org/project/fish-agents/). Documentation, including the

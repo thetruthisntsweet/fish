@@ -142,6 +142,12 @@ seat's every view unchanged. `test_deduce_uses.py` checks the tracker, `knowledg
 `certain_misses` against deducing directly. All run for every seat, the public view and
 random memories (`docs/deduction.md`).
 
+**Symmetry.** The `test_symmetry*.py` files in fish-rules and fish-agents check that every
+card map relabels the engine, views, Layer 1, B1 and the golden games exactly, that the 18
+seat maps do so at every step no draw decides and around every draw with its outcome
+injected, that the draws' laws hold and no other seat map passes, and where B1 is not
+symmetric. Each was checked against planted asymmetries ([symmetry.md](symmetry.md)).
+
 **Installing.** `scripts/check_install.py` builds the three published packages, checks them
 with `twine check`, installs the wheels into an empty environment outside the repository
 (everything else from PyPI, as for a user), checks each package imports from there at its
@@ -173,6 +179,7 @@ that run them small.
 | Nightly: *Soak* | 100,000 B0 games with every R.9 check |
 | Nightly: *Soak, Layer 1* | Layer 1 at every event of 3,000 B0 games, checked against the truth and by replaying other deals |
 | Nightly: *Evaluation and soak, B1* | B1 at four memory settings against B0, against full-memory B1 and against itself, 200 seeds each; every R.9 check, and every call B1 proved right ([agents.md](agents.md)) |
+| Nightly: *Statistical smoke tests* | 3,000 B0 games: the first caller's seat and the winning team uniform by chi-square (`pytest -m statistical`, [symmetry.md](symmetry.md)) |
 
 ## 5. When a test fails
 
