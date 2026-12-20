@@ -2272,3 +2272,25 @@ holds (docs/symmetry.md):
 Alternatives: keeping the maps in the tests (A3 would need them again); testing seat maps by
 whole-game frequencies alone (a smoke test, kept as the nightly chi-square check, but no
 proof). Decided by the primary researcher.
+
+**D153 · 2026-12-20 · What the rules alone predict about hands, exactly, two ways (C3, X1).**
+`fish_research.baselines` computes, as exact fractions, what the rules predict before anyone
+plays well or badly; `fish_research.baselines_gf` derives the same counts from generating
+functions, independently (docs/baselines.md):
+1. **The model.** The deal is uniform (R.1.4). Deal-time figures condition on nothing or on
+   the observer's own hand; mid-game figures on that hand and the public hand sizes alone, so
+   they ignore the history and are the floor Layer 1 and B2 improve on. Choices are uniform
+   among legal ones, as B0 makes them. Each figure states what it conditions on.
+2. **The ask-direction null.** A random legal asker names a set with chance proportional to
+   6 − h, so it leans toward sets it holds fewer of: at the first ask the named set holds
+   1.402 of its cards on average, against 1.495 for a uniform choice of askable set and 1.755
+   for RQ2's hand-count policy. "People ask for sets they hold more of" is measured against
+   1.402, or per ask against `ask_null`. This is exploratory context: RQ2's registered model
+   and test stay as D143 froze them.
+3. **Checks.** Every count is checked exactly by brute force on small decks and against X1;
+   the deal and B0 are checked against them nightly under the `statistical` marker, at 0.001
+   each, as smoke tests. X1 sums over roots of unity modulo the prime 2^64 − 2^32 + 1, not in
+   floating point, which cannot give Fish's counts exactly.
+Alternatives: simulation alone (approximate, and could not check the engine against itself);
+floating-point roots of unity for X1 (wrong by several units at Fish's size). Decided by the
+primary researcher.

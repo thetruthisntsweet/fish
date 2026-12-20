@@ -105,6 +105,8 @@ questions answered on the frozen corpus. Changes are listed in the [changelog](C
   counts
 - [Symmetry](docs/symmetry.md): the relabellings of cards and seats the rules cannot tell
   apart, how exactly each holds, and where B1 is not symmetric
+- [Baselines](docs/baselines.md): what the rules alone predict about hands, in exact
+  fractions, and the null for which sets a random asker names
 - [Examples](examples/README.md): four short scripts that run after `pip install`
 - [Determinism](docs/determinism.md): the random-number scheme behind every recorded game,
   and the frozen encodings of actions, records, views and observations
