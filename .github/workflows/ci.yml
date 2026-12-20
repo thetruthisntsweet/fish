@@ -55,7 +55,7 @@ jobs:
   python:
     name: Python tests + coverage + migrations
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30 # A1's symmetry tests added about a minute and a quarter (docs/testing.md §2)
     services:
       postgres:
         image: postgres:17 # same major version as infra/docker-compose.yml
@@ -91,7 +91,7 @@ jobs:
   determinism:
     name: Determinism (vectors, hash seeds)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25 # the game packages run twice, A1's symmetry tests included
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.3.0 # setup-uv publishes no short major tag (v10)
