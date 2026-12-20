@@ -2201,7 +2201,7 @@ against 460). Coverage and false equivalence passed everywhere. Dr. Hany decided
    shape-1.5 cells are named in advance as known to be marginal: they are measured and
    reported, not judged (`fish_research.ss1x.report.REPORTED_ONLY`). Option 1 is confirmed if
    it fails no criterion in the other ten cells; otherwise the question returns to Dr. Hany.
-Alternatives: Imbens-Kolesar degrees of freedom with an estimated within-cluster correlation;
+Alternatives: Imbens-Kolesár degrees of freedom with an estimated within-cluster correlation;
 a wild cluster bootstrap; tying the claim to the cohort's measured participation shape and rho.
 Each would have been a further change after seeing results, and the first two another round of
 batches.
@@ -2214,7 +2214,7 @@ cell), option 1 is exact at rho = 0 for every shape, and its excess grows with t
 within-player correlation: H2c 0.055 to 0.057 at shape 1.0 and 0.058 to 0.061 at shape 1.5,
 H1a 0.057 to 0.059 at rho 0.2. Its Bell-McCaffrey degrees of freedom assume independent errors
 and do not change with rho. Dr. Hany decided:
-1. **Option 3 is tested: CR2 with Imbens-Kolesar degrees of freedom**, whose working model has
+1. **Option 3 is tested: CR2 with Imbens-Kolesár degrees of freedom**, whose working model has
    correlation within players and within games, each estimated from the test's own residuals
    (`fish_research.confirmatory.twoway`, `dof="imbens-kolesar"`). The variance is option 1's; at
    estimated correlations of zero the degrees of freedom are option 1's.
@@ -2238,7 +2238,7 @@ and failed validation batch 3 in one cell: H1a at shape 1.5, rho 0.02, 0.05775 a
 whichever of options 1 and 3 has the lower pooled excess. Pooled over all their independent
 roots, option 1's is 0.0100 (H2c at 1.5 / 0.2, 0.0600 over six roots) and option 3's 0.0034
 (H2a at 1.5 / 0, 0.0534 over five). So the cohort's two-way tests, and RQ1's 90% equivalence
-intervals, use CR2 with the t reference on Imbens-Kolesar degrees of freedom whose working model
+intervals, use CR2 with the t reference on Imbens-Kolesár degrees of freedom whose working model
 has within-player and within-game correlation estimated from each test's residuals. Its excess,
 at most 0.0034 in any cell of the grid, is disclosed as a limitation, and validation batch 3's
 failed criterion as a deviation. The SS1 extension is closed and the procedure changes no
@@ -2294,3 +2294,24 @@ functions, independently (docs/baselines.md):
 Alternatives: simulation alone (approximate, and could not check the engine against itself);
 floating-point roots of unity for X1 (wrong by several units at Fish's size). Decided by the
 primary researcher.
+
+**D154 · 2026-12-20 · L1: Layer 1's possible holders scaled to the hand sizes (L1, K1, R3).**
+`fish_rules.deduce.scale` turns a Layer 1 deduction into probabilities by Sinkhorn–Knopp
+scaling, and `fish_research.l1score` scores it against the floor on RQ1's cards
+(docs/l1.md):
+1. **The model.** The one table with Layer 1's zeros, rows summing to 1, columns summing to
+   the hand sizes now (R.2.2), and the form a(card) · b(seat) on the allowed entries. It is the
+   maximum-entropy table under those constraints (K1). It uses no joint knowledge (R.3.2's
+   "held one of these", one seat per card), so it sits between the floor and B2.
+2. **The stopping rule.** Stop straight after a row step once every column sum is within
+   10⁻⁹ of its target; raise after 10,000 passes. The scaling converges on every table Layer 1
+   gives, because Layer 1's exactness supplies a table with the sums that is positive on every
+   allowed entry (R3); the most any position needed in the scoring run was 142 passes.
+3. **The result.** In bot games with memory L1 beats the floor by 0.029 to 0.036 bits per card
+   (95% intervals within ±0.001), growing through the game. With no memory it can lose, since
+   it overweights seats that have gained cards in public.
+4. **Its standing.** Exploratory context for RQ1. RQ1's registered comparison (B2 − B3) and
+   everything D143 froze are unchanged; the comparison with B2 follows T5.3.
+Alternatives: the floor's equal weights (ignore the hand sizes); B2's exact marginals (need
+T5.3, and are not the cheap middle step); a fixed number of passes (no guarantee the sums
+hold). Decided by the primary researcher.

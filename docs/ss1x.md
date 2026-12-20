@@ -303,7 +303,7 @@ recomputed every figure from the raw files and regenerated four stored replicati
 ## 8. Option 3 (D150)
 
 Option 1's excess grows with the within-player correlation, because its Bell-McCaffrey degrees
-of freedom assume independent errors (§7.3). Option 3 keeps CR2 and takes Imbens and Kolesar's
+of freedom assume independent errors (§7.3). Option 3 keeps CR2 and takes Imbens and Kolesár's
 degrees of freedom instead, whose working model has correlation within players and within
 games, each estimated from the test's own residuals (`dof="imbens-kolesar"`). The closed form
 is checked against dense-matrix computations in `tests/test_confirmatory_small_sample.py`.
@@ -410,7 +410,7 @@ option's independent roots (`docs/ss1x-pooled-excess.json`):
 | Option 1 | 6 | 24,000 | H2c at 1.5 / 0.2: 0.0600 (95% CI 0.057 to 0.063) | 0.0100 |
 | Option 3 | 5 | 20,000 | H2a at 1.5 / 0: 0.0534 (95% CI 0.050 to 0.057) | 0.0034 |
 
-**The procedure is option 3** (D151): CR2 with the t reference on Imbens-Kolesar degrees of
+**The procedure is option 3** (D151): CR2 with the t reference on Imbens-Kolesár degrees of
 freedom whose working model has within-player and within-game correlation estimated from each
 test's residuals (`fish_research.confirmatory.procedure`). Its remaining excess is disclosed as
 a limitation: across five independent roots, no cell's complete-null Type I error exceeds

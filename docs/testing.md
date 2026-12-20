@@ -38,9 +38,10 @@ Tests that play whole games take a share of the profile's examples, so the suite
 | a tenth (`// 10`) | R.9 over whole games, the environment's mechanics, log-to-replay, PettingZoo conformance | 10 / 100 / 5,000 games |
 | a twentieth (`// 20`) | the website state machine (up to 300 actions per run) | 10 / 50 / 2,500 runs |
 | a fortieth (`// 40`) | per-seat sweeps: legal indices, views, view data, leaks, observations (every seat at every step) | 10 / 25 / 1,250 games |
-| a tenth, between 100 and 1,000 | A1's symmetry tests over positions (`test_symmetry*.py` in fish-rules): each example plays a game to its cut | 100 / 100 / 1,000 positions |
+| a tenth, between 100 and 1,000 | A1's symmetry tests over positions (`test_symmetry*.py` in fish-rules) and L1's (`test_deduce_scale.py`): each example plays a game to its cut | 100 / 100 / 1,000 positions |
 | a twentieth, between 10 and 100 | A1's whole games under card maps | 10 / 50 / 100 games |
 | a fiftieth, between 20 and 200 | A1's B1 tests (`test_symmetry_b1.py`): B1 deduces at every step to its decision | 20 / 20 / 200 decisions |
+| a fiftieth, between 20 and 200 | R3's average of deals (`test_deduce_scale_theory.py`): a max-flow for every allowed entry; its K1 and two-pass tests take five times as many | 20 / 20 / 200 positions |
 
 Every other property test uses the profile's full count. Whole-game tests set
 `deadline=None`, since a long game is not a slow example.
@@ -152,6 +153,11 @@ symmetric. Each was checked against planted asymmetries ([symmetry.md](symmetry.
 on small decks, and `test_baselines_gf.py` against a second derivation from generating
 functions; `test_baselines_statistical.py` checks the deal and B0's asks against them
 ([baselines.md](baselines.md)).
+
+**L1.** `test_deduce_scale.py` checks that L1's table keeps Layer 1's zeros, meets the sums
+and has the product form, which together fix it; `test_deduce_scale_theory.py` checks K1 and
+R3 on Layer 1's tables; `test_l1score.py` checks that the floor it scores against is RQ1's,
+card for card ([l1.md](l1.md)).
 
 **Installing.** `scripts/check_install.py` builds the three published packages, checks them
 with `twine check`, installs the wheels into an empty environment outside the repository

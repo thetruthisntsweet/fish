@@ -31,6 +31,12 @@ name: a change to one is never silent, and is always listed here.
   numbers. Card maps are exact symmetries of the rules for a fixed seed, and the 18 seat maps
   over random seeds. No rule changes.
 
+- L1, Layer 1's possible holders scaled to the hand sizes (`fish_rules.deduce.scale`,
+  [docs/l1.md](docs/l1.md), D154): `scale(holders, sizes)` and `belief(view, deduction)` give
+  a `Belief`, each card's probability of being with each seat, with Layer 1's zeros, every
+  seat's probabilities summing to its hand size, and the number of passes the scaling took;
+  `ScalingError` for holders and sizes no table fits. No rule changes.
+
 ### fish-agents
 
 - The website bots' waits (`fish_agents.delays`, [docs/agents.md](docs/agents.md)): delay
