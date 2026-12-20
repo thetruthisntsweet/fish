@@ -118,6 +118,12 @@ forbidden_modules = [
 ]
 
 [[tool.importlinter.contracts]]
+name = "X1's generating functions never use C3's counts, so the two derivations stay independent"
+type = "forbidden"
+source_modules = ["fish_research.baselines_gf"]
+forbidden_modules = ["fish_research.baselines"]
+
+[[tool.importlinter.contracts]]
 name = "The relabelling maps never reach the engine, priority or playout, even indirectly (A1)"
 type = "forbidden"
 source_modules = ["fish_rules.symmetry"]
