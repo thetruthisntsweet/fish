@@ -117,6 +117,12 @@ forbidden_modules = [
 ]
 
 [[tool.importlinter.contracts]]
+name = "The relabelling maps never reach the engine, priority or playout, even indirectly (A1)"
+type = "forbidden"
+source_modules = ["fish_rules.symmetry"]
+forbidden_modules = ["fish_rules.engine", "fish_rules.priority", "fish_rules.playout"]
+
+[[tool.importlinter.contracts]]
 name = "fish-env never imports the server or research packages"
 type = "forbidden"
 source_modules = ["fish_env"]
