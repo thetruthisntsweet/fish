@@ -2243,3 +2243,32 @@ has within-player and within-game correlation estimated from each test's residua
 at most 0.0034 in any cell of the grid, is disclosed as a limitation, and validation batch 3's
 failed criterion as a deviation. The SS1 extension is closed and the procedure changes no
 further. Decided by the rule; recorded by the primary researcher.
+
+**D152 · 2026-12-19 · The rules' symmetries: every card map exactly, 18 seat maps over seeds
+(A1).**
+`fish_rules.symmetry` relabels every object the code passes around, and the tests record what
+holds (docs/symmetry.md):
+1. **Card maps**, every shuffle of the sets and of the cards within each (S₆ ≀ S₉), are exact
+   symmetries for a fixed seed: the rules ask only which set a card is in and who holds it,
+   and after the deal the draws pick only seats. Steps, views, Layer 1 and whole games relabel
+   exactly, from a relabelled start.
+2. **Seat maps** are symmetries only if they keep teams together (R.1.1) and commute with the
+   clockwise step of call priority (R.8.1): the 18 of ℤ₃ ≀ ℤ₂. They hold over random seeds,
+   not for a fixed one. Every step no draw decides is exact; each draw's outcomes are equally
+   likely as their images; and the code around each draw is exact with its outcome injected.
+   So, treating the seeded streams as independent uniform sources (an assumption, not a
+   guarantee of determinism.md), a history and its image are equally likely under any policy
+   that is seat-equivariant in distribution, B0 among them. A history here is the sequence of
+   states, the order of a window's answers and of a vote's ballots forgotten. The other 54
+   team-preserving maps break priority, and the rest split a team.
+3. **B1** (b1-v1, frozen) is exact where its best option is unique, equivariant in
+   distribution through its uniform tie-break, and not equivariant where it assigns a set it
+   cannot fully place, from Layer 1's example deal and the lowest-numbered teammate. That
+   touches at most about 1 decision in 13,000 in environment games (scripts/b1_guesses.py),
+   more possibly on the website, where a bot can take over a call it did not choose.
+4. The module lives in fish-rules for A3's canonical forms and relabelled training. Relabelled
+   copies of human games wait on their own checks: card copies on A2, seat copies on a check
+   A2 does not cover. No rule changes.
+Alternatives: keeping the maps in the tests (A3 would need them again); testing seat maps by
+whole-game frequencies alone (a smoke test, kept as the nightly chi-square check, but no
+proof). Decided by the primary researcher.

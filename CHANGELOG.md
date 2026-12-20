@@ -23,6 +23,14 @@ name: a change to one is never silent, and is always listed here.
 - Its `game` also carries `bot_delays`, the version of the bots' delay table the game was
   played with (`GameInfo.bot_delays`), so a game's bot waits follow from its seed and it.
 
+- Relabelling cards and seats (`fish_rules.symmetry`, [docs/symmetry.md](docs/symmetry.md),
+  D152): `CardMap` (any shuffle of the sets and of the cards within each) and `SeatMap` (one
+  of the 18 `SEAT_MAPS` that keep teams together and call priority's order), each with
+  `identity`, `compose`, `inverse`, and `map`, which relabels cards, seats, teams, actions,
+  records, states, views and Layer 1's constraints and deductions; `map_index` relabels action
+  numbers. Card maps are exact symmetries of the rules for a fixed seed, and the 18 seat maps
+  over random seeds. No rule changes.
+
 ### fish-agents
 
 - The website bots' waits (`fish_agents.delays`, [docs/agents.md](docs/agents.md)): delay
