@@ -13,6 +13,12 @@ sizes add, and nothing else.
 cards are scored does not change, since whether a card's place is public does not depend on
 any one seat's memory.
 
+**Seats that gained cards.** ``gainers_game`` measures one way L1 can lose: with no memory,
+a seat's deduction cannot tell the cards a seat was dealt from the cards it gained by asking,
+but every gained card has moved in public, so it is never scored. For each stage it sums,
+over the scored cards, the probability L1 and the floor put on seats (other than the scorer)
+that have gained cards, beside how often such a seat really holds the card.
+
 **Stages.** Each decision point is put in a stage by how many cards are in play there (all
 54 at the deal), so a reader can see where the hand sizes start to matter: hand sizes differ
 only after cards change hands.
@@ -137,6 +143,80 @@ def score_game(
     for t in stages:
         total = total + t
     return GameScore(total, tuple(stages), tuple(sorted(passes.items())))
+
+
+@dataclass(frozen=True, slots=True)
+class GainerMass:
+    """Summed over scored cards: the probability L1 and the floor put on seats that have
+    gained cards, how many such cards those seats really hold, and the number of cards."""
+
+    l1: float = 0.0
+    floor: float = 0.0
+    actual: int = 0
+    cards: int = 0
+
+    def __add__(self, other: GainerMass) -> GainerMass:
+        return GainerMass(
+            self.l1 + other.l1,
+            self.floor + other.floor,
+            self.actual + other.actual,
+            self.cards + other.cards,
+        )
+
+
+def gainer_mass(
+    state: State,
+    last: Event | None,
+    events: Sequence[Event],
+    dealt: Mapping[int, int],
+    remembered: int | None = 0,
+) -> GainerMass:
+    """At one decision point, over every seat's scored cards (as ``score_position`` scores
+    them): the mass L1 and the floor put on other seats holding cards they were not dealt."""
+    public = deduce(project(state, 0, last), events, use_hand=False)
+    holder = {card: seat for seat, hand in enumerate(state.hands) for card in hand}
+    hidden = [card for card in sorted(holder) if public.known(card) is None]
+    gained = {seat for seat, hand in enumerate(state.hands) if any(dealt[c] != seat for c in hand)}
+    total = GainerMass()
+    for seat in SEATS:
+        view = project(state, seat, last)
+        mine = deduce(view, _recent(events, remembered))
+        scaled = belief(view, mine)
+        others = [t for t in sorted(gained) if t != seat]
+        for card in hidden:
+            if holder[card] != seat:
+                possible = mine.possible(card)
+                total = total + GainerMass(
+                    sum(scaled.p(card, t) for t in others),
+                    sum(1 / len(possible) for t in others if t in possible),
+                    int(holder[card] in others),
+                    1,
+                )
+    return total
+
+
+def gainers_game(seed: int, remembered: int | None = 0) -> tuple[GainerMass, ...]:
+    """``gainer_mass`` by stage over a B0 game from ``seed``, every seat remembering
+    ``remembered`` events (none by default)."""
+    actions = cast("list[Mapping[str, object]]", play_game([B0()] * 6, seed)["actions"])
+    state, last = new_game(seed), None
+    dealt = {card: seat for seat, hand in enumerate(state.hands) for card in hand}
+    events: list[Event] = []
+    stages = [GainerMass() for _ in STAGES]
+
+    def add() -> None:
+        stage = _stage(len(holder_cards(state)))
+        stages[stage] = stages[stage] + gainer_mass(state, last, events, dealt, remembered)
+
+    add()
+    for data in actions:
+        state, records = apply(state, action_from_data(data))
+        last = latest_event(records, last)
+        produced = [r for r in records if isinstance(r, AskEvent | CallEvent | ChoiceEvent)]
+        if produced:
+            events += produced
+            add()
+    return tuple(stages)
 
 
 def play_and_score(bot: Bot, memory: MemorySetting, seed: int) -> GameScore:

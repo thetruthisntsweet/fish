@@ -7,6 +7,8 @@
   which cards are scored.
 - The stages add up to the total, the pooled figures are ratios of totals, and the script's
   numbers do not depend on how many processes it uses.
+- The measure of mass on seats that have gained cards is a share, and zero at the deal.
+- The slowest position of the scoring run is kept as a case.
 """
 
 import importlib.util
@@ -23,8 +25,11 @@ from fish_agents.memory import FULL
 from fish_agents.play import play_game
 from fish_research.l1score import (
     STAGES,
+    GainerMass,
     GameScore,
     Totals,
+    gainer_mass,
+    gainers_game,
     play_and_score,
     quantile,
     score_game,
@@ -32,10 +37,12 @@ from fish_research.l1score import (
     summarize,
 )
 from fish_rules.codec import action_from_data
+from fish_rules.deduce.scale import belief
+from fish_rules.deduce.solve import deduce
 from fish_rules.engine import apply
 from fish_rules.events import AskEvent, CallEvent, ChoiceEvent, Event
 from fish_rules.state import State, new_game
-from fish_rules.view import latest_event
+from fish_rules.view import latest_event, project
 from fish_server import mde
 
 SCRIPT = Path(__file__).parents[3] / "scripts" / "l1_score.py"
@@ -175,3 +182,59 @@ def test_the_script_does_not_depend_on_the_number_of_workers(
     assert first["runs"]["B0"] == second["runs"]["B0"]
     assert set(first["runs"]) == {"B0", "B1, full memory", "B1, no memory"}
     assert set(second["runs"]) == {"B0"}
+
+
+def test_nobody_has_gained_cards_at_the_deal() -> None:
+    state = new_game(2026)
+    dealt = {card: seat for seat, hand in enumerate(state.hands) for card in hand}
+    mass = gainer_mass(state, None, [], dealt)
+    assert mass == GainerMass(0.0, 0.0, 0, 270)
+
+
+def test_mass_on_seats_that_gained_cards_is_a_share() -> None:
+    stages = gainers_game(15)
+    assert stages[0].cards > 0
+    for g in stages:
+        assert 0 <= g.actual <= g.cards
+        assert -1e-9 <= g.l1 <= g.cards + 1e-9
+        assert -1e-9 <= g.floor <= g.cards + 1e-9
+    later = stages[1] + stages[2]
+    assert later.actual > 0
+
+
+def test_the_script_reports_progress_and_seats_that_gained_cards(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    out = tmp_path / "gainers.json"
+    args = ["--b0", "0", "--b1", "0", "--b1-none", "0", "--gainers", "3", "--first-seed", "15"]
+    assert load_script().main([*args, "--workers", "1", "--json", str(out)]) == 0
+    captured = capsys.readouterr()
+    assert "Gainers: 3 of 3 games" in captured.err
+    assert "| 54-37 in play |" in captured.out
+    data = json.loads(out.read_text(encoding="utf-8"))
+    assert data["runs"] == {}
+    assert data["gainers"]["games"] == 3
+    assert len(data["gainers"]["stages"]) == len(STAGES)
+
+
+SLOWEST = (1_000_672, 434, 0, 142)
+"""The slowest position in the 2,000 B0 games of L1's scoring run (scripts/l1_score.py, seeds
+1,000,000 on): game seed, actions played, seat, and the passes the scaling took there."""
+
+
+def test_the_slowest_position_of_the_scoring_run() -> None:
+    """Kept as a case: the scaling still takes 142 passes there, far inside its guard of
+    10,000, and its result still meets the sums."""
+    seed, played, seat, passes = SLOWEST
+    actions = cast("list[dict[str, object]]", play_game([B0()] * 6, seed)["actions"])
+    state, last = new_game(seed), None
+    events: list[Event] = []
+    for data in actions[:played]:
+        state, records = apply(state, action_from_data(data))
+        last = latest_event(records, last)
+        events += [r for r in records if isinstance(r, AskEvent | CallEvent | ChoiceEvent)]
+    view = project(state, seat, last)
+    b = belief(view, deduce(view, events))
+    assert b.passes == passes
+    for s in range(6):
+        assert abs(sum(b.p(c, s) for c in range(54)) - view.hand_sizes[s]) <= 1e-9
