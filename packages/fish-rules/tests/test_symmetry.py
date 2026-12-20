@@ -13,7 +13,7 @@ from itertools import permutations
 from typing import get_args
 
 import pytest
-from hypothesis import example, given
+from hypothesis import example, given, settings
 from hypothesis import strategies as st
 
 from fish_rules.action_index import NUM_ACTIONS, legal_indices
@@ -37,6 +37,12 @@ from fish_rules.symmetry import SEAT_MAPS, CardMap, SeatMap
 from fish_rules.view import PlayerView, latest_event, project
 
 U64 = st.integers(0, 2**64 - 1)
+
+PROFILE: int = int(settings().max_examples)  # pyright: ignore[reportUnknownMemberType, reportUnknownArgumentType]
+EXAMPLES: int = min(1_000, max(100, PROFILE // 10))
+"""Each example plays a game up to its cut, so the property tests over positions take a tenth
+of the profile's examples, between 100 and 1,000: 100 locally and in CI, 1,000 nightly
+(docs/testing.md §2)."""
 
 
 @st.composite
@@ -190,6 +196,7 @@ def test_seat_maps_move_teams_with_their_seats(g: SeatMap, h: SeatMap) -> None:
 
 
 @given(positions, card_maps(), seat_maps)
+@settings(max_examples=EXAMPLES)
 def test_every_object_round_trips(p: Position, c: CardMap, s: SeatMap) -> None:
     for g in (c, s):
         for obj, set_id in p.objects():
@@ -212,6 +219,7 @@ def test_a_whole_game_with_every_record_round_trips_under_every_seat_map() -> No
 
 
 @given(positions, card_maps(), card_maps(), seat_maps, seat_maps)
+@settings(max_examples=EXAMPLES)
 def test_every_object_composes(
     p: Position, c1: CardMap, c2: CardMap, s1: SeatMap, s2: SeatMap
 ) -> None:
@@ -224,6 +232,7 @@ def test_every_object_composes(
 
 
 @given(positions, card_maps(), seat_maps)
+@settings(max_examples=EXAMPLES)
 def test_card_and_seat_maps_commute(p: Position, c: CardMap, s: SeatMap) -> None:
     for obj, set_id in p.objects():
         cs = _map(c, _map(s, obj, set_id), set_id)
@@ -232,6 +241,7 @@ def test_card_and_seat_maps_commute(p: Position, c: CardMap, s: SeatMap) -> None
 
 
 @given(positions, card_maps(), seat_maps)
+@settings(max_examples=EXAMPLES)
 def test_relabelled_states_stay_well_formed(p: Position, c: CardMap, s: SeatMap) -> None:
     for g in (c, s):
         for state in p.states:
@@ -246,6 +256,7 @@ def test_relabelled_states_stay_well_formed(p: Position, c: CardMap, s: SeatMap)
 
 
 @given(positions, card_maps(), seat_maps)
+@settings(max_examples=EXAMPLES)
 def test_relabelled_constraints_keep_their_order(p: Position, c: CardMap, s: SeatMap) -> None:
     for g in (c, s):
         for d in p.deductions:
@@ -260,6 +271,12 @@ def test_relabelled_constraints_keep_their_order(p: Position, c: CardMap, s: Sea
 
 
 @given(positions, card_maps(), seat_maps)
+@settings(max_examples=EXAMPLES)
+@example(  # game (0, 1) in its first assignment, so an assignment's number is always relabelled
+    _position(0, 1, 71, False),
+    CardMap((1, 2, 3, 4, 5, 6, 7, 8, 0), [(1, 2, 3, 4, 5, 0)] * 9),
+    SeatMap(SEAT_MAPS[-1]),
+)
 def test_action_numbers_relabel_through_decode_and_encode(
     p: Position, c: CardMap, s: SeatMap
 ) -> None:
@@ -322,6 +339,7 @@ def _holder(state: State, card: int) -> int | None:
 
 
 @given(positions, card_maps(), seat_maps)
+@settings(max_examples=EXAMPLES)
 @example(
     _position(0, 1, 74, False),
     CardMap((1, 2, 3, 4, 5, 6, 7, 8, 0), [(1, 2, 3, 4, 5, 0)] * 9),
@@ -367,6 +385,7 @@ def test_states_relabel_field_by_field(p: Position, c: CardMap, s: SeatMap) -> N
 
 
 @given(positions, card_maps(), seat_maps)
+@settings(max_examples=EXAMPLES)
 @example(
     _position(0, 1, 74, False),
     CardMap((1, 2, 3, 4, 5, 6, 7, 8, 0), [(1, 2, 3, 4, 5, 0)] * 9),
@@ -401,6 +420,7 @@ def test_views_relabel_field_by_field(p: Position, c: CardMap, s: SeatMap) -> No
 
 
 @given(positions, card_maps(), seat_maps)
+@settings(max_examples=EXAMPLES)
 @example(
     _position(0, 1, 74, False),
     CardMap((1, 2, 3, 4, 5, 6, 7, 8, 0), [(1, 2, 3, 4, 5, 0)] * 9),
