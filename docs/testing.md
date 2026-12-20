@@ -163,6 +163,10 @@ card for card ([l1.md](l1.md)).
 lemma against Layer 1, that proof lengths are the fewest events, and the chain on games of the
 chain itself ([dy1.md](dy1.md)).
 
+**N1.** `test_n1.py` checks the bound's closed forms, Pinsker and the accuracy gap on random
+distributions, and the identity between L1's gain over the floor and its KL on real games
+([framing.md](framing.md) §4–§5).
+
 **Installing.** `scripts/check_install.py` builds the three published packages, checks them
 with `twine check`, installs the wheels into an empty environment outside the repository
 (everything else from PyPI, as for a user), checks each package imports from there at its
