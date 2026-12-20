@@ -107,6 +107,8 @@ questions answered on the frozen corpus. Changes are listed in the [changelog](C
   apart, how exactly each holds, and where B1 is not symmetric
 - [Baselines](docs/baselines.md): what the rules alone predict about hands, in exact
   fractions, and the null for which sets a random asker names
+- [L1](docs/l1.md): Layer 1 scaled to the hand sizes, why it is the maximum-entropy belief,
+  why the scaling stops, and what the hand sizes are worth against the floor
 - [Examples](examples/README.md): four short scripts that run after `pip install`
 - [Determinism](docs/determinism.md): the random-number scheme behind every recorded game,
   and the frozen encodings of actions, records, views and observations
