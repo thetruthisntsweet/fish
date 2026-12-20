@@ -159,6 +159,10 @@ and has the product form, which together fix it; `test_deduce_scale_theory.py` c
 R3 on Layer 1's tables; `test_l1score.py` checks that the floor it scores against is RQ1's,
 card for card ([l1.md](l1.md)).
 
+**DY1.** `test_dy1.py` checks the lock on constructed positions and real B1 games, Claim A's
+lemma against Layer 1, that proof lengths are the fewest events, and the chain on games of the
+chain itself ([dy1.md](dy1.md)).
+
 **Installing.** `scripts/check_install.py` builds the three published packages, checks them
 with `twine check`, installs the wheels into an empty environment outside the repository
 (everything else from PyPI, as for a user), checks each package imports from there at its

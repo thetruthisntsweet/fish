@@ -109,6 +109,8 @@ questions answered on the frozen corpus. Changes are listed in the [changelog](C
   fractions, and the null for which sets a random asker names
 - [L1](docs/l1.md): Layer 1 scaled to the hand sizes, why it is the maximum-entropy belief,
   why the scaling stops, and what the hand sizes are worth against the floor
+- [DY1](docs/dy1.md): why six B1s need memory to finish, the two ways games stall, and the
+  proof that a locked game with no memory never ends
 - [Examples](examples/README.md): four short scripts that run after `pip install`
 - [Determinism](docs/determinism.md): the random-number scheme behind every recorded game,
   and the frozen encodings of actions, records, views and observations

@@ -2315,3 +2315,24 @@ scaling, and `fish_research.l1score` scores it against the floor on RQ1's cards
 Alternatives: the floor's equal weights (ignore the hand sizes); B2's exact marginals (need
 T5.3, and are not the cheap middle step); a fixed number of passes (no guarantee the sums
 hold). Decided by the primary researcher.
+
+**D155 · 2026-12-20 · DY1: why B1 needs memory to finish.**
+`fish_research.dy1` describes a B1 game by what can end it, and `scripts/dy1.py` measures six
+B1s at 12 memory settings, 500 games each (docs/dy1.md):
+1. **Two ways to stall.** A game is locked when every open set is held by one team, split
+   between teammates: every ask then fails, so a locked game stays locked and finishes only if
+   its sets are proved. A game that has not locked can churn: cards keep moving and nobody
+   remembers where. A game finishes before it locks, or by proving locked sets after.
+2. **Claim A.** With no memory a seat knows an unseen card's holder only when one other seat
+   holds cards, so a locked game with both teams holding cards never finishes. Proved, checked
+   against Layer 1, and seen in all 199 no-memory games that locked.
+3. **Claim B.** With memory, misses place cards. A proof made in a lock rests on a median of 84
+   events with full memory, so the rate of escaping a lock rises steeply with k; from last-24
+   every game finishes. A chain with one proof rate per locked set predicts the locked games
+   that finish from last-6 up, and too few below.
+4. **Not monotone.** Last-2 finishes 90 of 500, against 263 at last-1 and 167 at last-3; the
+   dip is in games that never lock, and its cause in B1's ask rule is left open. B1 stays as
+   it is (D85).
+Alternatives: a chain on full public states (far too large, and the stalls live in a small
+summary); reporting finish rates without the routes (T6.7 would have numbers without a reason).
+Decided by the primary researcher.
