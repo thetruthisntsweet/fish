@@ -100,7 +100,11 @@ same way. B1 never declares in a window someone else opened.
 six B1s often reach 1,000 asks (R.8.2) and the game is unfinished: in 10 games at each
 setting, all finished at full memory, 5 at last-8, 4 at last-2 and none with no memory.
 Against three B0s it finished and won all 10 at every setting. B1 is frozen as it is (D85):
-it is the agent whose every call is right.
+it is the agent whose every call is right. [dy1.md](dy1.md) explains why memory decides
+whether its games end, from 500 games at each of 12 settings: games stall by locking (every
+open set split within one team, so every ask fails) or by churning, a locked game with no
+memory provably never finishes, and finishing dips at last-2 before every game finishes from
+last-24.
 
 **How B1 plays** (`scripts/eval_b1.py`, 40 seeds per matchup, each seed with B1 as either
 team; every night with 200):
