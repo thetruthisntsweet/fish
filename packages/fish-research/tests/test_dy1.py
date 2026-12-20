@@ -13,6 +13,7 @@
 import importlib.util
 import json
 import math
+import random
 from dataclasses import replace
 from functools import cache
 from pathlib import Path
@@ -28,19 +29,31 @@ from fish_research.dy1 import (
     ASK_LIMIT,
     Call,
     Course,
+    LockStart,
     SetState,
     course,
+    known_without_memory,
+    lock_rate,
     locked,
+    locked_hands,
+    locked_proof_lengths,
     play_course,
+    predicted_finish,
+    proof_length,
+    proves,
+    proves_without_memory,
     set_states,
     summarize,
     wilson,
 )
 from fish_rules.cards import set_cards
 from fish_rules.codec import action_from_data, action_to_data
+from fish_rules.deduce.solve import deduce
 from fish_rules.engine import apply
-from fish_rules.events import Ask, AskEvent
+from fish_rules.events import Ask, AskEvent, CallEvent, ChoiceEvent, Event
+from fish_rules.playout import random_game
 from fish_rules.state import Phase, State, new_game
+from fish_rules.view import latest_event, project
 
 SCRIPT = Path(__file__).parents[3] / "scripts" / "dy1.py"
 SEEDS = (7_000_000, 7_000_001)
@@ -137,7 +150,8 @@ def test_a_courses_counts_add_up() -> None:
         assert c.successes_locked == 0
         assert c.finished or c.asks == ASK_LIMIT
         assert c.since_last_success <= c.asks
-        assert all(call.correct for call in c.calls)  # B1 calls only what it proves
+        # B1 calls only what it proves; a forced run-out call (R.6.2) may be wrong
+        assert all(call.correct for call in c.calls if call.source != "runout")
         assert all(state != "whole" or not c.locked_at_end for _, state in c.end_states)
         if c.locked_at_end:
             assert c.lock_entries >= 1
@@ -168,6 +182,7 @@ def _course(
         seed=0,
         finished=finished,
         asks=asks,
+        hits=asks // 10,
         asks_locked=locked_asks,
         asks_unlocked=asks - locked_asks,
         successes_locked=0,
@@ -176,6 +191,9 @@ def _course(
         since_last_success=locked_asks,
         calls=(Call(asks, False, 0, "turn", True),),
         end_states=end,
+        lock=LockStart(asks - locked_asks, (2, 3), (2, 2)) if locked_asks else None,
+        set_asks_locked=2 * locked_asks,
+        after_miss=(10, 2, 1),
     )
 
 
@@ -193,6 +211,12 @@ def test_summaries() -> None:
     assert summarize([a, b, c]).median_since_last_success == 200
     assert summarize([a]).median_since_last_success is None
     assert (s.calls_locked, s.calls_unlocked, s.wrong_calls) == (0, 4, 0)
+    assert (s.hits, s.asks, s.after_miss) == (310, 3_100, (40, 8, 4))
+    assert (s.locked_games, s.locked_finished) == (2, 0)
+    assert s.rate == 0.0
+    assert s.locked_predicted == 0.0
+    assert summarize([a, c]).rate is None
+    assert summarize([a, c]).locked_predicted is None
     with pytest.raises(ValueError, match="nothing"):
         summarize([])
 
@@ -217,9 +241,211 @@ def test_the_script_does_not_depend_on_the_number_of_workers(
     assert "| last-8 | " in captured.out
     assert "| full | 2 of 2 |" in captured.out
     assert "full: 2 of 2 games" in captured.err
+    assert "| Games that locked |" in captured.out
     assert script.main([*common, "--no-full", "--workers", "2", "--json", str(two)]) == 0
     first = json.loads(one.read_text(encoding="utf-8"))
     second = json.loads(two.read_text(encoding="utf-8"))
     assert first["courses"]["last-8"] == second["courses"]["last-8"]
     assert first["summaries"]["last-8"] == second["summaries"]["last-8"]
     assert set(second["summaries"]) == {"last-8"}
+
+
+def test_the_script_measures_proofs(capsys: pytest.CaptureFixture[str]) -> None:
+    args = ["--games", "0", "--proofs", "1", "--proof-k", "24", "--first-seed", "7000000"]
+    assert load_script().main([*args, "--workers", "1"]) == 0
+    captured = capsys.readouterr()
+    assert "| last-24 |" in captured.out
+    assert "| full |" in captured.out
+    assert "proofs, full: 1 of 1 games" in captured.err
+
+
+# ---------------------------------------------------------------- Claim A
+
+
+def _positions(seeds: range, cuts: tuple[int, ...]) -> list[tuple[State, Event]]:
+    """Positions after the first event, with the latest event (a no-memory view still shows
+    it, R.2.2)."""
+    out: list[tuple[State, Event]] = []
+    for seed in seeds:
+        state, last = new_game(seed), None
+        for i, action in enumerate(random_game(seed, seed + 1)):
+            if i in cuts and last is not None:
+                out.append((state, last))
+            state, records = apply(state, action)
+            last = latest_event(records, last)
+        if last is not None:
+            out.append((state, last))
+    return out
+
+
+LAST = AskEvent(number=0, asker=0, target=3, card=0, success=False)
+"""A latest event for constructed positions, so their views are not taken as the deal."""
+
+
+def test_claim_as_lemma_is_layer_ones_answer_with_no_events() -> None:
+    """With no events a seat knows an unseen card's holder exactly when one other seat holds
+    cards: the lemma and Layer 1 agree on every card, for every seat, at every cut."""
+    agreed = 0
+    for state, last in _positions(range(5), (5, 40, 120, 250, 400)):
+        if state.outcome is not None:
+            continue
+        for seat in range(6):
+            view = project(state, seat, last)
+            d = deduce(view, ())
+            lemma = known_without_memory(view)
+            for set_id in state.sets_in_play():
+                for card in set_cards(set_id):
+                    if card not in view.hand:
+                        assert d.known(card) == lemma.get(card), (seat, card)
+                        agreed += 1
+    assert agreed > 0
+
+
+def test_claim_as_lemma_when_one_other_seat_holds_cards() -> None:
+    state = replace(position({1: [0, 0, 0, 4, 4, 4], 2: [4] * 6}), events=1)
+    view = project(state, 0, LAST)
+    assert known_without_memory(view) == dict.fromkeys([*set_cards(1)[3:], *set_cards(2)], 4)
+    assert proves_without_memory(state, LAST, 0, 2) is False  # with an opponent: not its team's
+    assert proves_without_memory(state, LAST, 4, 2) is True  # held whole
+
+
+def test_claim_a_no_memory_game_that_locks_never_finishes() -> None:
+    """Every no-memory game that locked never finished and made no call once locked, and at
+    the lock no seat, remembering nothing, proves any open set."""
+    checked = 0
+    for seed in SEEDS:
+        c = course(seed, actions_of(NONE, seed))
+        if c.lock is None:
+            continue  # this one churned to the end
+        checked += 1
+        assert not c.finished
+        assert not any(call.locked for call in c.calls)
+        state, last = new_game(seed), None
+        for data in actions_of(NONE, seed):
+            state, records = apply(state, action_from_data(data))
+            last = latest_event(records, last)
+            if locked(state):
+                break
+        assert last is not None
+        for seat in range(6):
+            for set_id in state.sets_in_play():
+                assert not proves_without_memory(state, last, seat, set_id)
+    assert checked > 0
+
+
+def test_a_locked_game_stays_locked() -> None:
+    """Cards move only by hits, and a locked game has none, so it stays locked until it ends."""
+    for memory in (NONE, MemorySetting.last_k(4)):
+        for seed in SEEDS:
+            state, was = new_game(seed), False
+            for data in actions_of(memory, seed):
+                state, _ = apply(state, action_from_data(data))
+                if was:
+                    assert locked_hands(state)
+                was = was or locked(state)
+
+
+# ---------------------------------------------------------------- Claim B
+
+
+def test_proof_length_is_the_fewest_latest_events() -> None:
+    """For the calls made locked in a few full-memory games: the caller proves the set from
+    that many of the latest events, and not from one fewer."""
+    found = 0
+    for seed in range(7_000_000, 7_000_004):
+        state, last = new_game(seed), None
+        events: list[Event] = []
+        for data in actions_of(FULL, seed):
+            before, before_last = state, last
+            state, records = apply(state, action_from_data(data))
+            for r in records:
+                if isinstance(r, CallEvent) and r.source != "runout" and locked(before):
+                    view = project(before, r.caller, before_last)
+                    n = proof_length(view, events, r.set_id)
+                    assert n is not None
+                    assert proves(view, events[len(events) - n :] if n else (), r.set_id)
+                    assert n == 0 or not proves(view, events[len(events) - n + 1 :], r.set_id)
+                    found += 1
+                if isinstance(r, AskEvent | CallEvent | ChoiceEvent):
+                    events.append(r)
+                    last = r
+    assert found > 0
+    assert locked_proof_lengths(FULL, 7_000_001) == [18]  # the one call made locked in these
+
+
+def test_no_proof_from_nothing() -> None:
+    state = replace(position({1: [0, 0, 0, 1, 1, 1], 2: [3, 3, 3, 4, 4, 4]}), events=1)
+    assert proof_length(project(state, 0, LAST), (), 1) is None
+
+
+# ---------------------------------------------------------------- the chain
+
+
+def test_predicted_finish_closed_forms() -> None:
+    lock = LockStart(after_asks=999, need=(1, 3), held=(1, 2))
+    assert math.isclose(predicted_finish(lock, 0.3), 0.3)  # one ask left, one set needed
+    assert predicted_finish(lock, 0.0) == 0.0
+    assert predicted_finish(LockStart(0, (2, 2), (1, 1)), 1.0) == 0.0  # neither holds enough
+    assert predicted_finish(LockStart(0, (0, 5), (0, 3)), 0.0) == 1.0  # nothing needed
+
+
+def _simulate(rate: float, games: int, seed: int) -> list[Course]:
+    """Games of the chain itself: locked at a random ask, each open set proved per ask with
+    chance ``rate``, until some team has its sets or 1,000 asks."""
+    rng = random.Random(seed)
+    out: list[Course] = []
+    for _ in range(games):
+        start = rng.randrange(100, 900)
+        need = (rng.randint(1, 3), rng.randint(1, 3))
+        held = [rng.randint(1, 4), rng.randint(1, 4)]
+        lock = LockStart(start, need, (held[0], held[1]))
+        proved = [0, 0]
+        calls: list[Call] = []
+        exposure = 0
+        asks = start
+        finished = False
+        while asks < ASK_LIMIT and not finished:
+            exposure += held[0] + held[1]
+            asks += 1
+            for team in (0, 1):
+                for _ in range(held[team]):
+                    if rng.random() < rate:
+                        held[team] -= 1
+                        proved[team] += 1
+                        calls.append(Call(asks, True, team, "window", True))
+                if proved[team] >= need[team]:
+                    finished = True
+                    break
+        out.append(
+            Course(
+                0,
+                finished,
+                asks,
+                0,
+                asks - start,
+                start,
+                0,
+                1,
+                not finished,
+                0,
+                tuple(calls),
+                (),
+                lock,
+                exposure,
+                (0, 0, 0),
+            )
+        )
+    return out
+
+
+def test_the_chain_recovers_its_rate_and_predicts_its_finishes() -> None:
+    """On games of the chain itself, the rate estimate is the rate, and the predicted number
+    of finished games is the number that finished, within chance."""
+    for rate in (0.0005, 0.002):
+        games = _simulate(rate, 2_000, 1)
+        estimate = lock_rate(games)
+        assert estimate is not None
+        assert abs(estimate - rate) < 0.15 * rate
+        predicted = sum(predicted_finish(g.lock, rate) for g in games if g.lock is not None)
+        finished = sum(g.finished for g in games)
+        assert abs(finished - predicted) < 4 * math.sqrt(predicted * (1 - predicted / 2_000)) + 1
