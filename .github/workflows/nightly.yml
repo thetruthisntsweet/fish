@@ -35,6 +35,17 @@ jobs:
       - run: uv run pytest packages/fish-env packages/fish-agents
         env:
           HYPOTHESIS_PROFILE: nightly
+  # The statistical smoke tests, which the default run leaves out (pyproject.toml): A1's
+  # chi-square check that 3,000 B0 games treat every seat and team alike (docs/symmetry.md).
+  statistical:
+    name: Statistical smoke tests (A1 seat symmetry over 3,000 B0 games)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.0 # setup-uv publishes no short major tag (v10)
+      - run: uv sync --locked --all-packages
+      - run: uv run pytest -m statistical
   # The website's games at the nightly profile (T3.5): 1,250 whole games each of the table
   # (every website rule) and of the game in progress (people leaving, B1 taking their seats,
   # its waits and presses), each checked and read back as a corpus record; and the wire leak

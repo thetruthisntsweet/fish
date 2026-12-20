@@ -65,11 +65,12 @@ addopts = [
     "--strict-markers",   # a mistyped @pytest.mark name is an error, not silently ignored
     "--strict-config",    # a mistyped setting in this block is an error
     "-ra",                # summary of skipped/failed tests at the end
-    "-m", "not browser",  # browser tests need the built client: `pytest -m browser` (check.sh)
+    "-m", "not browser and not statistical",  # run each with `pytest -m browser` (check.sh) or `-m statistical` (nightly)
     "--ignore-glob=packages/*/prototypes",  # run by hand, never collected (D133)
 ]
 markers = [
     "browser: drives the built web client in Chromium; run after `npm --prefix client run build` with `pytest -m browser`",
+    "statistical: plays thousands of games for a statistical smoke test; run with `pytest -m statistical` (nightly)",
 ]
 xfail_strict = true       # a test marked "expected to fail" that passes counts as a failure
 filterwarnings = ["error"]  # any warning fails the test run
