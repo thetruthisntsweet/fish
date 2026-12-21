@@ -2321,8 +2321,9 @@ hold). Decided by the primary researcher.
 B1s at 12 memory settings, 500 games each (docs/dy1.md):
 1. **Two ways to stall.** A game is locked when every open set is held by one team, split
    between teammates: every ask then fails, so a locked game stays locked and finishes only if
-   its sets are proved. A game that has not locked can churn: cards keep moving and nobody
-   remembers where. A game finishes before it locks, or by proving locked sets after.
+   its sets are proved (nicknamed the Jail House Lock, docs/dy1.md §2). A game that has not
+   locked can churn: cards keep moving and nobody remembers where. A game finishes before it
+   locks, or by proving locked sets after.
 2. **Claim A.** With no memory a seat knows an unseen card's holder only when one other seat
    holds cards, so a locked game with both teams holding cards never finishes. Proved, checked
    against Layer 1, and seen in all 199 no-memory games that locked.
