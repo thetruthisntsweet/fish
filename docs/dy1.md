@@ -50,6 +50,12 @@ call only takes a set out of play, so **a locked game stays locked**: from then 
 change it, and it finishes only if enough of the locked sets are proved before 1,000 asks. In
 the run no ask made while locked ever hit, and no game locked twice.
 
+We call this trap the **Jail House Lock**, after the Stand in *JoJo's Bizarre Adventure: Stone
+Ocean* (Araki) that leaves prisoners trying to escape able to hold only the three newest things
+in memory, each new one pushing out the oldest. That is B1's last-3 memory, and a locked game is
+a prison every player is stuck in until someone remembers enough to prove a set. It is a
+nickname; "the lock" and `locked` stay the terms in the definitions and the code.
+
 **The churn.** A game that has not locked still has sets spread across both teams, and cards
 keep moving. With little memory nobody remembers where they went, so no team gathers a set it
 can prove. With no memory, 280 of the 479 unfinished games were still churning at 1,000 asks.
@@ -58,7 +64,7 @@ From last-3 up almost every unfinished game ended locked.
 So a game finishes by one of two routes: before it locks, or after, by proving locked sets.
 §1's last two columns split the finishes that way.
 
-## 3. With no memory a locked game never finishes (Claim A)
+## 3. With no memory the Jail House Lock never opens (Claim A)
 
 **Lemma.** With no events, Layer 1 sees only the seat's hand, the hand sizes and the scored sets
 (R.2.2): every card the seat does not hold may be with any other seat that holds cards. Any two
@@ -76,7 +82,7 @@ In the run, 199 no-memory games locked and none finished; no call was made in an
 locked. The tests check the lemma against Layer 1 itself on every unseen card, for every seat,
 across positions from random games, and the claim on real no-memory games.
 
-## 4. With memory, misses prove sets (Claim B)
+## 4. With memory, misses prove sets and break out of it (Claim B)
 
 With memory, the failed asks themselves place cards: an ask for card c says the asker lacks c,
 and a miss says the target lacks it too. Enough of them rule every opponent out for every card
