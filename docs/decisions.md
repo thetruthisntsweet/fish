@@ -2355,3 +2355,17 @@ docs/framing.md frames RQ3 and RQ1 for the paper; nothing registered changes:
    whether or not the model is true. The check can refute the assumption, never confirm it.
 Alternatives: leaving RQ3's gap without a game-theoretic reading; reporting N1's bound without
 the check (it would rest on an untested assumption). Decided by the primary researcher.
+
+**D157 · 2026-12-20 · CC1: why exact counting is feasible in Fish.**
+`fish_research.cc1` and docs/cc1.md prove the bounds D133 states for B2's count:
+1. **In general** the count's state, how many cards each seat has received, has at most
+   (n + 1)^(k − 1) values per card for k seats and n cards: polynomial for fixed k. The
+   permanent's #P-hardness needs the seats to grow with the cards.
+2. **For Fish**, an exhaustive search over every vector of hand sizes gives at most 55,252
+   states at a card in the public view, 6,000 in a seat's view with full memory and 11,606 with
+   any memory. All three are reached: the first two at the deal, the third on a constructed
+   table.
+3. **The mask** has at most 6 bits in the public view and 5 in a seat's view, since a seat
+   never has an "at least one" fact of its own; D133's 2^6 is the public view's.
+The cost cited is D133's prototype's; T5.3 adds its own. Alternatives: leaving the bounds to
+the prototype's scratch script (no tests, outside CI). Decided by the primary researcher.

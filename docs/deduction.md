@@ -13,6 +13,8 @@ Later work builds on it:
 | B1 (T5.2) | its policy acts on exact deduction |
 | B2 (T5.3) | it counts exactly the deals that fit Layer 1's constraints, by a dynamic programme over hand sizes, for each card's probabilities and uniform draws (D133) |
 | B3 (T5.5) | its belief is masked by Layer 1, so it puts no weight on impossible places |
+| L1 | its possible holders, scaled so each seat's column adds up to its hand size ([l1.md](l1.md)) |
+| CC1 | why B2's count is small: at most 55,252 hand-size states at a card, proved by search ([cc1.md](cc1.md)) |
 | RQ1 (T6.4) | "Layer 1 only", possible holders equally weighted, is the floor model |
 | RQ2 (T6.5) | certain-miss asks are found exactly, and leakage's alternative hands are drawn from the public view by B2's count |
 | T6.7 | B1 and B2 at full, last-k and no memory |
