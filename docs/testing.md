@@ -167,6 +167,9 @@ chain itself ([dy1.md](dy1.md)).
 distributions, and the identity between L1's gain over the floor and its KL on real games
 ([framing.md](framing.md) §4–§5).
 
+**CC1.** `test_cc1.py` checks the state bounds against brute force on small cases, that each
+of Fish's three bounds is reached, and that real positions stay within them ([cc1.md](cc1.md)).
+
 **Installing.** `scripts/check_install.py` builds the three published packages, checks them
 with `twine check`, installs the wheels into an empty environment outside the repository
 (everything else from PyPI, as for a user), checks each package imports from there at its

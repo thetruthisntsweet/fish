@@ -113,6 +113,8 @@ questions answered on the frozen corpus. Changes are listed in the [changelog](C
   proof that a locked game with no memory never ends
 - [Framing](docs/framing.md): which game Fish is, what RQ3's cross-play gap measures, and
   what a gain in bits per card can buy
+- [CC1](docs/cc1.md): why counting the deals exactly is feasible, with the state bounds proved
+  by search
 - [Examples](examples/README.md): four short scripts that run after `pip install`
 - [Determinism](docs/determinism.md): the random-number scheme behind every recorded game,
   and the frozen encodings of actions, records, views and observations
