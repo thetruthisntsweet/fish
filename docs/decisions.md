@@ -2336,3 +2336,22 @@ B1s at 12 memory settings, 500 games each (docs/dy1.md):
 Alternatives: a chain on full public states (far too large, and the stalls live in a small
 summary); reporting finish rates without the routes (T6.7 would have numbers without a reason).
 Decided by the primary researcher.
+
+**D156 · 2026-12-20 · GT1 and N1: which game Fish is, and what a gain in bits buys.**
+docs/framing.md frames RQ3 and RQ1 for the paper; nothing registered changes:
+1. **GT1.** Fish is a two-team zero-sum game in extensive form, with chance, imperfect
+   information and no private channel within a team, so the minimax theorem need not hold
+   (Schulman and Vazirani, 2019). With coordination before play (TMECor; Celli and Gatti, 2018)
+   the game between teams has a value. RQ3's cross-play gap is read as an equilibrium-selection
+   problem inside a team: A1's symmetries map any good plan to equally good ones, so independent
+   runs settle on different conventions (zero-shot coordination; Hu et al., 2020). Stated as
+   interpretation, not as theorems about Fish.
+2. **N1.** If the stronger model's belief is the true distribution given inputs that include
+   the weaker model's, a gain of g bits per card can change how often a card's holder is named
+   right by at most √(2 g ln 2): 0.12 at g = 0.01, 0.26 at 0.05. A ceiling, not a prediction,
+   and for one card only. `fish_research.n1` computes it and the check of its assumption.
+3. **The check's limit.** Average KL matching the measured gain is necessary, not sufficient:
+   for a model of L1's form against one of the floor's, the two are equal by an identity,
+   whether or not the model is true. The check can refute the assumption, never confirm it.
+Alternatives: leaving RQ3's gap without a game-theoretic reading; reporting N1's bound without
+the check (it would rest on an untested assumption). Decided by the primary researcher.
