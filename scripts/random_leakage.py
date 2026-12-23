@@ -57,16 +57,26 @@ def summarize(games: Sequence[tuple[AskScores, ...]]) -> dict[str, object]:
         0, len(games), size=(RESAMPLES, len(games))
     )
     policies: dict[str, object] = {}
+
+    def interval(bits: np.ndarray[tuple[int], np.dtype[np.float64]]) -> list[float]:
+        drawn = bits[picks].sum(axis=1) / asks[picks].sum(axis=1)
+        return [float(x) for x in np.quantile(drawn, [0.025, 0.975])]
+
+    each = {
+        name: np.array([sum(stage.bits[name] for stage in game) for game in games])
+        for name in POLICIES
+    }
     for name in POLICIES:
-        bits = np.array([sum(stage.bits[name] for stage in game) for game in games])
-        low, high = np.quantile(bits[picks].sum(axis=1) / asks[picks].sum(axis=1), [0.025, 0.975])
+        bits, over = each[name], each[name] - each["random"]
         stages = [
             (sum(g[i].bits[name] for g in games), sum(g[i].asks for g in games))
             for i in range(len(STAGES))
         ]
         policies[name] = {
             "bits": float(bits.sum() / asks.sum()),
-            "interval": [float(low), float(high)],
+            "interval": interval(bits),
+            "over_random": float(over.sum() / asks.sum()),
+            "over_random_interval": interval(over),
             "stages": [b / n if n else None for b, n in stages],
         }
     return {"games": len(games), "asks": int(asks.sum()), "policies": policies}
@@ -98,16 +108,21 @@ def main(argv: list[str] | None = None) -> int:
                           file=sys.stderr, flush=True)  # fmt: skip
             results[table] = {**summarize(games), "unfinished": unfinished}
     stages = " | ".join(f"{high} to {low} cards" for low, high in STAGES)
-    print(f"| Games | Asks scored | Asker | Bits per ask | 95% interval | {stages} |")
-    print("|---" * (5 + len(STAGES)) + "|")
+    print(
+        f"| Games | Asks scored | Asker | Bits per ask | 95% interval "
+        f"| Over random | 95% interval | {stages} |"
+    )
+    print("|---" * (7 + len(STAGES)) + "|")
     for table, result in results.items():
         policies = result["policies"]
         assert isinstance(policies, dict)
         for name, row in policies.items():
             by_stage = " | ".join("-" if x is None else f"{x:.3f}" for x in row["stages"])
-            low, high = row["interval"]
+            (low, high), more = row["interval"], row["over_random_interval"]
             print(f"| {result['games']} {table} | {result['asks']:,} | {name} "
-                  f"| {row['bits']:.4f} | {low:.4f} to {high:.4f} | {by_stage} |")  # fmt: skip
+                  f"| {row['bits']:.4f} | {low:.4f} to {high:.4f} "
+                  f"| {row['over_random']:+.4f} | {more[0]:+.4f} to {more[1]:+.4f} "
+                  f"| {by_stage} |")  # fmt: skip
     if args.json:
         out = {"games": args.games, "every": args.every, "draws": args.draws, "tables": results}
         args.json.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")

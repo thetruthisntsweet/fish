@@ -26,6 +26,7 @@ from fish_research.leakage import (
     Decision,
     actions_of,
     ask_leakage,
+    chasing_asks,
     first_ask_mean,
     first_ask_score,
     hand_count_asks,
@@ -101,6 +102,45 @@ def test_results_3_and_4_the_ceiling_less_the_shortfall(d: Decision) -> None:
 def test_with_the_rules_distribution_true_a_wrong_model_only_lowers_it(d: Decision) -> None:
     right = Decision(d.rules, d.truth, d.policy, d.legal)
     assert d.mean_score <= right.mean_score + NEAR
+
+
+weights = st.lists(st.integers(1, 20), min_size=4, max_size=4)
+
+
+def _public(d: Decision, drawn: list[int]) -> tuple[Fraction, ...]:
+    return tuple(Fraction(w) for w in drawn[: len(d.legal[0])])
+
+
+@given(decisions(), weights)
+def test_result_6_no_model_gains_on_play_that_ignores_the_hand(
+    d: Decision, drawn: list[int]
+) -> None:
+    """Whatever the history and whatever the model that sees the hand."""
+    w = _public(d, drawn)
+    blind = Decision(d.rules, d.truth, d.hand_blind(w), d.legal, d.model)
+    assert blind.choice_gain(w) <= NEAR
+    right = Decision(d.rules, d.truth, d.hand_blind(w), d.legal)
+    assert right.choice_gain(w) == pytest.approx(0, abs=NEAR)
+
+
+@given(decisions(right=True), weights)
+def test_result_6_the_right_model_gains_wherever_the_hand_matters(
+    d: Decision, drawn: list[int]
+) -> None:
+    w = _public(d, drawn)
+    same = all(d.policy[h] == row for h, row in enumerate(d.hand_blind(w)) if d.truth[h])
+    assert d.choice_gain(w) >= -NEAR
+    assert (d.choice_gain(w) <= 1e-12) == same
+
+
+@given(decisions(right=True), weights, st.data())
+def test_the_rules_distribution_plays_no_part_in_the_choice_gain(
+    d: Decision, drawn: list[int], data: st.DataObject
+) -> None:
+    n = len(d.rules)
+    other = _row(data.draw(st.lists(st.integers(1, 20), min_size=n, max_size=n)))
+    moved = Decision(other, d.truth, d.policy, d.legal)
+    assert moved.choice_gain(_public(d, drawn)) == d.choice_gain(_public(d, drawn))
 
 
 def test_legality_alone_scores_nothing() -> None:
@@ -197,13 +237,15 @@ def test_the_policies_ask_what_the_rules_allow() -> None:
         assert state.current is not None
         hand = state.hands[state.current]
         cards = {ask.card for ask in legal_asks(state.current, hand, (1,) * 6)}
-        for asks in (random_asks(hand), hand_count_asks(hand)):
+        for asks in (random_asks(hand), hand_count_asks(hand), chasing_asks(hand, 3)):
             assert set(asks) == cards
             assert math.fsum(asks.values()) == pytest.approx(1)
         assert len(set(random_asks(hand).values())) == 1
     # Two of set 0, one of set 1: set 0 twice as likely, over 4 and 5 missing cards.
     chances = hand_count_asks((0, 1, 6))
     assert [chances[2], chances[7]] == [pytest.approx(2 / 3 / 4), pytest.approx(1 / 3 / 5)]
+    chased = chasing_asks((0, 1, 6), 1)
+    assert chased[7] == pytest.approx(50 * chased[2])
     assert random_asks((0, 1, 2, 3, 4, 5)) == hand_count_asks((0, 1, 2, 3, 4, 5)) == {}
 
 

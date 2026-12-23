@@ -7,8 +7,9 @@ the document's results are statements that tests can check.
 
 ``ask_leakage`` scores a known way of asking at a real position: the mean score, over the asks it
 might make with the asker's true hand, against the hands the public view allows. That is how
-D143 scores B2's policy at people's decisions. Two ways of asking are here: ``random_asks``,
-B0's, and ``hand_count_asks``, which leans to the sets it holds most of.
+D143 scores B2's policy at people's decisions. Three ways of asking are here: ``random_asks``,
+B0's; ``hand_count_asks``, which leans to the sets it holds most of; and ``chasing_asks``,
+which follows the last ask and uses the hand only for what is legal.
 """
 
 import math
@@ -20,7 +21,7 @@ from typing import Final, cast
 
 from fish_agents.layer2 import Deals, hands_now
 from fish_research.l1score import STAGES
-from fish_rules.cards import Card, Hand, set_cards, set_of
+from fish_rules.cards import Card, Hand, SetId, set_cards, set_of
 from fish_rules.codec import action_from_data
 from fish_rules.deduce.history import constraints
 from fish_rules.engine import apply
@@ -144,6 +145,23 @@ class Decision:
 
         return self._mean(gap)
 
+    def hand_blind(self, weights: Row) -> tuple[Row, ...]:
+        """The policy that uses the hand only to see what is legal: from each hand, the legal
+        actions in proportion to ``weights``, which are positive and the same for every hand."""
+        rows: list[Row] = []
+        for may in self.legal:
+            total = sum((w for w, ok in zip(weights, may, strict=True) if ok), Fraction())
+            rows.append(
+                tuple(w / total if ok else Fraction() for w, ok in zip(weights, may, strict=True))
+            )
+        return tuple(rows)
+
+    def choice_gain(self, weights: Row) -> float:
+        """How much better the model, which sees the hand, predicts the action than the hand-blind
+        policy with ``weights``, in bits. The rules' distribution of hands plays no part."""
+        blind = self.hand_blind(weights)
+        return self._mean(lambda h, a: _log2(self.model[h][a] / blind[h][a]))
+
 
 # Real positions.
 
@@ -175,10 +193,25 @@ def hand_count_asks(hand: Hand) -> Asks:
     return {c: held[s] / total / len(cards) for s, cards in missing.items() for c in cards}
 
 
-POLICIES: Final[Mapping[str, Callable[[Hand], Asks]]] = {
-    "random": random_asks,
-    "hand count": hand_count_asks,
-}
+def chasing_asks(hand: Hand, latest: SetId | None) -> Asks:
+    """Fifty times as likely to ask for a card of the set asked for last as for another. It uses
+    the hand only for what is legal: what it favours, everyone can see."""
+    cards = random_asks(hand)
+    weights = {card: 50 if set_of(card) == latest else 1 for card in cards}
+    total = sum(weights.values())
+    return {card: weight / total for card, weight in weights.items()}
+
+
+POLICIES: Final[tuple[str, ...]] = ("random", "hand count", "chases last set")
+
+
+def _policies(events: Sequence[Event]) -> Mapping[str, Callable[[Hand], Asks]]:
+    """Each of ``POLICIES`` after ``events``."""
+    asked = [set_of(event.card) for event in events if isinstance(event, AskEvent)]
+    latest = asked[-1] if asked else None
+    ways = (random_asks, hand_count_asks, lambda hand: chasing_asks(hand, latest))
+    return dict(zip(POLICIES, ways, strict=True))
+
 
 DRAWS: Final = 1_000
 """Alternative deals drawn at a position; all of them are used if there are no more than this."""
@@ -205,7 +238,8 @@ def ask_leakage(
         raise ValueError("no one is to act")
     c = constraints(project(state, 0, last), events, use_hand=False)
     deals = Deals(c)
-    mine = {name: asks(state.hands[asker]) for name, asks in POLICIES.items()}
+    policies = _policies(events)
+    mine = {name: asks(state.hands[asker]) for name, asks in policies.items()}
     wanted = mine["random"].keys()
     hits = dict.fromkeys(wanted, 0)
     sums = {name: dict.fromkeys(wanted, 0.0) for name in POLICIES}
@@ -213,7 +247,7 @@ def ask_leakage(
 
     def add(deal: tuple[Hand, ...]) -> None:
         hand = hands_now(c, deal)[asker]
-        for name, asks in POLICIES.items():
+        for name, asks in policies.items():
             for card, chance in asks(hand).items():
                 if card in hits:
                     hits[card] += name == "random"
@@ -261,7 +295,7 @@ def score_game(
     ``actions``, before the ask, summed by stage (``fish_research.l1score.STAGES``)."""
     state, last = new_game(seed), None
     events: list[Event] = []
-    bits = [dict.fromkeys(POLICIES, 0.0) for _ in STAGES]
+    bits: list[dict[str, float]] = [dict.fromkeys(POLICIES, 0.0) for _ in STAGES]
     counts = [0 for _ in STAGES]
     asks = 0
     for data in actions:
