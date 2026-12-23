@@ -15,8 +15,8 @@ In short:
   policy model (§4).
 - **A wrong policy model cannot push it above a fixed ceiling.** Below that, it can push the score
   either way, and can make play that reveals nothing look like leakage (§5).
-- **A player who chooses at random scores above zero** (§6), so "above zero" alone is not evidence
-  of anything human.
+- **A player who asks at random scores well above zero**, 0.18 to 0.26 bits an ask at decisions
+  from bot games (§6), so "above zero" alone is not evidence of anything human.
 
 ## 1. Setting
 
@@ -188,12 +188,36 @@ log2 (E[N] / N(h)). Its mean over h is log2 E[N] − E[log2 N], positive by Jens
 Nine cards from 54 touch 3, 4, 5, 6, 7, 8 or 9 sets with probabilities 0.001, 0.026, 0.196, 0.426,
 0.293, 0.057 and 0.002 (2 sets, fewer than once in 10,000 hands), which gives 0.029. ∎
 
-That is about five times RQ2's pre-launch MDE of 0.0062 bits ([mde.md](mde.md) §3). H2a asks only
-whether human leakage is above zero, so if later asks behave like the first, **random play would
-pass H2a**. The checks on real positions (MMA2's next step) will say whether they do. H2a's test
-is right about what it tests, but passing it does not show that people reveal their hands through
+**Later asks score far more.** `scripts/random_leakage.py` takes the asks of 100 bot games of each
+kind, every tenth one, and works out what an asker choosing at random with the same hand would
+score there, on average over the asks they might make. Alternative hands are drawn from the public
+view as §3.1 says. Beside it is an asker who prefers the sets they hold most of
+(`hand_count_asks`). Bits per ask, with 95% intervals over games
+([random-leakage.json](random-leakage.json)):
+
+| Decisions from | Asks | At random | Prefers fuller sets | At random, by cards in play: 54–37 | 36–19 | 18–0 |
+|---|---|---|---|---|---|---|
+| six B0s | 408 | 0.178 (0.136 to 0.222) | 0.318 (0.269 to 0.369) | 0.155 | 0.227 | 0.127 |
+| six B1s, full memory | 1,347 | 0.245 (0.216 to 0.276) | 0.312 (0.283 to 0.341) | 0.185 | 0.340 | 0.324 |
+| six B2s, full memory | 1,068 | 0.260 (0.221 to 0.301) | 0.335 (0.299 to 0.374) | 0.171 | 0.367 | 0.409 |
+| drawn tables ([synthetic.md](synthetic.md) §2) | 1,252 | 0.256 (0.221 to 0.289) | 0.298 (0.266 to 0.329) | 0.202 | 0.335 | 0.346 |
+
+- **Random asking scores 56% to 86% of what a real preference for fuller sets does.** Most of the
+  score here is not about how the asker chooses.
+- **Why it is so much more than at the first ask.** A random asker scores above zero when their
+  hand offers fewer legal asks than the rules-only hands do. These askers' hands do, on average:
+  the rules-only distribution does not know that play gathers sets together. That is p ≠ q (§4):
+  most of the score is what earlier play has done to the hand, not what this ask reveals.
+
+**What it means for H2a.** H2a asks only whether human leakage is above zero. Its pre-launch MDE is
+0.0062 bits ([mde.md](mde.md) §3), and a random asker scores 29 to 42 times that at these decisions.
+If people's decisions are like the bots', **play that is random would pass H2a**. H2a's test is
+right about what it tests, but passing it would not show that people reveal their hands through
 how they choose. H2c does not have this problem, since it compares people with another policy at
 the same decisions.
+
+These are asks only, at bots' decisions. Calls and after-call choices are not scored, and no
+human game was read.
 
 ## 7. What these results allow
 
@@ -201,7 +225,7 @@ the same decisions.
 |---|---|
 | "Leakage is the mutual information between action and hand" | No (Result 2) |
 | "Leakage is what an action tells an observer who starts from the rules and knows how people play, beyond its being legal" | Yes, with the policy model named (Results 1 and 4) |
-| "Leakage above zero means people reveal their hands by choice" | No: random play does too (Result 5) |
+| "Leakage above zero means people reveal their hands by choice" | No: random asking scores above zero too (§6) |
 | "Negative leakage is an error" | No (Result 3) |
 | "Total leakage over a game is what the game revealed" | No (§4) |
 | "The true leakage is at least the estimate" | Only where the rules-only distribution is the true one (Result 4) |
@@ -209,3 +233,12 @@ the same decisions.
 The proofs assume that s holds everything public, that the policy depends only on the hand and s,
 and that means are over held-out games. People also act on private things, such as what they have
 forgotten. That is part of π: the policy is the average over them.
+
+## 8. Checks
+
+`test_leakage.py` states each result as a property of `fish_research.leakage.Decision`, a decision
+with its hands, actions and probabilities as exact fractions, and tests it on random ones: any
+legal sets, any history and any policy model. Each side of each result is computed from its own
+definition. The examples above are tests too. At real positions, `ask_leakage` equals §3.1's
+definition written out over every remaining deal with the rules engine's legal asks, agrees with
+Result 5 at the first ask, and with few draws is right on average once corrected.
