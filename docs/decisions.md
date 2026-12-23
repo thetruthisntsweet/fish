@@ -2391,3 +2391,22 @@ Nothing D143 froze changes. Alternatives: calling above a chosen probability (a 
 defend, and calls that can be wrong, so B1 and B2 would differ in two ways at once); the count
 without grouping (one no-memory game took 271 s on a 2-core Linux machine, against 16 s).
 Decided by the primary researcher.
+
+**D159 · 2026-12-23 · T5.4: the synthetic set's record (`fish-synthetic-v1`) and mix
+(`fish-mix-v1`).**
+docs/synthetic.md has both in full:
+1. **The record** is the game record plus the bot and memory in each seat. Bots draw only from
+   the game's seed, so playing a record again checks that those bots made it. Files are named by
+   the SHA-256 of their uncompressed bytes.
+2. **B3's games** are 100,000 for training and 5,000 for validation, with every seat drawn on its
+   own: 10% B0, otherwise B1 or B2 with full, last-24 or last-8 memory, equally likely.
+3. **The placebo's games** (H1c) are six B0s: 100,000, 5,000 and 5,000 for training, validation
+   and test. Their response times come later, from the frozen export (D144), in a separate file.
+4. **Same-bot games**, for sanity checks and stretch goals: 5,000 of six full-memory B1s and
+   5,000 of six full-memory B2s.
+5. **Seeds.** Each part has its own range from 10,000,000,000 up, so no deal is shared between
+   parts or with any earlier run. A part may grow at its end.
+Nothing D143 froze changes. Alternatives: tables of six forgetful bots (at last-8, 21 of 40 games
+finished and 37% of asks were made locked); no B0 (about 1% of calls are wrong, so B3 would hardly
+see a mistake); 30,000 mixed games (an hour's run instead of about three; T5.5 will show how many
+are needed). Decided by the primary researcher.

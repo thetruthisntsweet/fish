@@ -24,11 +24,62 @@ one name.
 - **Times.** A bot in the environment has none. The placebo's B0 games are given people's
   response times from the frozen export, after withdrawal closes (D144). They will go in a
   separate file that names these games, so the games never change.
-- **Whether a game is for training or validation**, which follows from its seed.
+- **Whether a game is for training or validation**, which follows from its seed (§2).
 
 A change of shape or meaning needs a new name.
 
-## 2. What is checked
+## 2. The mix (`fish-mix-v1`, D159)
+
+`fish_research.mix` says which bots play which game. The set has seven parts, each with a range
+of a billion seeds to itself. Its games are the first seeds of its range, so a game's seed says
+which part it is in and who sat where.
+
+| Part | Seats | First seed | Games |
+|---|---|---|---|
+| `mixed-train` | drawn | 10,000,000,000 | 100,000 |
+| `mixed-validation` | drawn | 11,000,000,000 | 5,000 |
+| `placebo-train` | six B0s | 12,000,000,000 | 100,000 |
+| `placebo-validation` | six B0s | 13,000,000,000 | 5,000 |
+| `placebo-test` | six B0s | 14,000,000,000 | 5,000 |
+| `b1-self` | six full-memory B1s | 15,000,000,000 | 5,000 |
+| `b2-self` | six full-memory B2s | 16,000,000,000 | 5,000 |
+
+**A drawn seat** is B0 one time in ten. Otherwise it is B1 or B2 with full, last-24 or last-8
+memory, the six equally likely. Every seat is drawn on its own, so partners differ too. The draw
+has its own generator, seeded by SHA-256 of `fish-mix-v1` and the game's seed, and shares nothing
+with the deal or the bots' choices.
+
+**Seeds.** Every script, test and evaluation before this used seeds below 8,000,000, so no
+deal is shared with them or between parts. Website games draw their seeds from all 2⁶⁴, so
+sharing a deal with one is possible but negligibly likely.
+
+**Growing it.** A part grows by raising its number of games. The games already made do not
+change. Any other change needs a new name.
+
+**Why this mix.** Candidates were played on 23 December, 40 games each for the first four rows
+and 200 for the rest, with other seeds:
+
+| Table | Finished | Mean asks | Asks made locked | Wrong calls |
+|---|---|---|---|---|
+| six B1s, full memory | 40 of 40 | 131 | 0% | |
+| six B2s, full memory | 40 of 40 | 101 | 1% | |
+| six B1s, last-24 | 40 of 40 | 171 | 1% | |
+| six B1s, last-8 | 21 of 40 | 631 | 37% | |
+| drawn, no B0 | 196 of 200 | 152 | 3.6% | 1% |
+| drawn, 5% B0 | 196 of 200 | 141 | 1.4% | 11% |
+| **drawn, 10% B0** | 197 of 200 | 124 | 1.4% | 17% |
+| drawn, 20% B0 | 199 of 200 | 102 | 1.0% | 34% |
+
+- **Drawn seats, not tables of one bot.** Six forgetful bots stall in the lock
+  ([dy1.md](dy1.md)), where no ask can hit, and would fill training with stuck games. At a mixed
+  table the same bots nearly always finish.
+- **Some B0.** B1 and B2 choose only calls they can prove, so without B0 almost no call is wrong,
+  and people do make wrong calls. One seat in ten leaves just over half the games with no B0.
+  The share has not been matched to how often people are wrong.
+- **100,000 games** is a guess at more than B3 needs. T5.5 trains on parts of it and reports where
+  more games stop helping.
+
+## 3. What is checked
 
 `read_record` checks every field, refuses keys it does not know, replays the game through the
 rules engine, and refuses a game that is not over or has a timeout in it.
@@ -38,7 +89,7 @@ game's seed, so the seed and the seats decide every action. `remake` plays the g
 those alone and refuses the record unless every action is the same. Changing a bot without
 giving it a new name would show up here.
 
-## 3. Files
+## 4. Files
 
 A file is gzipped JSON Lines, one game a line, as compact JSON with sorted keys, so equal games
 are equal bytes. `write_games` writes one under a temporary name and renames it when it is
@@ -57,9 +108,13 @@ Sizes from eight games of six of the same bot, on a 2-core Linux machine:
 | B2, full memory | 28 | 579 | 9 |
 | B1, last-8 (many unfinished) | 150 | 1,886 | 46 |
 
-## 4. Checks
+## 5. Checks
 
 `test_synthetic.py`: a mixed table's game reads back, and is the
 game its six agents play when seated by hand; one record's bytes are frozen; every field
 is refused when malformed; a legal game attributed to the wrong bots is read but not remade; the
 same games give the same file; a stopped run leaves none.
+
+`test_mix.py`: the table of parts; every seed is in one part or none; each bot is drawn in each
+seat as often as D159 says, and seats are drawn separately; the first 1,000 draws of both mixed
+parts are frozen; a game with the wrong bots is refused.
