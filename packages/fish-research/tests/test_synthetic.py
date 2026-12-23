@@ -88,15 +88,15 @@ def test_an_unfinished_game_is_kept_and_says_so() -> None:
 
 
 def test_the_bots_play_the_record_again(made: Record) -> None:
-    remake(made)
+    remake(read_record(made))
 
 
 def test_a_legal_game_its_bots_would_not_play_is_caught(made: Record) -> None:
     """It replays, so reading accepts it: only playing it again tells."""
     other = {**made, "seats": [B0.as_data()] * 6}
-    read_record(other)
+    game = read_record(other)
     with pytest.raises(SyntheticError, match="play it differently"):
-        remake(other)
+        remake(game)
 
 
 def _set(*path: str | int, to: object) -> Callable[[Record], None]:

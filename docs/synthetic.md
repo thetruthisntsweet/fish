@@ -99,6 +99,30 @@ line that does not read.
 A file is identified by the SHA-256 of its **uncompressed** bytes (`content_digest`), which is
 the same on every machine. Compressed bytes depend on the compressor's version.
 
+**The set on disk.** `scripts/make_synthetic.py` makes every part in files of 250 games
+(`mixed-train-00000.jsonl.gz`), in seed order:
+
+```
+uv run python scripts/make_synthetic.py --out ~/fish-synthetic
+```
+
+1. **Playing.** Files are made side by side, one to a process. A file already there is kept, so a
+   stopped run goes on when the same command is run again, losing only the files under way. Two
+   runs cannot use one folder at once.
+2. **Checking.** Every file is then read back from disk. Every game is replayed, and must have the
+   seed that belongs in its place and the bots the mix gives it. One game in 100 is played again by
+   its bots and compared.
+3. **The manifest.** `manifest.json` lists every file with its games, finishes, asks and content
+   digest, and the versions of the record, mix, ruleset and action encoding. It says nothing about
+   the machine or the run, so **its SHA-256 names the whole set**, and the same command gives the
+   same one anywhere. No manifest is written if any file fails.
+
+`times.jsonl` keeps how long each file took to play. It is the only file that differs from run to
+run, besides the compressed bytes.
+
+`fish_research.synthetic_set.load(directory, part, games)` reads a part back in seed order. It
+refuses a file whose digest is not the manifest's, and a manifest made for other versions.
+
 Sizes from eight games of six of the same bot, on a 2-core Linux machine:
 
 | Bots | KB a game | Bytes a game, gzipped | Milliseconds to read and replay |
@@ -118,3 +142,8 @@ same games give the same file; a stopped run leaves none.
 `test_mix.py`: the table of parts; every seed is in one part or none; each bot is drawn in each
 seat as often as D159 says, and seats are drawn separately; the first 1,000 draws of both mixed
 parts are frozen; a game with the wrong bots is refused.
+
+`test_synthetic_set.py`: every game of the mix is in exactly one file; the same files and manifest
+come from one process or three and after a stop; a shard with games missing, extra, repeated, out
+of order, from the wrong bots or relabelled is refused; a damaged file fails the run and leaves no
+manifest; a file that is not the manifest's is not loaded.

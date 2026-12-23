@@ -142,11 +142,10 @@ def read_record(value: object) -> SyntheticGame:
     return SyntheticGame(int(cast("str", data["seed"])), players, actions, final)
 
 
-def remake(record: Mapping[str, object]) -> None:
-    """Play ``record``'s seats from its seed again; ``SyntheticError`` unless it comes out the
+def remake(game: SyntheticGame) -> None:
+    """Play ``game``'s seats from its seed again; ``SyntheticError`` unless it comes out the
     same, action for action."""
-    game = read_record(record)
-    if play(game.players, game.seed) != record:
+    if read_record(play(game.players, game.seed)) != game:
         raise SyntheticError(f"the bots of game {game.seed} play it differently")
 
 
