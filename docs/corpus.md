@@ -155,6 +155,10 @@ The round-trip times beside it let an analysis allow for each player's network d
 Response times are computed from the log by `fish_rules.corpus.response_times`, never stored,
 so there is one definition.
 
+Some response times are never shown to other players: a press that lost its window, who opened
+it, and each vote. A model may be given only what everyone saw, which is
+`fish_rules.corpus.public_waits` ([timing.md](timing.md)).
+
 ## 6. Membership and analysis sets
 
 Membership is computed at every export from the seats' flags and the withdrawals
