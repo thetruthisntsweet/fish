@@ -1,0 +1,246 @@
+{
+  "train_asks": 11677,
+  "test_asks": 8700,
+  "rows": [
+    {
+      "asker": "random",
+      "uses_hand": false,
+      "hidden": "nothing",
+      "bits": -0.000234947472156974,
+      "interval": [
+        -0.0007188784089821601,
+        0.00025943018788976766
+      ]
+    },
+    {
+      "asker": "random set, then card",
+      "uses_hand": false,
+      "hidden": "nothing",
+      "bits": -0.00047601958701801536,
+      "interval": [
+        -0.0012874920506152489,
+        0.0003338022419844673
+      ]
+    },
+    {
+      "asker": "last set x5",
+      "uses_hand": false,
+      "hidden": "nothing",
+      "bits": -0.0002718150673899099,
+      "interval": [
+        -0.0005992117995115761,
+        6.811508005361366e-05
+      ]
+    },
+    {
+      "asker": "last set x50",
+      "uses_hand": false,
+      "hidden": "nothing",
+      "bits": -0.0007307556647174307,
+      "interval": [
+        -0.0012205154242846828,
+        -0.0002720660101227515
+      ]
+    },
+    {
+      "asker": "busy sets",
+      "uses_hand": false,
+      "hidden": "nothing",
+      "bits": -0.0001857654227235758,
+      "interval": [
+        -0.00044513081013670025,
+        6.524623457794956e-05
+      ]
+    },
+    {
+      "asker": "two favourite sets",
+      "uses_hand": false,
+      "hidden": "nothing",
+      "bits": -0.0002996807172789875,
+      "interval": [
+        -0.0007544768203697477,
+        0.00014895813468977228
+      ]
+    },
+    {
+      "asker": "fuller sets",
+      "uses_hand": true,
+      "hidden": "nothing",
+      "bits": 0.07907473369210408,
+      "interval": [
+        0.06842642481906011,
+        0.09009107954441302
+      ]
+    },
+    {
+      "asker": "likeliest ask",
+      "uses_hand": true,
+      "hidden": "nothing",
+      "bits": 0.4031977277702159,
+      "interval": [
+        0.3744514950700365,
+        0.4333332226612476
+      ]
+    },
+    {
+      "asker": "random",
+      "uses_hand": false,
+      "hidden": "nothing, cards all compete",
+      "bits": -0.00012636191843867902,
+      "interval": [
+        -0.0006148568970172043,
+        0.0003760431197445037
+      ]
+    },
+    {
+      "asker": "random set, then card",
+      "uses_hand": false,
+      "hidden": "nothing, cards all compete",
+      "bits": 0.025386690994380644,
+      "interval": [
+        0.01941302632494023,
+        0.03161725658289792
+      ]
+    },
+    {
+      "asker": "last set x5",
+      "uses_hand": false,
+      "hidden": "nothing, cards all compete",
+      "bits": -0.00021846156343365483,
+      "interval": [
+        -0.0004784275310965962,
+        4.257238531233059e-05
+      ]
+    },
+    {
+      "asker": "last set x50",
+      "uses_hand": false,
+      "hidden": "nothing, cards all compete",
+      "bits": -0.0008017260745049547,
+      "interval": [
+        -0.0013410183165534345,
+        -0.00028763563374739403
+      ]
+    },
+    {
+      "asker": "busy sets",
+      "uses_hand": false,
+      "hidden": "nothing, cards all compete",
+      "bits": -0.00014050407226082602,
+      "interval": [
+        -0.000600929732069978,
+        0.0003178855361580734
+      ]
+    },
+    {
+      "asker": "two favourite sets",
+      "uses_hand": false,
+      "hidden": "nothing, cards all compete",
+      "bits": -0.000281528025111943,
+      "interval": [
+        -0.0006826775194878315,
+        9.77071931707666e-05
+      ]
+    },
+    {
+      "asker": "fuller sets",
+      "uses_hand": true,
+      "hidden": "nothing, cards all compete",
+      "bits": 0.19621431540094014,
+      "interval": [
+        0.17665953788906374,
+        0.21723797514590526
+      ]
+    },
+    {
+      "asker": "likeliest ask",
+      "uses_hand": true,
+      "hidden": "nothing, cards all compete",
+      "bits": 0.40327566640272616,
+      "interval": [
+        0.3741397602852765,
+        0.4333218765933114
+      ]
+    },
+    {
+      "asker": "last set x5",
+      "uses_hand": false,
+      "hidden": "last ask",
+      "bits": 0.00668234751596817,
+      "interval": [
+        0.0043675252919533345,
+        0.0088764352177196
+      ]
+    },
+    {
+      "asker": "last set x50",
+      "uses_hand": false,
+      "hidden": "last ask",
+      "bits": 0.04269078706957508,
+      "interval": [
+        0.03554549613677606,
+        0.049726175974022215
+      ]
+    },
+    {
+      "asker": "busy sets",
+      "uses_hand": false,
+      "hidden": "last ask",
+      "bits": -0.00022076300875084262,
+      "interval": [
+        -0.000504670317025954,
+        5.651918743296892e-05
+      ]
+    },
+    {
+      "asker": "two favourite sets",
+      "uses_hand": false,
+      "hidden": "last ask",
+      "bits": -0.00037596610493743557,
+      "interval": [
+        -0.0008922981632486457,
+        0.00013874530164161803
+      ]
+    },
+    {
+      "asker": "last set x5",
+      "uses_hand": false,
+      "hidden": "all asks",
+      "bits": 0.010122916130933428,
+      "interval": [
+        0.006716248643018867,
+        0.013475510569220679
+      ]
+    },
+    {
+      "asker": "last set x50",
+      "uses_hand": false,
+      "hidden": "all asks",
+      "bits": 0.1330847257431881,
+      "interval": [
+        0.11803805623981224,
+        0.14800313688147815
+      ]
+    },
+    {
+      "asker": "busy sets",
+      "uses_hand": false,
+      "hidden": "all asks",
+      "bits": 0.012326210309311874,
+      "interval": [
+        0.009716059795387205,
+        0.014908214519802924
+      ]
+    },
+    {
+      "asker": "two favourite sets",
+      "uses_hand": false,
+      "hidden": "all asks",
+      "bits": -0.0007295375734810767,
+      "interval": [
+        -0.0014042295752718565,
+        -8.326771419237107e-05
+      ]
+    }
+  ]
+}

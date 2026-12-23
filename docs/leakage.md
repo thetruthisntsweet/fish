@@ -227,6 +227,7 @@ human game was read.
 | "Leakage is what an action tells an observer who starts from the rules and knows how people play, beyond its being legal" | Yes, with the policy model named (Results 1 and 4) |
 | "Leakage above zero means people reveal their hands by choice" | No: random asking scores above zero too (§6) |
 | "Negative leakage is an error" | No (Result 3) |
+| "Leakage above a random asker's means the same" | No: a public habit can move it either way (§8) |
 | "Total leakage over a game is what the game revealed" | No (§4) |
 | "The true leakage is at least the estimate" | Only where the rules-only distribution is the true one (Result 4) |
 
@@ -234,11 +235,93 @@ The proofs assume that s holds everything public, that the policy depends only o
 and that means are over held-out games. People also act on private things, such as what they have
 forgotten. That is part of π: the policy is the average over them.
 
-## 8. Checks
+## 8. The choice gain: a question random play cannot pass
+
+*Evidence for a proposed change to H2a. Nothing here is registered.*
+
+**Comparing with a random asker is not enough.** The natural repair is to ask whether people's
+leakage is above a random asker's at the same decisions. But a player can favour some asks for
+reasons that have nothing to do with their hand. Someone who chases the set asked for last, 50 times
+as likely as another, uses their hand only for what is legal. At the decisions of §6 they score
+0.083 bits more than random asking where B0s play (95% interval 0.045 to 0.123), and 0.027 less
+where B1s do (0.004 to 0.051 less). So a difference from random asking can be a public habit.
+
+**The question to ask instead.** Does the hand help to predict which ask is made, beyond saying
+which asks are legal? A player is **hand-blind** if their hand does only that. The simplest such
+player has a weight w(a) for each ask, the same for every hand, and
+
+```
+π(a given h) = w(a) / W(h) on h's legal asks,   W(h) = the sum of w over them
+```
+
+Others choose a set first, by weights over the sets they may ask for, then a card of it. The
+weights may depend on anything public. Random play is hand-blind. Let π̂ be a policy model that sees
+the hand and π̂₀ a hand-blind one, both giving illegal asks probability 0.
+
+```
+choice gain = mean of log2 [ π̂(a given h) / π̂₀(a given h) ],  in bits per ask
+```
+
+**Result 6.** For any history (any p), and whatever q is:
+
+1. If the player plays π̂₀, the choice gain is at most 0, whatever π̂ is.
+2. If the player plays π̂, the choice gain is at least 0, and is 0 only if every hand that occurs
+   plays as π̂₀.
+
+*Proof.* For one hand h, the mean of log2 (π̂ / π̂₀) over the asks it makes is
+KL(π(h) ‖ π̂₀(h)) − KL(π(h) ‖ π̂(h)). In case 1 the first divergence is 0, and in case 2 the second
+is. Divergences are at least 0, and 0 only when the two are equal. Average over h with weights
+p(h). ∎
+
+The rules-only distribution plays no part, so nothing here depends on how far it is from the truth.
+A positive gain with the right π̂ says the player is not that π̂₀. It rules out every hand-blind
+player only if π̂₀ is the best hand-blind predictor of the asks.
+
+**What it does at real decisions.** `scripts/choice_gain.py` takes 20,377 asks of 160 six-B1 games
+and, at each, samples a choice from eight known ways of asking. Two small models are fitted on 90
+games and compared on 70 others ([choice-gain.json](choice-gain.json)). Both are nested logits, which
+can choose among all cards at once, a set first, or anything between. Both see the same public
+features; one sees the hand's too.
+
+| Asker | Uses the hand beyond legality | Choice gain, bits per ask | 95% interval |
+|---|---|---|---|
+| random | no | −0.0002 | −0.0007 to 0.0003 |
+| a random set, then a random card | no | −0.0005 | −0.0013 to 0.0003 |
+| the last set asked for, 5 times as likely | no | −0.0003 | −0.0006 to 0.0001 |
+| the last set asked for, 50 times as likely | no | −0.0007 | −0.0012 to −0.0003 |
+| sets asked for more often | no | −0.0002 | −0.0004 to 0.0001 |
+| two favourite sets, 5 times as likely | no | −0.0003 | −0.0008 to 0.0001 |
+| the sets they hold most of | yes | 0.079 | 0.068 to 0.090 |
+| the ask likeliest to succeed (B1) | yes | 0.403 | 0.375 to 0.433 |
+
+**What it needs.** An independent review of the first version found the first two:
+
+- **The hand-blind model must be able to choose a set first.** With models in which every card
+  competes with every other, a random set and then a random card shows a gain of 0.025 bits (0.019
+  to 0.032), though it uses the hand only for legality.
+- **The legal asks may only be the list of what can be chosen.** They are the missing cards of every
+  set the hand touches, so as an input they give most of the hand away. Averaging a feature over the
+  askable cards of a set is enough to leak it; `test_choice.py` swaps the hand and checks that
+  nothing the hand-blind model sees changes.
+- **It must see every public habit the other model can.** With the last ask's set and card hidden from
+  both, the askers who chase the last set show gains of 0.007 and 0.043 bits. With every feature
+  about earlier asks hidden they show 0.010 and 0.133, and the one who prefers sets asked for more
+  often 0.012. The hand stands in for what the hand-blind model misses. Differences between players,
+  and habits it represents less well than the other model does, can do the same.
+- **Asks only.** When a player calls, every assignment is legal whatever their hand, so a random player
+  who places only their own cards correctly would show a large gain.
+
+**What it does not show.** A gain is not evidence that anyone meant to reveal anything, nor of how
+much was revealed. No gain is not evidence of a hand-blind player.
+
+## 9. Checks
 
 `test_leakage.py` states each result as a property of `fish_research.leakage.Decision`, a decision
 with its hands, actions and probabilities as exact fractions, and tests it on random ones: any
 legal sets, any history and any policy model. Each side of each result is computed from its own
-definition. The examples above are tests too. At real positions, `ask_leakage` equals §3.1's
+definition. Result 6 is tested the same way. The examples above are tests too. At real positions, `ask_leakage` equals §3.1's
 definition written out over every remaining deal with the rules engine's legal asks, agrees with
-Result 5 at the first ask, and with few draws is right on average once corrected.
+Result 5 at the first ask, and with few draws is right on average once corrected. `test_choice.py`
+checks that the choice gain is near 0 for the hand-blind askers and not for the others, that the
+hand-blind model sees the same whatever the hand, that hiding a habit or leaving out the choice of a
+set makes a gain, and that the fit has the right slope and recovers known weights.

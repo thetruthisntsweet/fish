@@ -174,8 +174,8 @@ in a record play it again action for action; `test_mix.py` checks which bots eac
 seats, and `test_synthetic_set.py` the script that makes the set ([synthetic.md](synthetic.md)).
 
 **Leakage.** `test_leakage.py` states what the leakage score measures as properties of small exact
-decisions, and checks the scores of known ways of asking at real positions
-([leakage.md](leakage.md) §8).
+decisions and checks the scores of known ways of asking at real positions; `test_choice.py`
+checks the choice gain ([leakage.md](leakage.md) §9).
 
 **N1.** `test_n1.py` checks the bound's closed forms, Pinsker and the accuracy gap on random
 distributions, and the identity between L1's gain over the floor and its KL on real games
