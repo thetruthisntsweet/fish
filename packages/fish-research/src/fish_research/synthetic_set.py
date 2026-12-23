@@ -43,6 +43,9 @@ lose."""
 REMAKE_EVERY: Final = 100
 """``check_shard`` plays one game in this many again."""
 MANIFEST: Final = "manifest.json"
+SET_SHA256: Final = "c6980ef0e34271127402e7467bf44e639494886d177dd4bdc7e4fa6cd601626c"
+"""The set made on 23 December 2026: 225,000 games, all of the mix. Its manifest is
+docs/synthetic-manifest.json. A set with more games has another."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -149,6 +152,14 @@ def read_manifest(directory: Path) -> tuple[list[Checked], str]:
     if manifest(checked) != data:
         raise SyntheticError(f"{directory / MANIFEST} is not one this code writes")
     return checked, hashlib.sha256(data).hexdigest()
+
+
+def require_set(directory: Path) -> None:
+    """Refuse a directory whose manifest is not the set's (``SET_SHA256``), so that a model is
+    trained on the set its paper names. ``load`` then checks each file as it reads it."""
+    named = read_manifest(directory)[1]
+    if named != SET_SHA256:
+        raise SyntheticError(f"{directory} holds set {named}, not {SET_SHA256}")
 
 
 def load(directory: Path, part: Part, games: int | None = None) -> Iterator[SyntheticGame]:
