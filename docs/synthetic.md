@@ -3,7 +3,7 @@
 Bot-only games for pretraining B3, the H1c placebo, sanity checks and RQ3 (T5.4). No person is
 in any of them. They are played under environment mechanics, so they are not corpus records
 ([corpus.md](corpus.md) §6) and have a format of their own. `fish_research.synthetic` writes and
-reads it.
+reads it. The set was made on 23 December 2026: 225,000 games (§5).
 
 ## 1. The record (`fish-synthetic-v1`)
 
@@ -132,7 +132,40 @@ Sizes from eight games of six of the same bot, on a 2-core Linux machine:
 | B2, full memory | 28 | 579 | 9 |
 | B1, last-8 (many unfinished) | 150 | 1,886 | 46 |
 
-## 5. Checks
+## 5. The set
+
+Made on 23 December 2026 on an M5 MacBook Pro with 10 processes. Every game was replayed and
+checked, and one in 100 was played again by its bots, with no failure. Its manifest is
+[synthetic-manifest.json](synthetic-manifest.json), with SHA-256
+
+`c6980ef0e34271127402e7467bf44e639494886d177dd4bdc7e4fa6cd601626c`.
+
+| Part | Games | Unfinished | Asks | Mean asks | MB on disk | Core-seconds a game |
+|---|---|---|---|---|---|---|
+| `mixed-train` | 100,000 | 637 | 12,023,372 | 120.2 | 59.7 | 1.078 |
+| `mixed-validation` | 5,000 | 35 | 605,237 | 121.0 | 3.0 | 1.110 |
+| `placebo-train` | 100,000 | 0 | 3,669,826 | 36.7 | 25.4 | 0.007 |
+| `placebo-validation` | 5,000 | 0 | 182,251 | 36.5 | 1.3 | 0.007 |
+| `placebo-test` | 5,000 | 0 | 185,150 | 37.0 | 1.3 | 0.007 |
+| `b1-self` | 5,000 | 0 | 646,181 | 129.2 | 3.2 | 0.895 |
+| `b2-self` | 5,000 | 0 | 514,862 | 103.0 | 2.4 | 1.056 |
+
+- **Cost.** 34.4 core-hours of play, so about 3.4 hours on 10 cores and about nine mixed games a
+  second, and 96 MB. Growing `mixed-train` costs 0.3 core-hours and 0.6 MB for every 1,000 games.
+- **The same on another machine.** Nine files, at least one from each part, were made again on a
+  2-core Linux machine and had the same digests.
+- **Using it.** `require_set(directory)` refuses a folder that does not hold this set. The games
+  are not in the repository; the command in §4 makes them.
+
+**For T5.5 to settle:**
+
+- **Unfinished games.** 0.6% of the mixed games stop at 1,000 asks, but they hold 5% of the asks.
+  RQ1's primary set has no such games. Train on them whole, cut short or not at all.
+- **The placebo learns from less.** `placebo-train` has as many games as `mixed-train` but 31% of
+  the asks. If the placebo B3 shows no gain, that must not be because it saw fewer decisions, so
+  compare the two at equal asks as well as equal games.
+
+## 6. Checks
 
 `test_synthetic.py`: a mixed table's game reads back, and is the
 game its six agents play when seated by hand; one record's bytes are frozen; every field
@@ -146,4 +179,6 @@ parts are frozen; a game with the wrong bots is refused.
 `test_synthetic_set.py`: every game of the mix is in exactly one file; the same files and manifest
 come from one process or three and after a stop; a shard with games missing, extra, repeated, out
 of order, from the wrong bots or relabelled is refused; a damaged file fails the run and leaves no
-manifest; a file that is not the manifest's is not loaded.
+manifest; a file that is not the manifest's is not loaded; the manifest in this repository is the
+one named in §5 and lists the whole mix; the set's first placebo file is made again with the same
+digest, so a change to B0, the engine or the mix would show; another set is refused.

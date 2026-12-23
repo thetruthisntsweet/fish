@@ -11,6 +11,7 @@ import subprocess
 import sys
 import time
 from collections.abc import Callable
+from dataclasses import asdict
 from pathlib import Path
 from types import ModuleType
 from typing import Any
@@ -22,12 +23,14 @@ from fish_research.mix import PARTS
 from fish_research.synthetic import SyntheticError, play, write_games
 from fish_research.synthetic_set import (
     MANIFEST,
+    SET_SHA256,
     SHARD,
     Shard,
     check_shard,
     load,
     make_shard,
     read_manifest,
+    require_set,
     shards,
     write_manifest,
 )
@@ -84,6 +87,36 @@ def test_what_is_made_is_what_is_loaded(tmp_path: Path) -> None:
     assert mixed.players == MIXED.players(MIXED.first_seed)
     with pytest.raises(SyntheticError, match="1 fewer games of placebo-train"):
         list(load(tmp_path, PLACEBO, 5))
+
+
+def test_the_set_in_the_repository_is_the_whole_mix(tmp_path: Path) -> None:
+    """docs/synthetic-manifest.json is the manifest ``SET_SHA256`` names, and lists every shard
+    of the mix once, in order."""
+    docs = Path(__file__).parents[3] / "docs" / "synthetic-manifest.json"
+    (tmp_path / MANIFEST).write_bytes(docs.read_bytes())
+    checked, named = read_manifest(tmp_path)
+    assert named == SET_SHA256
+    require_set(tmp_path)
+    assert [(c.file, c.part, c.first_seed, c.games) for c in checked] == [
+        (s.file, s.part.name, s.seeds[0], len(s.seeds)) for part in PARTS for s in shards(part)
+    ]
+    assert sum(c.games for c in checked) == 225_000
+
+
+def test_the_sets_first_placebo_shard_is_made_again_the_same(tmp_path: Path) -> None:
+    """The bots, the engine and the mix still make the set: one shard of it, against its
+    digest."""
+    docs = Path(__file__).parents[3] / "docs" / "synthetic-manifest.json"
+    recorded = {c["file"]: c for c in json.loads(docs.read_bytes())["shards"]}
+    shard = shards(PLACEBO)[0]
+    make_shard(tmp_path, shard)
+    assert asdict(check_shard(tmp_path, shard, 250)) == recorded[shard.file]
+
+
+def test_another_set_is_refused(tmp_path: Path) -> None:
+    digest = _set(tmp_path)
+    with pytest.raises(SyntheticError, match=f"holds set {digest}, not {SET_SHA256}"):
+        require_set(tmp_path)
 
 
 def test_a_shard_that_is_not_the_manifests_is_not_loaded(tmp_path: Path) -> None:
