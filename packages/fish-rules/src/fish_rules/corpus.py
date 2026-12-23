@@ -24,7 +24,8 @@ plus:
 one the rules allow. ``corpus_record`` writes a record and reads it back, so a writer cannot
 produce one that does not read. ``response_times`` and ``analysis_flags`` are the one
 definition of response time (§5.3) and of the analysis sets that a record decides on its own
-(§6); membership also needs consent, which only the server holds.
+(§6), and ``public_waits`` the times every player could see (docs/timing.md), the only ones a
+model may be given; membership also needs consent, which only the server holds.
 
 Website mechanics only (R.8.3): a Call press is recorded as ``OpenWindow`` (when no window
 is open) followed by the presser's ``Declare`` at the same received time, windows close by
@@ -36,20 +37,25 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Final, cast
 
-from fish_rules.cards import NUM_SEATS, SEATS, Seat
+from fish_rules.cards import NUM_SEATS, SEATS, Seat, team_of
 from fish_rules.codec import action_from_data
 from fish_rules.engine import acting_seats, apply
 from fish_rules.events import (
     Action,
+    Ask,
     AskEvent,
+    Assign,
     AssignTimeout,
+    Call,
     CallEvent,
     ChoiceEvent,
     ChoiceTimeout,
+    Choose,
     CloseWindow,
     Declare,
     OpenWindow,
     Pass,
+    Vote,
 )
 from fish_rules.record import game_record, replay_record
 from fish_rules.state import Outcome, State, new_game
@@ -528,6 +534,66 @@ def response_times(game: CorpusGame) -> tuple[int | None, ...]:
             last_event = step.sent_us
         acting = acting_seats(state)
         since = {s: since[s] if s in since and s != step.seat else step.sent_us for s in acting}
+    return tuple(out)
+
+
+@dataclass(frozen=True, slots=True)
+class PublicWait:
+    """How long everyone saw the game wait before one numbered event, in whole milliseconds,
+    rounded down (docs/timing.md §3). None where a bot may have set the time."""
+
+    waited_ms: int | None
+    """From the previous event to the ask, the opening of the call window, run-out's naming of
+    a set, or the after-call choice (for a vote, the last vote or the timer)."""
+    assigned_ms: int | None
+    """For a call, from the caller being shown to the assignment; None for other events."""
+    timed_out: bool
+    """The assignment or choice timer ended it, so the time is the limit, not an answer."""
+
+
+def public_waits(game: CorpusGame) -> tuple[PublicWait, ...]:
+    """The public times of each numbered event, in order (docs/timing.md §3).
+
+    ``response_times`` times every person's input, some of which nobody else ever sees: a
+    declaration that lost, who opened a window and when the winner pressed inside it, and each
+    vote (R.4.3, R.5.2, R.8.3). None of those changes what this returns.
+    """
+    state = new_game(game.seed)
+    began = 0  # when the update was sent that started the current wait
+    waited: int | None = None
+    assigned: int | None = None
+    out: list[PublicWait] = []
+
+    def person(n: int, *seats: Seat) -> bool:
+        return all(game.person_acts(seat, n) for seat in seats)
+
+    for n, step in enumerate(game.steps):
+        action = step.action
+        took = max(0, step.received_us - began) // 1000
+        call, choice = state.call, state.choice
+        match action:
+            case Ask(seat=seat) | Call(seat=seat):
+                waited = took if person(n, seat) else None
+            case OpenWindow():  # who opened it is not shown, so any bot might have
+                waited = took if person(n, *SEATS) else None
+            case Assign() | AssignTimeout():
+                assert call is not None
+                assigned = took if person(n, call.caller) else None
+            case Choose() | Vote() | ChoiceTimeout():
+                assert choice is not None
+                chooser = choice.chooser
+                team = [s for s in SEATS if team_of(s) == choice.team]
+                waited = took if person(n, *(team if chooser is None else [chooser])) else None
+            case _:
+                pass
+        state, records = apply(state, action)
+        if any(isinstance(r, AskEvent | CallEvent | ChoiceEvent) for r in records):
+            timed_out = isinstance(action, AssignTimeout | ChoiceTimeout)
+            out.append(PublicWait(waited, assigned, timed_out))
+            waited = assigned = None
+            began = step.sent_us
+        elif isinstance(action, Call | CloseWindow):  # the caller is shown, and may assign
+            began = step.sent_us
     return tuple(out)
 
 

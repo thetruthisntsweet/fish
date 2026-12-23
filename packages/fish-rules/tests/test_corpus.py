@@ -18,9 +18,11 @@ from fish_rules.corpus import (
     CORPUS_ENCODING,
     CorpusError,
     CorpusGame,
+    PublicWait,
     SeatConsent,
     analysis_flags,
     corpus_record,
+    public_waits,
     read_corpus_record,
     response_times,
 )
@@ -28,9 +30,18 @@ from fish_rules.engine import acting_seats, apply, legal_actions, replay
 from fish_rules.events import (
     Action,
     Ask,
+    AskEvent,
+    AssignTimeout,
+    CallEvent,
+    ChoiceEvent,
+    ChoiceTimeout,
     CloseWindow,
     Declare,
     OpenWindow,
+    Visibility,
+    Vote,
+    WindowClosed,
+    WindowOpened,
 )
 from fish_rules.playout import random_website_game
 from fish_rules.record import replay_record
@@ -175,6 +186,159 @@ def test_response_times_on_a_small_game() -> None:
         causes=[c for _, c, *_ in steps],
     )
     assert response_times(read_corpus_record(record)) == (2_000, None, 5_000 - 2_100, None, 2_990)
+
+
+# ---------------------------------------------------------------- public times (docs/timing.md)
+
+
+def _from_what_is_shown(game: CorpusGame) -> list[tuple[int | None, int | None]]:
+    """The waits as a player at the table could time them, from public records alone and, for
+    when a wait ends, the arrival of the action that made the next public record."""
+    out: list[tuple[int | None, int | None]] = []
+    began, waited, seen_call = 0, None, False
+    previous: State | None = None
+    for step, (state, records) in zip(
+        game.steps, replay(game.seed, [s.action for s in game.steps]), strict=True
+    ):
+        public = [r for r in records if r.visibility is Visibility.PUBLIC]
+        took = max(0, step.received_us - began) // 1000
+        named = state.phase is Phase.ASSIGN and (
+            previous is None or previous.phase is not Phase.ASSIGN
+        )
+        previous = state
+        if any(isinstance(r, WindowOpened) for r in public):
+            waited = took
+        if named:  # the caller is shown: a window closed, or a turn's or run-out's call
+            if not any(isinstance(r, WindowClosed) for r in public):
+                waited = took
+            began, seen_call = step.sent_us, True
+        for record in public:
+            if isinstance(record, AskEvent | ChoiceEvent):
+                out.append((took, None))
+            elif isinstance(record, CallEvent):
+                assert seen_call
+                out.append((waited, took))
+            else:
+                continue
+            began, waited, seen_call = step.sent_us, None, False
+    return out
+
+
+@settings(max_examples=GAMES, deadline=None)
+@given(U64, U64)
+def test_public_waits_are_what_a_player_could_time(game_seed: int, policy_seed: int) -> None:
+    game = read_corpus_record(record_of(website_play(game_seed, policy_seed)))
+    waits = public_waits(game)
+    assert [(w.waited_ms, w.assigned_ms) for w in waits] == _from_what_is_shown(game)
+    assert len(waits) == game.final.events
+
+
+type Row = tuple[Action, dict[str, object], tuple[int, int]]
+
+
+def _read(seed: int, rows: list[Row]) -> CorpusGame:
+    actions = [a for a, *_ in rows]
+    *_, (state, _) = replay(seed, actions)
+    causes, times = [c for _, c, _ in rows], [t for *_, t in rows]
+    return read_corpus_record(record_of((seed, state, actions, causes, times)))
+
+
+def _windows(game: CorpusGame) -> list[tuple[int, int, Seat]]:
+    """Each closed window's OpenWindow and CloseWindow positions, and the caller shown."""
+    out: list[tuple[int, int, Seat]] = []
+    opened = 0
+    for n, (_, records) in enumerate(replay(game.seed, [s.action for s in game.steps])):
+        for record in records:
+            if isinstance(record, WindowOpened):
+                opened = n
+            elif isinstance(record, WindowClosed) and record.caller is not None:
+                out.append((opened, n, record.caller))
+    return out
+
+
+@settings(max_examples=GAMES, deadline=None)
+@given(U64, U64, st.randoms(use_true_random=False))
+def test_nothing_hidden_changes_the_public_waits(
+    game_seed: int, policy_seed: int, random: Any
+) -> None:
+    """The same waits whichever caller opened the window, whenever the presses inside it and
+    the votes before the last came, and whether or not anyone's losing press was made."""
+    seed, _, actions, causes, times = website_play(game_seed, policy_seed)
+    rows: list[Row] = list(zip(actions, causes, times, strict=True))
+    game = _read(seed, rows)
+    waits = public_waits(game)
+
+    retimed = list(rows)
+    for n in range(1, len(rows) - 1):
+        press = isinstance(actions[n], Declare) and not isinstance(actions[n - 1], OpenWindow)
+        if press or (isinstance(actions[n], Vote) and isinstance(actions[n + 1], Vote)):
+            low, high = retimed[n - 1][2][1], times[n + 1][0]
+            if low <= high:
+                at = random.randint(low, high)
+                retimed[n] = (actions[n], causes[n], (at, at))
+    assert public_waits(_read(seed, retimed)) == waits
+
+    alone = list(rows)
+    for opened, closed, caller in reversed(_windows(game)):
+        cause: dict[str, object] = {"seat": caller}
+        won = next(a for a in actions[opened:closed] if isinstance(a, Declare) and a.seat == caller)
+        alone[opened:closed] = [(OpenWindow(), cause, times[opened]), (won, cause, times[opened])]
+    assert public_waits(_read(seed, alone)) == waits
+
+
+def test_public_waits_on_a_small_game() -> None:
+    """The call's wait ends when the window opens, not when the winner pressed; a timed-out
+    assignment is marked; and where a bot may have set the time there is none."""
+    state = new_game(0)
+    first = state.current
+    assert first is not None
+    rows: list[Row] = []
+
+    def play(action: Action, cause: dict[str, object], received: int, sent: int) -> None:
+        nonlocal state
+        state, _ = apply(state, action)
+        rows.append((action, cause, (received, sent)))
+
+    ask = next(a for a in legal_actions(state, first) if isinstance(a, Ask))
+    play(ask, {"seat": first}, 2_000_900, 2_001_000)
+    set_id = state.sets_in_play()[0]
+    play(OpenWindow(), {"seat": 0}, 5_000_000, 5_001_000)
+    for seat in SEATS:
+        play(
+            Declare(seat, set_id),
+            {"seat": seat},
+            5_000_000 + 9_000 * seat,
+            5_001_000 + 9_000 * seat,
+        )
+    play(CloseWindow(), {"timer": "window"}, 6_000_000, 6_010_000)
+    assert state.call is not None
+    caller = state.call.caller
+    play(AssignTimeout(), {"timer": "assignment"}, 36_000_000, 36_010_000)
+    assert state.choice is not None
+    team = state.choice.team
+    assert team != caller // 3
+    play(ChoiceTimeout(), {"timer": "choice"}, 51_000_000, 51_010_000)
+
+    def waits(*bots: Seat) -> tuple[PublicWait, ...]:
+        seats = [bot() if s in bots else person(s) for s in SEATS]
+        seed_, actions = 0, [a for a, *_ in rows]
+        played = (seed_, state, actions, [c for _, c, _ in rows], [t for *_, t in rows])
+        return public_waits(read_corpus_record(record_of(played, seats=seats)))
+
+    asked, called, chosen = (
+        PublicWait(2_000, None, timed_out=False),
+        PublicWait(2_999, 29_990, timed_out=True),
+        PublicWait(14_990, None, timed_out=True),
+    )
+    assert waits() == (asked, called, chosen)
+    assert waits(first)[0] == replace(asked, waited_ms=None)
+    assert waits(caller)[1] == PublicWait(None, None, timed_out=True)
+    other: Seat = next(s for s in SEATS if s not in (first, caller) and s // 3 == team)
+    assert waits(other) == (
+        asked,
+        replace(called, waited_ms=None),
+        replace(chosen, waited_ms=None),
+    )
 
 
 # ---------------------------------------------------------------- analysis sets (§6)
