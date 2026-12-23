@@ -511,6 +511,9 @@ def test_six_presses_at_once_open_one_window_and_r8_1_picks_the_call(
     assert (discarded["reason"], discarded["discarded"]) == ("illegal", True)
 
     wait_for(app, db.server_log, 2, type="rejected")
+    # Players are shown an action before it is written: the ask, the window's opening, six
+    # declarations and its closing.
+    wait_for(app, db.actions, 9)
     with app.connect() as conn:
         rows = conn.execute(select(db.actions.c.action).order_by(db.actions.c.seq)).scalars().all()
     actions = [action_from_data(row) for row in rows]

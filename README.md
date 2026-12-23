@@ -128,6 +128,8 @@ corpus. Changes are listed in the [changelog](CHANGELOG.md).
   why that player may know it, including when each message is sent
 - [Client](docs/client.md): the website players use: the lobby, the table, taking actions,
   and the game connection
+- [Synthetic set](docs/synthetic.md): the bot-only games B3 is pretrained on, their record and
+  files
 - [Corpus](docs/corpus.md): what every website game records, who is in the corpus, and what
   is released
 - [Datasheet plan](docs/datasheet-plan.md): how each question of the corpus datasheet will
