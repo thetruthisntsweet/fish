@@ -144,7 +144,7 @@ forbidden_modules = ["fish_server", "fish_research"]
 [[tool.importlinter.contracts]]
 name = "Only B3 may use PyTorch"
 type = "forbidden"
-source_modules = ["fish_agents.b0", "fish_agents.b1", "fish_agents.b2"]
+source_modules = ["fish_agents.b0", "fish_agents.b1", "fish_agents.b2", "fish_agents.layer2"]
 forbidden_modules = ["torch"]
 
 [[tool.importlinter.contracts]]
