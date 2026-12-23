@@ -67,6 +67,11 @@ and, from SS1's extension of the whole procedure, its simulated power for each h
 for supporting all three. These are normal approximations; the simulation is the authority.
 The cohort's equivalence margin below does not follow them (D142).
 
+Since D160, H2a tests the choice gain on asks, not leakage ([leakage.md](leakage.md) §8). Its MDE is
+computed here in the same way from the choice gain on the training split's games. Leakage keeps its
+own MDE for H2c, and the number n of alternative hands still follows the 0.0062 of §3. One null
+simulation with the two fitted models' own log ratios checks the size of H2a's test.
+
 The game-level bootstrap treats games as independent, but the same people play many games.
 SS1's simulation ([ss1.md](ss1.md), D135, D136) found that once players have lasting traits,
 it understates the standard error of any claim about new players from games whose players

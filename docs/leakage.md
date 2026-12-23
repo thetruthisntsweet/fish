@@ -2,7 +2,7 @@
 
 RQ2's leakage (Research Questions §3.1) says how much a player's actions reveal about their own
 hand. This page proves what the score is, when it can be negative, and what a wrong policy model
-can do to it (MMA2, the conceptual part; D140). It changes nothing registered.
+can do to it (MMA2, the conceptual part; D140). What it showed led to H2a's change in D160 (§8).
 
 In short:
 
@@ -237,7 +237,8 @@ forgotten. That is part of π: the policy is the average over them.
 
 ## 8. The choice gain: a question random play cannot pass
 
-*Evidence for a proposed change to H2a. Nothing here is registered.*
+*This is the evidence for H2a as D160 changed it. The registered wording is in Research Questions
+§3.1 and §5.4, and the rule is in [decisions.md](decisions.md), D160.*
 
 **Comparing with a random asker is not enough.** The natural repair is to ask whether people's
 leakage is above a random asker's at the same decisions. But a player can favour some asks for

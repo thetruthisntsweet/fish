@@ -1,9 +1,9 @@
 """The whole confirmatory procedure in one call (Research Questions §5.4, §6; D141 to D143,
-D148, D150, D151).
+D148, D150, D151, D160).
 
 ``analyse`` takes each hypothesis's observations in the held-out cohort (H1a: RQ1's gain, H2a:
-RQ2's leakage, H2c: the per-action differences between human and B2 leakage) and, optionally,
-the same metrics in the in-population test set, and returns a ``Report``:
+the choice gain on asks, D160, H2c: the per-action differences between human and B2 leakage)
+and, optionally, the same metrics in the in-population test set, and returns a ``Report``:
 
 - the cohort's two-way test of each (``twoway``) with the CR2 variance and the t reference on
   Imbens-Kolesar degrees of freedom, whose working model has within-player and within-game
@@ -20,7 +20,8 @@ hypothesis in ``FAMILY`` order and ``seed + 101 + i`` for the in-population set'
 is reproduced from its seed alone.
 
 ``from_ss1`` turns a test set of SS1's simulated corpus (``fish_research.ss1``) into the
-observations of RQ1 or RQ2, so the SS1 extension can run this procedure on synthetic data.
+observations of RQ1 or RQ2, so the SS1 extension can run this procedure on synthetic data. It
+ran when H2a tested leakage; H2a's test has the same form since D160.
 """
 
 from dataclasses import dataclass
@@ -33,7 +34,14 @@ from fish_research.confirmatory.equivalence import (
     cohort_margin,
     in_population,
 )
-from fish_research.confirmatory.family import FAMILY, SIDES, Decision, Hypothesis, decide
+from fish_research.confirmatory.family import (
+    FAMILY,
+    SIDES,
+    Decision,
+    H2aChecks,
+    Hypothesis,
+    decide,
+)
 from fish_research.confirmatory.observations import Observations
 from fish_research.confirmatory.twoway import Dof, Reference, Result, Variance, one_sided, two_sided
 from fish_research.ss1.corpus import TestSet
@@ -54,6 +62,7 @@ class Report:
     seed: int
     resamples: int
     decisions: dict[Hypothesis, Decision]
+    h2a_checks: H2aChecks | None
     in_population: dict[Hypothesis, Bootstrap]
     cohort_equivalence: Equivalence | None
     """RQ1's in the cohort; None if no SE150 was given."""
@@ -72,10 +81,12 @@ def analyse(
     in_population_obs: dict[Hypothesis, Observations] | None = None,
     *,
     seed: int,
+    h2a_checks: H2aChecks | None,
     se150: float | None = None,
     resamples: int = RESAMPLES,
 ) -> Report:
-    """Run the confirmatory procedure. ``cohort_obs`` must hold H1a, H2a and H2c."""
+    """Run the confirmatory procedure. ``cohort_obs`` must hold H1a, H2a and H2c. H2a's checks
+    (D160) have no default: only a simulation, which has no models to check, passes None."""
     if set(cohort_obs) != set(FAMILY):
         raise ValueError(f"the cohort needs observations for {FAMILY}, got {sorted(cohort_obs)}")
     results: dict[Hypothesis, Result] = {h: two_way_test(cohort_obs[h], h) for h in FAMILY}
@@ -83,7 +94,7 @@ def analyse(
         h: game_bootstrap(cohort_obs[h], SIDES[h], seed=seed + 1 + i, resamples=resamples)
         for i, h in enumerate(FAMILY)
     }
-    decisions = decide(results, companions)
+    decisions = decide(results, companions, h2a_checks)
     supporting: dict[Hypothesis, Bootstrap] = {}
     for i, h in enumerate(FAMILY):
         if in_population_obs is not None and h in in_population_obs:
@@ -99,8 +110,8 @@ def analyse(
         else None
     )
     in_pop_eq = in_population(supporting["H1a"]) if "H1a" in supporting else None
-    return Report(REFERENCE, VARIANCE, DOF, seed, resamples, decisions, supporting, cohort_eq,
-                  in_pop_eq)  # fmt: skip
+    return Report(REFERENCE, VARIANCE, DOF, seed, resamples, decisions, h2a_checks,
+                  supporting, cohort_eq, in_pop_eq)  # fmt: skip
 
 
 def from_ss1(

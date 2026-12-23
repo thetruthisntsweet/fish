@@ -1,6 +1,6 @@
 """Tests for fish_research.confirmatory.family (subtask 3): Holm across H1a, H2a and H2c, the
 verdicts, untestable tests entering with p = 1, and the bootstrap companion's robustness
-concerns (Research Questions §5.4; D142, D143)."""
+concerns (Research Questions §5.4; D142, D143, D160)."""
 
 from dataclasses import replace
 
@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 
 from fish_research.confirmatory.bootstrap import Bootstrap
-from fish_research.confirmatory.family import ALPHA, FAMILY, decide, holm
+from fish_research.confirmatory.family import ALPHA, FAMILY, H2aChecks, decide, holm
 from fish_research.confirmatory.twoway import Result
 
 NAN = float("nan")
@@ -94,3 +94,57 @@ def test_holm_holds_the_family_wise_error_rate() -> None:
         any_rejected += min(adjusted.values()) <= ALPHA
     rate = any_rejected / 20_000
     assert rate <= ALPHA + 2 * (ALPHA * (1 - ALPHA) / 20_000) ** 0.5
+
+
+PASSED = H2aChecks(
+    {"random": -0.001, "random set, then card": 0.004}, {"fuller sets": 0.06}, size_holds=True
+)
+
+
+def test_h2a_must_beat_its_checks_as_well() -> None:
+    """D160: the estimate above the largest upper bound, 0.004, not only above zero."""
+    family = _family(0.001, 0.002, 0.003)
+    assert (PASSED.failed, PASSED.floor) == ((), 0.004)
+    for estimate, verdict in (
+        (0.1, "supported"),
+        (0.004, "not supported"),
+        (0.001, "not supported"),
+    ):
+        family["H2a"] = _result("one", 0.002, estimate=estimate)
+        d = decide(family, None, PASSED)  # type: ignore[arg-type]
+        assert d["H2a"].verdict == verdict
+        assert d["H2a"].holm == pytest.approx(0.004)
+        assert (d["H1a"].verdict, d["H2c"].verdict) == ("supported", "supported")
+    family["H2a"] = _result("one", 0.2)
+    assert decide(family, None, PASSED)["H2a"].verdict == "not supported"  # type: ignore[arg-type]
+    assert H2aChecks({"random": -0.1}, {"fuller sets": 0.06}, size_holds=True).floor == 0
+
+
+@pytest.mark.parametrize(
+    ("blind", "using", "size_holds", "failed"),
+    [
+        ({"a": 0.01, "x": 0.0}, 0.06, True, ("a",)),
+        ({"a": 0.0}, 0.01, True, ("y",)),
+        ({"a": 0.0}, 0.06, False, ("the null simulation",)),
+        ({"a": NAN}, NAN, True, ("a", "y")),
+    ],
+)
+def test_a_failed_check_makes_h2a_not_interpretable(
+    blind: dict[str, float], using: float, size_holds: bool, failed: tuple[str, ...]
+) -> None:
+    """It enters Holm with p = 1, which can only make the others stricter."""
+    checks = H2aChecks(blind, {"y": using}, size_holds=size_holds)
+    d = decide(_family(0.02, 0.0001, 0.03), None, checks)  # type: ignore[arg-type]
+    assert checks.failed == failed
+    assert (d["H2a"].verdict, d["H2a"].holm) == ("not interpretable", 1.0)
+    assert [d["H1a"].holm, d["H2c"].holm] == pytest.approx([0.06, 0.06])
+
+
+def test_an_untestable_h2a_stays_untestable() -> None:
+    d = decide(_family(0.01, 0.0, 0.03, H2a=True), None, PASSED)  # type: ignore[arg-type]
+    assert d["H2a"].verdict == "not testable"
+
+
+def test_h2as_checks_need_both_kinds_of_asker() -> None:
+    with pytest.raises(ValueError, match="hand-blind and hand-using"):
+        H2aChecks({}, {"y": 0.06}, size_holds=True)
