@@ -192,4 +192,4 @@ field alone is consistent.
   of A2 would be a new goal.
 - **GT5**: the rank reversal within sets 0 to 7, tested by name.
 - **T5.3**: the count of consistent deals is invariant and the marginals equivariant under
-  both groups; add those tests to T5.3's suite with this module.
+  both groups; `test_layer2.py` and `test_b2.py` test both with this module ([b2.md](b2.md)).

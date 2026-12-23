@@ -1,7 +1,7 @@
 # CC1: why exact counting is feasible in Fish
 
-B2 (T5.3) will count, exactly, the deals that fit everything a seat has seen, and read each
-card's probabilities off the count (D133). Counting the ways to fill a table with given row and
+B2 ([b2.md](b2.md)) counts, exactly, the deals that fit everything a seat has seen, and reads
+each card's probabilities off the count (D133). Counting the ways to fill a table with given row and
 column sums and forbidden entries is #P-hard in general: it includes the permanent (Valiant,
 1979). This page says why Fish is not the general case, and proves how large the count's state
 can get (D157). `fish_research.cc1` does the search; `test_cc1.py` checks it.
@@ -73,7 +73,14 @@ From the November prototype (D133, `packages/fish-research/prototypes/b2_count/`
 Python on one core: exact marginals for a seat's view with full memory took a median of 9 ms
 and a mean of 40 ms, about 185 ms at the deal (the costliest position, where the 6,000-state
 bound is reached), and the public view 6 to 13 times that. Those are the prototype's figures on
-the machine D133 records; T5.3 adds its own beside them.
+the machine D133 records.
+
+The count B2 uses (T5.3, `fish_agents.layer2`) takes a median of 2.1 ms and a mean of 9.4 ms for
+a seat's view with full memory on an M5 MacBook Pro, and 14.6 and 101 ms for the public view. On
+the same games and machine the prototype took 4.3 and 22.7 ms, and 29.5 and 243
+([b2.md](b2.md) §3). It is faster because interchangeable cards are placed together (A4), so it
+visits fewer states than §3's bounds allow: at the deal, one. The bounds hold for it, and are
+what the count costs where cards cannot be grouped.
 
 ## 5. Checks
 

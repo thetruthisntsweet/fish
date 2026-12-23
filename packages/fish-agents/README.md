@@ -64,8 +64,8 @@ print("B1 won", sum(game["winner"] == 0 for game in games), "of 10 games against
 ```
 
 Install with `pip install "fish-agents[env]"` (Python 3.14 or later), or `pip install
-fish-agents` for the interface and agents alone. Stronger baselines (B2 and B3) come in
-later releases. Documentation is in the
+fish-agents` for the interface and agents alone. B2, which counts every deal
+that fits what a seat has seen, comes in the next release, and B3, a learned model, later. Documentation is in the
 [repository](https://github.com/thetruthisntsweet/fish/blob/main/docs/agents.md).
 
 Licensed under Apache-2.0.

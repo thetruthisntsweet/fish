@@ -1,0 +1,339 @@
+{
+  "agent": "b2-v1",
+  "ruleset": "1.2",
+  "self_seed": 7000000,
+  "first_seed": 0,
+  "rows": [
+    {
+      "matchup": "self",
+      "memory": "full",
+      "games": 200,
+      "finished": 200,
+      "finished_interval": [
+        0.9811546733310369,
+        0.9999999999999999
+      ],
+      "unfinished_locked": 0,
+      "won": null,
+      "win_interval": null,
+      "mean_asks": 102.15,
+      "chosen_calls": 1405,
+      "forced_calls": 61,
+      "forced_right": 52,
+      "mean_seconds": 1.0434799064754043
+    },
+    {
+      "matchup": "self",
+      "memory": "last-24",
+      "games": 200,
+      "finished": 198,
+      "finished_interval": [
+        0.9642782379732652,
+        0.997253341891151
+      ],
+      "unfinished_locked": 1,
+      "won": null,
+      "win_interval": null,
+      "mean_asks": 132.645,
+      "chosen_calls": 1397,
+      "forced_calls": 74,
+      "forced_right": 54,
+      "mean_seconds": 1.534650740820216
+    },
+    {
+      "matchup": "self",
+      "memory": "last-16",
+      "games": 200,
+      "finished": 182,
+      "finished_interval": [
+        0.8622342807918277,
+        0.9423125513396227
+      ],
+      "unfinished_locked": 2,
+      "won": null,
+      "win_interval": null,
+      "mean_asks": 226.79,
+      "chosen_calls": 1380,
+      "forced_calls": 83,
+      "forced_right": 64,
+      "mean_seconds": 2.6707240410591475
+    },
+    {
+      "matchup": "self",
+      "memory": "last-12",
+      "games": 200,
+      "finished": 138,
+      "finished_interval": [
+        0.6228282237882907,
+        0.7500105520775033
+      ],
+      "unfinished_locked": 11,
+      "won": null,
+      "win_interval": null,
+      "mean_asks": 416.76,
+      "chosen_calls": 1195,
+      "forced_calls": 65,
+      "forced_right": 39,
+      "mean_seconds": 7.611081990248058
+    },
+    {
+      "matchup": "self",
+      "memory": "last-8",
+      "games": 200,
+      "finished": 70,
+      "finished_interval": [
+        0.28728824080917403,
+        0.4183653571915147
+      ],
+      "unfinished_locked": 24,
+      "won": null,
+      "win_interval": null,
+      "mean_asks": 708.49,
+      "chosen_calls": 896,
+      "forced_calls": 40,
+      "forced_right": 21,
+      "mean_seconds": 14.173143127064685
+    },
+    {
+      "matchup": "self",
+      "memory": "last-4",
+      "games": 200,
+      "finished": 6,
+      "finished_interval": [
+        0.013820314259191425,
+        0.06389429280963374
+      ],
+      "unfinished_locked": 7,
+      "won": null,
+      "win_interval": null,
+      "mean_asks": 976.34,
+      "chosen_calls": 314,
+      "forced_calls": 3,
+      "forced_right": 2,
+      "mean_seconds": 16.282168066899757
+    },
+    {
+      "matchup": "self",
+      "memory": "last-2",
+      "games": 200,
+      "finished": 2,
+      "finished_interval": [
+        0.00274665810884896,
+        0.035721762026734716
+      ],
+      "unfinished_locked": 0,
+      "won": null,
+      "win_interval": null,
+      "mean_asks": 995.51,
+      "chosen_calls": 111,
+      "forced_calls": 0,
+      "forced_right": 0,
+      "mean_seconds": 8.703559063788271
+    },
+    {
+      "matchup": "self",
+      "memory": "last-1",
+      "games": 200,
+      "finished": 0,
+      "finished_interval": [
+        0.0,
+        0.018845326668962936
+      ],
+      "unfinished_locked": 0,
+      "won": null,
+      "win_interval": null,
+      "mean_asks": 1000.0,
+      "chosen_calls": 47,
+      "forced_calls": 0,
+      "forced_right": 0,
+      "mean_seconds": 7.293481631069444
+    },
+    {
+      "matchup": "self",
+      "memory": "none",
+      "games": 200,
+      "finished": 0,
+      "finished_interval": [
+        0.0,
+        0.018845326668962936
+      ],
+      "unfinished_locked": 0,
+      "won": null,
+      "win_interval": null,
+      "mean_asks": 1000.0,
+      "chosen_calls": 41,
+      "forced_calls": 0,
+      "forced_right": 0,
+      "mean_seconds": 6.400069869410945
+    },
+    {
+      "matchup": "b0",
+      "memory": "full",
+      "games": 200,
+      "finished": 200,
+      "finished_interval": [
+        0.9811546733310369,
+        0.9999999999999999
+      ],
+      "unfinished_locked": 0,
+      "won": 200,
+      "win_interval": [
+        0.9811546733310369,
+        0.9999999999999999
+      ],
+      "mean_asks": 41.05,
+      "chosen_calls": 315,
+      "forced_calls": 0,
+      "forced_right": 0,
+      "mean_seconds": 0.5762593951786402
+    },
+    {
+      "matchup": "b0",
+      "memory": "last-8",
+      "games": 200,
+      "finished": 200,
+      "finished_interval": [
+        0.9811546733310369,
+        0.9999999999999999
+      ],
+      "unfinished_locked": 0,
+      "won": 200,
+      "win_interval": [
+        0.9811546733310369,
+        0.9999999999999999
+      ],
+      "mean_asks": 50.545,
+      "chosen_calls": 126,
+      "forced_calls": 0,
+      "forced_right": 0,
+      "mean_seconds": 0.541786721238168
+    },
+    {
+      "matchup": "b0",
+      "memory": "last-2",
+      "games": 200,
+      "finished": 200,
+      "finished_interval": [
+        0.9811546733310369,
+        0.9999999999999999
+      ],
+      "unfinished_locked": 0,
+      "won": 200,
+      "win_interval": [
+        0.9811546733310369,
+        0.9999999999999999
+      ],
+      "mean_asks": 52.68,
+      "chosen_calls": 24,
+      "forced_calls": 0,
+      "forced_right": 0,
+      "mean_seconds": 0.21808704645955004
+    },
+    {
+      "matchup": "b0",
+      "memory": "none",
+      "games": 200,
+      "finished": 200,
+      "finished_interval": [
+        0.9811546733310369,
+        0.9999999999999999
+      ],
+      "unfinished_locked": 0,
+      "won": 200,
+      "win_interval": [
+        0.9811546733310369,
+        0.9999999999999999
+      ],
+      "mean_asks": 51.475,
+      "chosen_calls": 4,
+      "forced_calls": 0,
+      "forced_right": 0,
+      "mean_seconds": 0.1488048835354857
+    },
+    {
+      "matchup": "b1",
+      "memory": "full",
+      "games": 200,
+      "finished": 200,
+      "finished_interval": [
+        0.9811546733310369,
+        0.9999999999999999
+      ],
+      "unfinished_locked": 0,
+      "won": 132,
+      "win_interval": [
+        0.5918849547167886,
+        0.7220845407491434
+      ],
+      "mean_asks": 113.485,
+      "chosen_calls": 793,
+      "forced_calls": 53,
+      "forced_right": 39,
+      "mean_seconds": 1.05768123056856
+    },
+    {
+      "matchup": "b1",
+      "memory": "last-8",
+      "games": 200,
+      "finished": 129,
+      "finished_interval": [
+        0.5765211302029042,
+        0.7080137250630966
+      ],
+      "unfinished_locked": 28,
+      "won": 80,
+      "win_interval": [
+        0.5340730109275889,
+        0.6992878709918191
+      ],
+      "mean_asks": 504.34,
+      "chosen_calls": 689,
+      "forced_calls": 39,
+      "forced_right": 22,
+      "mean_seconds": 3.7245671177178155
+    },
+    {
+      "matchup": "b1",
+      "memory": "last-2",
+      "games": 200,
+      "finished": 27,
+      "finished_interval": [
+        0.09446570427968658,
+        0.18929138418865638
+      ],
+      "unfinished_locked": 20,
+      "won": 5,
+      "win_interval": [
+        0.08180707091220948,
+        0.3669868377861317
+      ],
+      "mean_asks": 922.65,
+      "chosen_calls": 195,
+      "forced_calls": 2,
+      "forced_right": 0,
+      "mean_seconds": 6.939430733964546
+    },
+    {
+      "matchup": "b1",
+      "memory": "none",
+      "games": 200,
+      "finished": 1,
+      "finished_interval": [
+        0.0008831687058453754,
+        0.02777370469642793
+      ],
+      "unfinished_locked": 2,
+      "won": 0,
+      "win_interval": [
+        0.0,
+        0.7934506882081973
+      ],
+      "mean_asks": 997.14,
+      "chosen_calls": 50,
+      "forced_calls": 0,
+      "forced_right": 0,
+      "mean_seconds": 5.848156525234226
+    }
+  ],
+  "failures": []
+}

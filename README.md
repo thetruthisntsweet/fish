@@ -89,15 +89,15 @@ in [docs/rules.md](docs/rules.md).
 People are playing on the study's website, and games started from 13 December 2026 to
 14 February 2027 make up the corpus, to be released anonymised under CC BY 4.0 with a
 datasheet ([corpus](docs/corpus.md), [datasheet plan](docs/datasheet-plan.md)). Planned, in
-order: B2, which counts every deal consistent with what a seat has seen (D133 in the
-[decision log](docs/decisions.md)), and B3, a learned belief model, then the research
-questions answered on the frozen corpus. Changes are listed in the [changelog](CHANGELOG.md).
+order: B3, a learned belief model, to set beside B2, which counts every deal consistent with
+what a seat has seen ([B2](docs/b2.md)), then the research questions answered on the frozen
+corpus. Changes are listed in the [changelog](CHANGELOG.md).
 
 ## Documentation
 
 - [Rules](docs/rules.md): Canonical Ruleset v1.2, the rules the engine implements
 - [Environment](docs/environment.md): the multi-agent interface, its actions, rewards and seeding
-- [Agents](docs/agents.md): the agent interface, B0 and B1, the website bots' waits, and the
+- [Agents](docs/agents.md): the agent interface, B0, B1 and B2, the website bots' waits, and the
   checks that run their games
 - [Deduction](docs/deduction.md): Layer 1, where each card can be, how it works and why it
   is exact
@@ -115,6 +115,8 @@ questions answered on the frozen corpus. Changes are listed in the [changelog](C
   what a gain in bits per card can buy
 - [CC1](docs/cc1.md): why counting the deals exactly is feasible, with the state bounds proved
   by search
+- [B2](docs/b2.md): the exact-probability agent, what its count costs, how it plays, and what
+  hand sizes and whole deals are each worth
 - [Examples](examples/README.md): four short scripts that run after `pip install`
 - [Determinism](docs/determinism.md): the random-number scheme behind every recorded game,
   and the frozen encodings of actions, records, views and observations

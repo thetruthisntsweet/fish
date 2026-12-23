@@ -146,6 +146,7 @@ def test_the_timing_script_times_and_checks(tmp_path: Path) -> None:
         (view, memory, what)
         for view in ("seat", "public")
         for memory in ("full", "last-8")
-        for what in ("layer 1", "count", "prototype")
+        for step in ("layer 1", "count", "prototype", "deals", "draw")
+        for what in (step, f"{step}, at the deal")
     }
     assert all(0 < r["median_ms"] <= r["max_ms"] for r in rows)

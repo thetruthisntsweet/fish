@@ -53,6 +53,17 @@ name: a change to one is never silent, and is always listed here.
   `assignment`, `known_on_team`) and `decide` are public. With little memory six B1s often
   stop at 1,000 asks without a result (D85).
 
+- Layer 2, exact counts of the deals that fit what a seat has seen (`fish_agents.layer2`,
+  [docs/b2.md](docs/b2.md), D133, D158): `layer2(view, events)` and `count(constraints)` give a
+  `Count` with each card's exact chance of being with each seat; `count_deals`; `assignments`,
+  the counts for a whole set; `Deals`, the fitting deals numbered, with `nth` and a uniform
+  `draw`; and `hands_now`.
+
+- B2 (`b2-v1`, `fish_agents.b2`, [docs/b2.md](docs/b2.md), D158), the exact-probability
+  baseline: `b2(setting)` calls only what it can prove, as B1 does, and otherwise makes the ask
+  likeliest to succeed. `best_options`, `distribution` (its exact chance of each action),
+  `likeliest_assignments` and `decide` are public. With little memory six B2s rarely finish.
+
 ## 0.2.0 (2026-10-27)
 
 Exact deduction of where every card can be, and agent memory. No frozen encoding changed:

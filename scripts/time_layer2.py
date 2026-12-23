@@ -1,10 +1,12 @@
 """Time Layer 2's exact count against the November prototype (T5.3, D133; docs/b2.md).
 
-The prototype's own sample (its ``timing.py``): every decision point of ``--games`` random games
-fixed by their seeds, for every seat's view and the public view, with full memory and with the
-last 8 events. For each it times Layer 1, ``fish_agents.layer2.count`` and the prototype's
-``marginals``, in milliseconds on one core, and checks that the two counts agree. The prototype
-is read from ``packages/fish-research/prototypes/b2_count``; nothing else imports it.
+Every decision point of ``--games`` random games fixed by their seeds (as many as the prototype's
+``timing.py`` played, but other games), for every seat's view and the public view, with full
+memory and with the last 8 events. For each it times Layer 1, ``fish_agents.layer2.count``, the
+prototype's ``marginals``, building ``Deals`` and one draw from it, in milliseconds on one core,
+and checks that the three counts agree. ``at the deal`` is each game's first position, the
+costliest, reported beside the whole. The prototype is read from
+``packages/fish-research/prototypes/b2_count``; nothing else imports it.
 
 Run alone on an idle machine: ``uv run python scripts/time_layer2.py --json layer2-times.json``.
 """
@@ -20,14 +22,17 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from fish_agents.layer2 import count
+from fish_agents.layer2 import Deals, count
 from fish_rules.cards import SEATS
 from fish_rules.deduce.games import knowledge
 from fish_rules.deduce.solve import solve
 from fish_rules.playout import random_game
+from fish_rules.rng import SplitMix64
 from fish_rules.state import new_game
 
 PROTOTYPE = Path(__file__).parents[1] / "packages/fish-research/prototypes/b2_count/count.py"
+WHAT = ("layer 1", "count", "prototype", "deals", "draw")
+"""What is timed, in order."""
 
 
 def prototype() -> Callable[[Any], tuple[int, object]]:
@@ -61,12 +66,17 @@ def measure(games: int, every: int) -> dict[tuple[str, str, str], list[float]]:
                     marks.append(time.perf_counter())
                     total, _ = old(c)
                     marks.append(time.perf_counter())
-                    if mine.total != total:
+                    deals = Deals(c)
+                    marks.append(time.perf_counter())
+                    deals.draw(SplitMix64(i))
+                    marks.append(time.perf_counter())
+                    if not mine.total == total == deals.total:
                         raise AssertionError(f"the counts differ: game {g}, {view}, point {i}")
-                    for what, a, b in zip(
-                        ("layer 1", "count", "prototype"), marks, marks[1:], strict=False
-                    ):
+                    for what, a, b in zip(WHAT, marks, marks[1:], strict=False):
                         times.setdefault((view, memory, what), []).append((b - a) * 1_000)
+                        if i == 0:
+                            at_deal = f"{what}, at the deal"
+                            times.setdefault((view, memory, at_deal), []).append((b - a) * 1_000)
         print(f"{g + 1} of {games} games", file=sys.stderr, flush=True)
     return times
 
