@@ -2410,3 +2410,46 @@ Nothing D143 froze changes. Alternatives: tables of six forgetful bots (at last-
 finished and 37% of asks were made locked); no B0 (about 1% of calls are wrong, so B3 would hardly
 see a mistake); 30,000 mixed games (an hour's run instead of about three; T5.5 will show how many
 are needed). Decided by the primary researcher.
+
+**D160 · 2026-12-23 · H2a tests whether the hand helps to predict asks (MMA2's conceptual part).**
+MMA2 proved what the leakage score measures (docs/leakage.md). A player asking at random scores 0.18
+to 0.26 bits per ask at bot-game decisions, about 30 to 40 times RQ2's MDE (0.0062), so "human
+leakage is above zero" would pass whatever people do. Comparing with a random asker does not repair
+it: a habit unrelated to the hand moves a player to either side.
+1. **H2a.** On the held-out cohort's asks, the policy head that sees the acting player's hand
+   predicts the ask better than a hand-blind head, which uses the hand only to exclude illegal asks.
+   One-sided. Support shows that asks depend on the hand beyond legality, not intent, signalling or
+   how much is revealed.
+2. **Metric: the choice gain.** The sum over asks of log2 [π̂(ask) / π̂₀(ask)] over the number of
+   asks, in bits per ask, given that an ask is made. Both heads are renormalised over legal asks. A
+   decision with one legal ask scores 0 and is counted. Calls and after-call choices are descriptive.
+   It replaces mean leakage as RQ2's primary metric.
+3. **The hand-blind head** sees the policy head's public inputs and no others. The hand enters only
+   as a mask, and a test swaps the hand to check it. It can choose among all asks at once, a set
+   first, or anything between. It is trained separately, on the same games, with the same
+   architecture, tuning budget, stopping rule, seeds, pretraining and auxiliary losses (its targets
+   from public inputs only).
+4. **Fixed before any test set opens,** in MMA13's configuration: both heads in full, and a floor in
+   each of 0.001 spread evenly over legal asks (and whether it applies in training or only in
+   scoring). Both are used as trained, whichever fits better.
+5. **Checks.** The same pipeline is refitted to askers whose behaviour is known, at training-split
+   decisions, and scored on games not used for fitting, tuning or stopping. For each hand-blind asker
+   of docs/leakage.md §8 the one-sided 95% upper bound of the gain must be below 0.01 bits, and for
+   the asker who prefers fuller sets the lower bound must be above it. One null simulation with the
+   heads' own log ratios must not reject more often than 0.05 plus two Monte Carlo standard errors.
+   Every attempt is recorded, and all checks are rerun after any change. An asker with a favourite
+   set per player is reported, not judged.
+6. **Verdict.** H2a is supported if its Holm-adjusted p is at most 0.05 and its estimate exceeds the
+   largest upper bound among the hand-blind checks. If a check fails, H2a is reported as not
+   interpretable, enters Holm with p = 1 and is not supported.
+7. **Unchanged:** the test's form (D151), Holm across the three, the cohort deciding, H1a, H2b, H2c
+   and H2d. Mean leakage stays RQ2's descriptive metric and H2c's, and is reported beside a random
+   asker's score at the same asks. Its name stays "leakage": the policy model's log-likelihood ratio
+   relative to the rules-only hands, never mutual information.
+Limits: differences between players, memory, and public habits that the hand-blind head represents
+less well than the policy head can appear as a gain. No gain is not evidence of a hand-blind player.
+Ground under D143: a new threat to validity with concrete evidence. Accessed before the decision: no
+main-study outcome and no choice gain on any human game; the pilot's hand-count proxy for leakage
+(docs/mde.md §3) was known. Amends Research Questions §3.1, §5.3 and §5.4, D141 and D143.
+Alternatives: keeping H2a and reporting the random score beside it (a test that cannot fail); a
+random asker's score as the null (above). Agreed with Dr. Hany on 23 December 2026.

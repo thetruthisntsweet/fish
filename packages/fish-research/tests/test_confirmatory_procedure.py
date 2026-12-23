@@ -6,7 +6,7 @@ them."""
 import numpy as np
 import pytest
 
-from fish_research.confirmatory.family import FAMILY
+from fish_research.confirmatory.family import FAMILY, H2aChecks
 from fish_research.confirmatory.observations import Observations
 from fish_research.confirmatory.procedure import analyse, from_ss1, two_way_test
 from fish_research.confirmatory.twoway import one_sided, two_sided
@@ -46,7 +46,7 @@ def test_from_ss1_gives_ss1_s_two_way_interval(corpus_sets, question: str) -> No
 def test_the_whole_procedure_runs_and_reproduces(corpus_sets) -> None:
     cohort, in_pop = corpus_sets
     b2 = float(cohort.obs_leak.sum() / cohort.obs_actions.sum()) - 0.05
-    kwargs = {"seed": 7, "se150": 0.004, "resamples": 1_000}
+    kwargs = {"seed": 7, "se150": 0.004, "resamples": 1_000, "h2a_checks": None}
     report = analyse(_family(cohort, b2), _family(in_pop, b2), **kwargs)  # type: ignore[arg-type]
     again = analyse(_family(cohort, b2), _family(in_pop, b2), **kwargs)  # type: ignore[arg-type]
     assert repr(report) == repr(again)  # NaN fields (H2c has no one-sided bound) defeat ==
@@ -64,7 +64,7 @@ def test_the_whole_procedure_runs_and_reproduces(corpus_sets) -> None:
 def test_the_procedure_runs_option_3(corpus_sets) -> None:
     cohort, _ = corpus_sets
     family = _family(cohort, 0.0)
-    report = analyse(family, seed=1, resamples=200)  # type: ignore[arg-type]
+    report = analyse(family, seed=1, h2a_checks=None, resamples=200)  # type: ignore[arg-type]
     assert (report.reference, report.variance, report.dof) == ("t", "CR2", "imbens-kolesar")
     for h in FAMILY:
         result = report.decisions[h].result
@@ -90,7 +90,7 @@ def test_option_3_moves_only_the_reference_distribution(corpus_sets) -> None:
 
 def test_no_se150_means_no_cohort_equivalence(corpus_sets) -> None:
     cohort, _ = corpus_sets
-    report = analyse(_family(cohort, 0.0), seed=1, resamples=200)  # type: ignore[arg-type]
+    report = analyse(_family(cohort, 0.0), seed=1, h2a_checks=None, resamples=200)  # type: ignore[arg-type]
     assert report.cohort_equivalence is None
     assert report.in_population_equivalence is None
     assert report.in_population == {}
@@ -100,7 +100,7 @@ def test_an_untestable_hypothesis_flows_through(corpus_sets) -> None:
     cohort, _ = corpus_sets
     family = _family(cohort, 0.0)
     family["H2c"] = Observations.of([1.0, 2.0], [1.0, 1.0], [0, 0], [0, 1])  # one game
-    report = analyse(family, seed=1, resamples=200)  # type: ignore[arg-type]
+    report = analyse(family, seed=1, h2a_checks=None, resamples=200)  # type: ignore[arg-type]
     assert report.decisions["H2c"].verdict == "not testable"
     assert report.decisions["H2c"].holm == 1.0
 
@@ -110,12 +110,21 @@ def test_the_cohort_must_hold_the_whole_family(corpus_sets) -> None:
     family = _family(cohort, 0.0)
     del family["H2c"]
     with pytest.raises(ValueError, match="needs observations"):
-        analyse(family, seed=1)  # type: ignore[arg-type]
+        analyse(family, seed=1, h2a_checks=None)  # type: ignore[arg-type]
 
 
 def test_the_bootstrap_seeds_are_derived_from_the_report_seed(corpus_sets) -> None:
     cohort, _ = corpus_sets
-    report = analyse(_family(cohort, 0.0), seed=40, resamples=100)  # type: ignore[arg-type]
+    report = analyse(_family(cohort, 0.0), seed=40, h2a_checks=None, resamples=100)  # type: ignore[arg-type]
     seeds = [d.companion.seed for d in report.decisions.values() if d.companion is not None]
     assert seeds == [41, 42, 43]
     assert np.isfinite(report.decisions["H1a"].result.se)
+
+
+def test_h2as_checks_reach_the_verdict(corpus_sets) -> None:
+    cohort, _ = corpus_sets
+    checks = H2aChecks({"random": 0.02}, {"fuller sets": 0.06}, size_holds=True)
+    family = _family(cohort, 0.0)
+    report = analyse(family, seed=1, h2a_checks=checks, resamples=200)  # type: ignore[arg-type]
+    assert report.decisions["H2a"].verdict == "not interpretable"
+    assert report.h2a_checks is checks
