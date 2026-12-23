@@ -12,6 +12,14 @@
   with that card allowed nowhere else, computed by the forward pass alone.
 - **Symmetry (A1)**: relabelling cards or seats leaves the total alone and relabels the counts.
 - **C3 and L1's figure**: with nothing ruled out, a card is with seat t with chance n_t / U.
+- **Whole sets**: each combination of holders of a set's six cards, against brute force and,
+  on real positions, against the single-card counts it must add up to.
+- **Draws**: the numbering of the deals is one-to-one on made-up positions, so a uniform number
+  is a uniform deal; on real positions a numbered deal fits every fact.
+- **The hands now (MMA3)**: with the whole game remembered, every placement of the cards a seat
+  cannot place, matching the hand sizes now, is played from the deal it comes from through the
+  engine. The placements that show the seat exactly the game it saw are the ones Layer 2
+  counts, each once, with every card's count.
 """
 
 import itertools
@@ -21,11 +29,20 @@ from dataclasses import replace
 from fractions import Fraction
 
 import pytest
-from hypothesis import given, settings
+from hypothesis import example, given, settings
 from hypothesis import strategies as st
 
-from fish_agents.layer2 import Count, count, count_deals, layer2
-from fish_rules.cards import CARDS, SEATS, set_of
+from fish_agents.layer2 import (
+    Count,
+    Deals,
+    assignments,
+    count,
+    count_deals,
+    hands_now,
+    layer2,
+    uniform_below,
+)
+from fish_rules.cards import CARDS, SEATS, SETS, Hand, set_cards, set_of, team_of
 from fish_rules.deduce.history import (
     AtLeastOne,
     Constraints,
@@ -35,9 +52,10 @@ from fish_rules.deduce.history import (
     seats_in,
 )
 from fish_rules.deduce.solve import solve
-from fish_rules.engine import apply
-from fish_rules.events import AskEvent, CallEvent, ChoiceEvent, Event
+from fish_rules.engine import IllegalActionError, apply
+from fish_rules.events import Action, AskEvent, CallEvent, ChoiceEvent, Event, Visibility
 from fish_rules.playout import random_game, random_website_game
+from fish_rules.rng import SplitMix64
 from fish_rules.state import State, new_game
 from fish_rules.symmetry import SEAT_MAPS, CardMap, SeatMap
 from fish_rules.view import PlayerView, latest_event, project
@@ -146,8 +164,9 @@ def test_constraints_no_deal_fits() -> None:
     torn = _made_up({0: [0, 1]}, (1, 0, 0, 0, 0, 0), AtLeastOne(1, (0,)))
     for c in (crowded, torn):
         assert count_deals(c) == 0
-        with pytest.raises(HistoryError, match="no deal fits"):
-            count(c)
+        for answer in (count, Deals, lambda c: assignments(c, 0)):
+            with pytest.raises(HistoryError, match="no deal fits"):
+                answer(c)
 
 
 def test_a_known_card_can_meet_a_constraint() -> None:
@@ -300,3 +319,223 @@ def test_cards_that_moved_are_where_they_went() -> None:
     r = layer2(project(state, watcher, last), events)
     assert r.anchor[last.card][last.target] == r.total
     assert r.p(last.card, last.asker) == 1
+
+
+# ---------------------------------------------------------------- whole sets
+
+
+@given(small(), st.integers(0, 2))
+@settings(deadline=None)
+def test_assignments_against_brute_force(c: Constraints, set_id: int) -> None:
+    """The first three sets hold every made-up card; a card not in the position has no holder,
+    so the sets are cut to the cards that are."""
+    fitting = list(deals(c))
+    if not fitting:
+        with pytest.raises(HistoryError, match="no deal fits"):
+            assignments(c, set_id)
+        return
+    brute: dict[tuple[int, ...], int] = {}
+    for where in fitting:
+        key = tuple(where.get(card, -1) for card in set_cards(set_id))
+        brute[key] = brute.get(key, 0) + 1
+    found = assignments(c, set_id)
+    if c.in_play[set_cards(set_id)[0]]:
+        assert found == brute
+    else:
+        assert found == {}
+
+
+@given(seen, st.sampled_from(SEATS), memory, st.sampled_from(SETS))
+@settings(max_examples=EXAMPLES, deadline=None)
+def test_assignments_add_up_to_the_single_card_counts(
+    seen: tuple[State, Event | None, list[Event]], seat: int, keep: int | None, set_id: int
+) -> None:
+    state, last, events = seen
+    c = constraints(project(state, seat, last), _remembered(events, keep))
+    r = count(c)
+    found = assignments(c, set_id)
+    if state.scored_by[set_id] is not None:
+        assert found == {}
+        return
+    assert sum(found.values()) == r.total
+    for i, card in enumerate(set_cards(set_id)):
+        for s in SEATS:
+            assert sum(n for key, n in found.items() if key[i] == s) == r.ways(card)[s]
+    truth = tuple(next(s for s in SEATS if card in state.hands[s]) for card in set_cards(set_id))
+    assert found[truth] > 0
+
+
+def test_a_team_is_dealt_a_whole_set_as_often_as_c3_says() -> None:
+    """In the public view at the deal, a given team holds a given set with chance 506 / 44,149
+    (docs/baselines.md), which no single card's chances can give."""
+    c = constraints(project(new_game(5), 0, None), (), use_hand=False)
+    found = assignments(c, 4)
+    ours = sum(n for key, n in found.items() if all(team_of(s) == 0 for s in key))
+    assert Fraction(ours, sum(found.values())) == Fraction(506, 44_149)
+
+
+# ---------------------------------------------------------------- draws
+
+
+CROWDED = _made_up(
+    {card: [0, 1, 2] for card in (0, 1, 6, 7, 8, 12, 13)},
+    (3, 2, 2, 0, 0, 0),
+    AtLeastOne(0, (6, 7)),
+    AtLeastOne(1, (7, 8)),
+    AtLeastOne(0, (12, 13)),
+)
+"""Two cards of a set can each meet one constraint, for seats that also take cards from earlier
+sets: random small positions seldom have that, and reading a deal back depends on it."""
+
+
+@given(small())
+@example(CROWDED)
+@settings(deadline=None)
+def test_the_deals_are_numbered_one_to_one(c: Constraints) -> None:
+    fitting = list(deals(c))
+    if not fitting:
+        with pytest.raises(HistoryError, match="no deal fits"):
+            Deals(c)
+        return
+    d = Deals(c)
+    assert d.total == len(fitting)
+    numbered = [d.nth(i) for i in range(d.total)]
+    as_hands = {
+        tuple(tuple(card for card, s in where.items() if s == seat) for seat in SEATS)
+        for where in fitting
+    }
+    assert len(set(numbered)) == d.total
+    assert set(numbered) == as_hands
+    for outside in (-1, d.total):
+        with pytest.raises(IndexError):
+            d.nth(outside)
+
+
+@given(seen, st.sampled_from(SEATS), memory, U64)
+@settings(max_examples=EXAMPLES, deadline=None)
+def test_a_drawn_deal_fits_every_fact(
+    seen: tuple[State, Event | None, list[Event]], seat: int, keep: int | None, draw_seed: int
+) -> None:
+    state, last, events = seen
+    view = project(state, seat, last)
+    c = constraints(view, _remembered(events, keep))
+    d = Deals(c)
+    rng = SplitMix64(draw_seed)
+    for deal in (d.nth(0), d.nth(d.total - 1), d.draw(rng), d.draw(rng)):
+        assert tuple(map(len, deal)) == c.sizes
+        assert all(c.allowed[card] >> s & 1 for s in SEATS for card in deal[s])
+        assert all(set(need.cards) & set(deal[need.seat]) for need in c.at_least_one)
+        now = hands_now(c, deal)
+        assert tuple(map(len, now)) == view.hand_sizes
+        assert now[seat] == tuple(sorted(view.hand))
+
+
+class _Scripted(SplitMix64):
+    """A generator whose outputs are given."""
+
+    __slots__ = ("_outputs",)
+
+    def __init__(self, *outputs: int) -> None:
+        super().__init__(0)
+        self._outputs = list(outputs)
+
+    def next_u64(self) -> int:
+        return self._outputs.pop(0)
+
+
+def test_uniform_below() -> None:
+    for n in (1, 2, 54, 2**63 + 1, 2**64):
+        assert uniform_below(SplitMix64(n), n) == SplitMix64(n).below(n)
+    big = 2**64 + 1  # two outputs; 2**128 - 1 = big * (2**64 - 1), so only 0 is turned away
+    assert uniform_below(_Scripted(3, 5), big) == ((3 << 64) + 5) % big
+    assert uniform_below(_Scripted(0, 0, 0, 7), big) == 7
+    with pytest.raises(ValueError, match="at least 1"):
+        uniform_below(SplitMix64(0), 0)
+
+
+# ---------------------------------------------------------------- the hands now (MMA3)
+
+
+def _placements(cards: Sequence[int], room: tuple[int, ...]) -> Iterator[dict[int, int]]:
+    """Every way to give ``cards`` to seats with exactly ``room`` places."""
+    if not cards:
+        yield {}
+        return
+    for s in SEATS:
+        if room[s]:
+            less = tuple(n - (t == s) for t, n in enumerate(room))
+            for rest in _placements(cards[1:], less):
+                yield {cards[0]: s, **rest}
+
+
+def _dealt_from(now: dict[int, int], events: Sequence[Event]) -> tuple[Hand, ...]:
+    """The deal behind the placement ``now`` of the cards in play, undoing every event."""
+    where = dict(now)
+    for e in reversed(events):
+        if isinstance(e, AskEvent) and e.success:
+            where[e.card] = e.target
+        elif isinstance(e, CallEvent):
+            where.update(zip(set_cards(e.set_id), e.holders, strict=True))
+    return tuple(tuple(card for card in CARDS if where[card] == s) for s in SEATS)
+
+
+def _shows(
+    seed: int, deal: tuple[Hand, ...], actions: Sequence[Action], seat: int
+) -> list[object] | None:
+    """What ``seat`` is shown when ``actions`` are played from ``deal``: its view and the
+    public records after each; None if an action is illegal."""
+    state, last = replace(new_game(seed), hands=deal), None
+    out: list[object] = [project(state, seat, last)]
+    for action in actions:
+        try:
+            state, records = apply(state, action)
+        except IllegalActionError:
+            return None
+        last = latest_event(records, last)
+        out.append(tuple(r for r in records if r.visibility is Visibility.PUBLIC))
+        out.append(project(state, seat, last))
+    return out
+
+
+@pytest.mark.parametrize("seed", [5, 14, 19, 24, 46, 53])
+def test_layer_2_counts_the_hands_now_that_the_rules_allow_each_once(seed: int) -> None:
+    """Layer 2 counts deals at the anchor from Layer 1's list of facts. Here the engine is the
+    judge instead: of all placements now that match the hand sizes and what is publicly known
+    of the cards that moved, the ones from which the whole game replays as the seat saw it are
+    as many as Layer 2's total, and put each card with each seat as often as its counts say.
+    The games are ones where, once few enough placements are left to try, the rules allow some
+    and not others."""
+    actions = random_game(seed, seed + 50)
+    seat = seed % 6
+    played: list[Action] = []
+    state, last = new_game(seed), None
+    events: list[Event] = []
+    possible = math.inf
+    placed: dict[int, int] = {}
+    unplaced: list[int] = []
+    room = (0,) * len(SEATS)
+    for action in actions:
+        played.append(action)
+        state, records = apply(state, action)
+        last = latest_event(records, last)
+        events += [r for r in records if isinstance(r, AskEvent | CallEvent | ChoiceEvent)]
+        placed = dict.fromkeys(state.hands[seat], seat)
+        for e in events:
+            if isinstance(e, AskEvent) and e.success and state.scored_by[set_of(e.card)] is None:
+                placed[e.card] = e.asker
+        unplaced = [card for hand in state.hands for card in hand if card not in placed]
+        room = tuple(len(h) - list(placed.values()).count(s) for s, h in enumerate(state.hands))
+        possible = math.factorial(len(unplaced)) // math.prod(map(math.factorial, room))
+        if possible <= 2_500:
+            break
+    seen_by_seat = _shows(seed, new_game(seed).hands, played, seat)
+    kept = [
+        now
+        for rest in _placements(sorted(unplaced), room)
+        if _shows(seed, _dealt_from(now := placed | rest, events), played, seat) == seen_by_seat
+    ]
+    assert 1 < len(kept) < possible
+    r = layer2(project(state, seat, last), events)
+    assert r.total == len(kept)
+    for card in CARDS:
+        assert r.ways(card) == tuple(sum(now.get(card) == s for now in kept) for s in SEATS)
