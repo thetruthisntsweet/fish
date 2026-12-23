@@ -115,6 +115,7 @@ corpus. Changes are listed in the [changelog](CHANGELOG.md).
   what a gain in bits per card can buy
 - [CC1](docs/cc1.md): why counting the deals exactly is feasible, with the state bounds proved
   by search
+- [Leakage](docs/leakage.md): what RQ2's leakage score measures, proved, and what it cannot show
 - [B2](docs/b2.md): the exact-probability agent, what its count costs, how it plays, and what
   hand sizes and whole deals are each worth
 - [Examples](examples/README.md): four short scripts that run after `pip install`
