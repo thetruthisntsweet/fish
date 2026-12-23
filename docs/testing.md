@@ -42,6 +42,7 @@ Tests that play whole games take a share of the profile's examples, so the suite
 | a twentieth, between 10 and 100 | A1's whole games under card maps | 10 / 50 / 100 games |
 | a fiftieth, between 20 and 200 | A1's B1 tests (`test_symmetry_b1.py`): B1 deduces at every step to its decision | 20 / 20 / 200 decisions |
 | a fiftieth, between 20 and 200 | R3's average of deals (`test_deduce_scale_theory.py`): a max-flow for every allowed entry; its K1 and two-pass tests take five times as many | 20 / 20 / 200 positions |
+| a fiftieth, between 20 and 200 | B2's decisions at positions of random games (`test_b2.py`): each counts the deals; its relabelling test takes twice as many | 20 / 20 / 200 decisions |
 | a fiftieth, between 20 and 200 | Layer 2's count on real positions (`test_layer2.py`): an early position takes up to half a second; its brute-force test on small made-up positions uses the full count | 20 / 20 / 200 positions |
 
 Every other property test uses the profile's full count. Whole-game tests set
