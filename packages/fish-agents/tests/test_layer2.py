@@ -24,7 +24,7 @@
 
 import itertools
 import math
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import replace
 from fractions import Fraction
 
@@ -150,7 +150,7 @@ def test_against_brute_force(c: Constraints) -> None:
 
 
 def _made_up(
-    allowed: dict[int, list[int]], sizes: Sequence[int], *needs: AtLeastOne
+    allowed: Mapping[int, Sequence[int]], sizes: Sequence[int], *needs: AtLeastOne
 ) -> Constraints:
     masks = tuple(seat_mask(allowed.get(card, [])) for card in CARDS)
     return Constraints(
@@ -176,6 +176,22 @@ def test_a_known_card_can_meet_a_constraint() -> None:
     assert count(met).anchor[1][:2] == (1, 1)
     unmet = _made_up({0: [0], 1: [0, 1], 2: [0, 1]}, (2, 1, 0, 0, 0, 0), AtLeastOne(0, (1,)))
     assert count(unmet).anchor[1][:2] == (1, 0)
+
+
+def test_cards_nothing_tells_apart_are_placed_together() -> None:
+    """Cards 12 to 16 may go to seats 0, 1 and 2 and meet no constraint, so ``count`` places
+    them with a multinomial coefficient. Beside them: cards for seats 0 and 3 only, one of them
+    seat 3's constraint, so some states leave seat 3 a place the five cannot fill."""
+    c = _made_up(
+        dict.fromkeys(range(12, 17), (0, 1, 2)) | dict.fromkeys((0, 1, 2), (0, 3)),
+        (3, 2, 1, 2, 0, 0),
+        AtLeastOne(3, (0, 1)),
+    )
+    fitting = list(deals(c))
+    r = count(c)
+    assert r.total == len(fitting) == count_deals(c)
+    for card in CARDS:
+        assert r.anchor[card] == tuple(sum(w.get(card) == s for w in fitting) for s in SEATS)
 
 
 def test_with_nothing_ruled_out_a_card_is_with_seat_t_with_chance_n_t_over_u() -> None:
