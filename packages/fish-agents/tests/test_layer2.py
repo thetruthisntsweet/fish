@@ -18,7 +18,8 @@
   is a uniform deal; on real positions a numbered deal fits every fact.
 - **The hands now (MMA3)**: with the whole game remembered, every placement of the cards a seat
   cannot place, matching the hand sizes now, is played from the deal it comes from through the
-  engine. The placements that show the seat exactly the game it saw are the ones Layer 2
+  engine. The placements that show the seat exactly the game it saw, and for the public view
+  the ones that show everyone the same public game, are the ones Layer 2
   counts, each once, with every card's count.
 """
 
@@ -496,12 +497,13 @@ def _dealt_from(now: dict[int, int], events: Sequence[Event]) -> tuple[Hand, ...
 
 
 def _shows(
-    seed: int, deal: tuple[Hand, ...], actions: Sequence[Action], seat: int
+    seed: int, deal: tuple[Hand, ...], actions: Sequence[Action], seat: int | None
 ) -> list[object] | None:
     """What ``seat`` is shown when ``actions`` are played from ``deal``: its view and the
-    public records after each; None if an action is illegal."""
+    public records after each; None if an action is illegal. With no ``seat``, what everyone
+    is shown: the public records and the hand sizes."""
     state, last = replace(new_game(seed), hands=deal), None
-    out: list[object] = [project(state, seat, last)]
+    out: list[object] = [] if seat is None else [project(state, seat, last)]
     for action in actions:
         try:
             state, records = apply(state, action)
@@ -509,20 +511,26 @@ def _shows(
             return None
         last = latest_event(records, last)
         out.append(tuple(r for r in records if r.visibility is Visibility.PUBLIC))
-        out.append(project(state, seat, last))
+        out.append(tuple(map(len, state.hands)) if seat is None else project(state, seat, last))
     return out
 
 
-@pytest.mark.parametrize("seed", [5, 14, 19, 24, 46, 53])
-def test_layer_2_counts_the_hands_now_that_the_rules_allow_each_once(seed: int) -> None:
+@pytest.mark.parametrize(
+    ("seed", "public"),
+    [*((s, False) for s in (5, 14, 19, 24, 46, 53)), *((s, True) for s in (2, 14, 16, 46, 61, 77))],
+)
+def test_layer_2_counts_the_hands_now_that_the_rules_allow_each_once(
+    seed: int, public: bool
+) -> None:
     """Layer 2 counts deals at the anchor from Layer 1's list of facts. Here the engine is the
     judge instead: of all placements now that match the hand sizes and what is publicly known
     of the cards that moved, the ones from which the whole game replays as the seat saw it are
     as many as Layer 2's total, and put each card with each seat as often as its counts say.
-    The games are ones where, once few enough placements are left to try, the rules allow some
-    and not others."""
+    ``public`` asks the same of what everyone sees, the reference RQ2's leakage uses. The games
+    are ones where, once few enough placements are left to try, the rules allow some and not
+    others."""
     actions = random_game(seed, seed + 50)
-    seat = seed % 6
+    seat = None if public else seed % 6
     played: list[Action] = []
     state, last = new_game(seed), None
     events: list[Event] = []
@@ -535,7 +543,7 @@ def test_layer_2_counts_the_hands_now_that_the_rules_allow_each_once(seed: int) 
         state, records = apply(state, action)
         last = latest_event(records, last)
         events += [r for r in records if isinstance(r, AskEvent | CallEvent | ChoiceEvent)]
-        placed = dict.fromkeys(state.hands[seat], seat)
+        placed = {} if seat is None else dict.fromkeys(state.hands[seat], seat)
         for e in events:
             if isinstance(e, AskEvent) and e.success and state.scored_by[set_of(e.card)] is None:
                 placed[e.card] = e.asker
@@ -551,7 +559,7 @@ def test_layer_2_counts_the_hands_now_that_the_rules_allow_each_once(seed: int) 
         if _shows(seed, _dealt_from(now := placed | rest, events), played, seat) == seen_by_seat
     ]
     assert 1 < len(kept) < possible
-    r = layer2(project(state, seat, last), events)
+    r = layer2(project(state, seat or 0, last), events, use_hand=not public)
     assert r.total == len(kept)
     for card in CARDS:
         assert r.ways(card) == tuple(sum(now.get(card) == s for now in kept) for s in SEATS)
