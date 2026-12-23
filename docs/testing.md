@@ -170,7 +170,8 @@ rules engine itself, `test_b2.py` the policy built on it, and `test_b2score.py` 
 `test_eval_b2.py` the scripts that measure it ([b2.md](b2.md) §6).
 
 **The synthetic set.** `test_synthetic.py` checks its record and files, and that the bots named
-in a record play it again action for action ([synthetic.md](synthetic.md)).
+in a record play it again action for action; `test_mix.py` checks which bots each seed seats
+([synthetic.md](synthetic.md)).
 
 **N1.** `test_n1.py` checks the bound's closed forms, Pinsker and the accuracy gap on random
 distributions, and the identity between L1's gain over the floor and its KL on real games
