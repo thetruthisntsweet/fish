@@ -169,6 +169,9 @@ chain itself ([dy1.md](dy1.md)).
 rules engine itself, `test_b2.py` the policy built on it, and `test_b2score.py` and
 `test_eval_b2.py` the scripts that measure it ([b2.md](b2.md) §6).
 
+**The synthetic set.** `test_synthetic.py` checks its record and files, and that the bots named
+in a record play it again action for action ([synthetic.md](synthetic.md)).
+
 **N1.** `test_n1.py` checks the bound's closed forms, Pinsker and the accuracy gap on random
 distributions, and the identity between L1's gain over the floor and its KL on real games
 ([framing.md](framing.md) §4–§5).

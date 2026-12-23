@@ -163,6 +163,7 @@ test("a signed-in player on a site taking no tables is told why, with no way to 
   };
   render(<App />);
   expect(await screen.findByRole("heading", { name: "Play Fish" })).toBeInTheDocument();
+  await waitFor(latest); // the socket is made just after the heading shows
   act(() => {
     latest().hello();
     latest().push({ type: "lobby", waiting: null, code: null, people: 0 });
@@ -182,6 +183,7 @@ test("after the last day of collection a signed-in player is thanked, with no wa
   };
   render(<App />);
   expect(await screen.findByRole("heading", { name: "Play Fish" })).toBeInTheDocument();
+  await waitFor(latest); // the socket is made just after the heading shows
   act(() => {
     latest().hello();
     latest().push({ type: "lobby", waiting: null, code: null, people: 0 });

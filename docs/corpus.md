@@ -209,8 +209,8 @@ reader gets the same sets without trusting a stored copy.
   test checks that no source file but `fish_research.splits` names `UNLOCK` until the S11
   analysis is added as its one caller.
 - **Synthetic set:** bot-only games are played under environment mechanics, not website
-  mechanics, so they are not `fish-corpus-v2` records; T5.4 defines their format, which
-  shares the game record of determinism.md §8.
+  mechanics, so they are not `fish-corpus-v2` records. Their format, `fish-synthetic-v1`,
+  shares the game record of determinism.md §8 ([synthetic.md](synthetic.md)).
 - **Frozen export and manifests (D144):** withdrawal closes at 23:59 Eastern on 14 February
   2027 (05:00 UTC on 15 February, when the website stops taking withdrawals); a request by
   email counts if received by then, and every request is processed by the end of 16
