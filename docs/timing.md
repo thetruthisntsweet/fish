@@ -1,7 +1,7 @@
 # Response time: what it is and what a model may use
 
 RQ1 and RQ2 ask whether the time players take says anything about their cards (H1d, H2d; Research
-Questions §1 to §3). This page fixes what "the time" means, for MMA12.
+Questions §1 to §3). This page fixes what "the time" means, for MMA12 (D161).
 
 In short:
 

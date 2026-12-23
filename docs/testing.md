@@ -173,6 +173,10 @@ rules engine itself, `test_b2.py` the policy built on it, and `test_b2score.py` 
 in a record play it again action for action; `test_mix.py` checks which bots each seed
 seats, and `test_synthetic_set.py` the script that makes the set ([synthetic.md](synthetic.md)).
 
+**Response time.** `test_corpus.py` checks that the public waits a model may use are exactly what a
+player at the table could time, and that nothing hidden changes them; `test_timing.py` checks what
+H1d and H2d measure on small worlds counted in full ([timing.md](timing.md)).
+
 **Leakage.** `test_leakage.py` states what the leakage score measures as properties of small exact
 decisions and checks the scores of known ways of asking at real positions; `test_choice.py`
 checks the choice gain ([leakage.md](leakage.md) §9).
