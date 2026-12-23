@@ -165,6 +165,10 @@ card for card ([l1.md](l1.md)).
 lemma against Layer 1, that proof lengths are the fewest events, and the chain on games of the
 chain itself ([dy1.md](dy1.md)).
 
+**B2.** `test_layer2.py` checks the count against closed forms, brute force, Layer 1 and the
+rules engine itself, `test_b2.py` the policy built on it, and `test_b2score.py` and
+`test_eval_b2.py` the scripts that measure it ([b2.md](b2.md) §6).
+
 **N1.** `test_n1.py` checks the bound's closed forms, Pinsker and the accuracy gap on random
 distributions, and the identity between L1's gain over the floor and its KL on real games
 ([framing.md](framing.md) §4–§5).

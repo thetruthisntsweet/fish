@@ -1,0 +1,406 @@
+{
+  "machine": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "python": "3.14.6",
+  "rows": [
+    {
+      "view": "public",
+      "memory": "full",
+      "what": "layer 1",
+      "points": 171,
+      "median_ms": 0.8972360000143453,
+      "mean_ms": 0.9367286023393451,
+      "p99_ms": 1.7074529999945298,
+      "max_ms": 2.2509579999905327
+    },
+    {
+      "view": "public",
+      "memory": "full",
+      "what": "layer 1, at the deal",
+      "points": 10,
+      "median_ms": 1.0059919999747535,
+      "mean_ms": 1.1263216999935821,
+      "p99_ms": 1.675551000005271,
+      "max_ms": 1.675551000005271
+    },
+    {
+      "view": "public",
+      "memory": "full",
+      "what": "count",
+      "points": 171,
+      "median_ms": 22.917177000067568,
+      "mean_ms": 212.188920877194,
+      "p99_ms": 2133.494300000052,
+      "max_ms": 2146.384958999988
+    },
+    {
+      "view": "public",
+      "memory": "full",
+      "what": "count, at the deal",
+      "points": 10,
+      "median_ms": 0.10879749999048727,
+      "mean_ms": 0.18348129999736784,
+      "p99_ms": 0.730089000001044,
+      "max_ms": 0.730089000001044
+    },
+    {
+      "view": "public",
+      "memory": "full",
+      "what": "prototype",
+      "points": 171,
+      "median_ms": 55.77200599999799,
+      "mean_ms": 548.6024030175408,
+      "p99_ms": 3724.172053000004,
+      "max_ms": 4104.06593800002
+    },
+    {
+      "view": "public",
+      "memory": "full",
+      "what": "prototype, at the deal",
+      "points": 10,
+      "median_ms": 2890.1919519999947,
+      "mean_ms": 3066.6632566999933,
+      "p99_ms": 4104.06593800002,
+      "max_ms": 4104.06593800002
+    },
+    {
+      "view": "public",
+      "memory": "full",
+      "what": "deals",
+      "points": 171,
+      "median_ms": 27.579410000015514,
+      "mean_ms": 223.69499961988367,
+      "p99_ms": 1373.6541510000109,
+      "max_ms": 1435.3977509999822
+    },
+    {
+      "view": "public",
+      "memory": "full",
+      "what": "deals, at the deal",
+      "points": 10,
+      "median_ms": 985.205702000016,
+      "mean_ms": 1060.9368096000153,
+      "p99_ms": 1435.3977509999822,
+      "max_ms": 1435.3977509999822
+    },
+    {
+      "view": "public",
+      "memory": "full",
+      "what": "draw",
+      "points": 171,
+      "median_ms": 0.13336400002117443,
+      "mean_ms": 0.14573283040968427,
+      "p99_ms": 0.3591280000136976,
+      "max_ms": 0.5211519999193115
+    },
+    {
+      "view": "public",
+      "memory": "full",
+      "what": "draw, at the deal",
+      "points": 10,
+      "median_ms": 0.28194949999260643,
+      "mean_ms": 0.28748569998811035,
+      "p99_ms": 0.3368079999859219,
+      "max_ms": 0.3368079999859219
+    },
+    {
+      "view": "seat",
+      "memory": "full",
+      "what": "layer 1",
+      "points": 1026,
+      "median_ms": 0.7786124999995536,
+      "mean_ms": 0.8428139629621509,
+      "p99_ms": 1.5660290000027999,
+      "max_ms": 2.463786999896911
+    },
+    {
+      "view": "seat",
+      "memory": "full",
+      "what": "layer 1, at the deal",
+      "points": 60,
+      "median_ms": 0.8200324999734221,
+      "mean_ms": 0.9895420666656681,
+      "p99_ms": 1.5660290000027999,
+      "max_ms": 1.5660290000027999
+    },
+    {
+      "view": "seat",
+      "memory": "full",
+      "what": "count",
+      "points": 1026,
+      "median_ms": 3.947139500006358,
+      "mean_ms": 17.359825888890523,
+      "p99_ms": 142.28339699999992,
+      "max_ms": 257.4714759999779
+    },
+    {
+      "view": "seat",
+      "memory": "full",
+      "what": "count, at the deal",
+      "points": 60,
+      "median_ms": 0.09981350000032307,
+      "mean_ms": 0.11412751666573702,
+      "p99_ms": 0.19531300000608098,
+      "max_ms": 0.19531300000608098
+    },
+    {
+      "view": "seat",
+      "memory": "full",
+      "what": "prototype",
+      "points": 1026,
+      "median_ms": 8.24070849998293,
+      "mean_ms": 46.77863552046743,
+      "p99_ms": 326.3943609999842,
+      "max_ms": 371.50991600000793
+    },
+    {
+      "view": "seat",
+      "memory": "full",
+      "what": "prototype, at the deal",
+      "points": 60,
+      "median_ms": 195.15070699998205,
+      "mean_ms": 227.7340585500004,
+      "p99_ms": 351.91421799999034,
+      "max_ms": 351.91421799999034
+    },
+    {
+      "view": "seat",
+      "memory": "full",
+      "what": "deals",
+      "points": 1026,
+      "median_ms": 3.7949015000009467,
+      "mean_ms": 18.731683104288432,
+      "p99_ms": 130.99720600001774,
+      "max_ms": 174.90830799999912
+    },
+    {
+      "view": "seat",
+      "memory": "full",
+      "what": "deals, at the deal",
+      "points": 60,
+      "median_ms": 70.77044700000101,
+      "mean_ms": 84.10309914999795,
+      "p99_ms": 138.39545399991948,
+      "max_ms": 138.39545399991948
+    },
+    {
+      "view": "seat",
+      "memory": "full",
+      "what": "draw",
+      "points": 1026,
+      "median_ms": 0.06791400002725823,
+      "mean_ms": 0.09022503216387476,
+      "p99_ms": 0.2613870000232055,
+      "max_ms": 0.6748229999971045
+    },
+    {
+      "view": "seat",
+      "memory": "full",
+      "what": "draw, at the deal",
+      "points": 60,
+      "median_ms": 0.1738319999731175,
+      "mean_ms": 0.17719346666993374,
+      "p99_ms": 0.2509870000722003,
+      "max_ms": 0.2509870000722003
+    },
+    {
+      "view": "public",
+      "memory": "last-8",
+      "what": "layer 1",
+      "points": 171,
+      "median_ms": 0.6508430000167209,
+      "mean_ms": 0.7191612806997361,
+      "p99_ms": 1.9764229999736926,
+      "max_ms": 2.404995000006238
+    },
+    {
+      "view": "public",
+      "memory": "last-8",
+      "what": "layer 1, at the deal",
+      "points": 10,
+      "median_ms": 0.9781225000011773,
+      "mean_ms": 1.2501674000105822,
+      "p99_ms": 2.404995000006238,
+      "max_ms": 2.404995000006238
+    },
+    {
+      "view": "public",
+      "memory": "last-8",
+      "what": "count",
+      "points": 171,
+      "median_ms": 74.94233899996061,
+      "mean_ms": 264.74526487134483,
+      "p99_ms": 1934.1788199999996,
+      "max_ms": 2359.7497550000526
+    },
+    {
+      "view": "public",
+      "memory": "last-8",
+      "what": "count, at the deal",
+      "points": 10,
+      "median_ms": 0.11327699999696961,
+      "mean_ms": 0.13892649999149853,
+      "p99_ms": 0.24604200001476784,
+      "max_ms": 0.24604200001476784
+    },
+    {
+      "view": "public",
+      "memory": "last-8",
+      "what": "prototype",
+      "points": 171,
+      "median_ms": 197.43001899999513,
+      "mean_ms": 709.2814869649117,
+      "p99_ms": 4369.266459999949,
+      "max_ms": 4702.990172
+    },
+    {
+      "view": "public",
+      "memory": "last-8",
+      "what": "prototype, at the deal",
+      "points": 10,
+      "median_ms": 2863.1629764999925,
+      "mean_ms": 3179.910399499988,
+      "p99_ms": 4702.990172,
+      "max_ms": 4702.990172
+    },
+    {
+      "view": "public",
+      "memory": "last-8",
+      "what": "deals",
+      "points": 171,
+      "median_ms": 82.6099909999698,
+      "mean_ms": 301.2884054035108,
+      "p99_ms": 1769.7292260000381,
+      "max_ms": 1963.0324799999812
+    },
+    {
+      "view": "public",
+      "memory": "last-8",
+      "what": "deals, at the deal",
+      "points": 10,
+      "median_ms": 1275.1684855000178,
+      "mean_ms": 1327.4738834000104,
+      "p99_ms": 1963.0324799999812,
+      "max_ms": 1963.0324799999812
+    },
+    {
+      "view": "public",
+      "memory": "last-8",
+      "what": "draw",
+      "points": 171,
+      "median_ms": 0.17445899993617786,
+      "mean_ms": 0.16546018128714188,
+      "p99_ms": 0.38685399999849324,
+      "max_ms": 0.3889649999564426
+    },
+    {
+      "view": "public",
+      "memory": "last-8",
+      "what": "draw, at the deal",
+      "points": 10,
+      "median_ms": 0.25083500000278036,
+      "mean_ms": 0.2535404000028052,
+      "p99_ms": 0.3029609999884997,
+      "max_ms": 0.3029609999884997
+    },
+    {
+      "view": "seat",
+      "memory": "last-8",
+      "what": "layer 1",
+      "points": 1026,
+      "median_ms": 0.5190859999970598,
+      "mean_ms": 0.5428225565303659,
+      "p99_ms": 1.4556210000478131,
+      "max_ms": 3.162862000010591
+    },
+    {
+      "view": "seat",
+      "memory": "last-8",
+      "what": "layer 1, at the deal",
+      "points": 60,
+      "median_ms": 0.8112354999951776,
+      "mean_ms": 0.8764445333362403,
+      "p99_ms": 1.4918620000088367,
+      "max_ms": 1.4918620000088367
+    },
+    {
+      "view": "seat",
+      "memory": "last-8",
+      "what": "count",
+      "points": 1026,
+      "median_ms": 7.548583999977154,
+      "mean_ms": 18.25910071442589,
+      "p99_ms": 126.60524099999293,
+      "max_ms": 276.65047499999673
+    },
+    {
+      "view": "seat",
+      "memory": "last-8",
+      "what": "count, at the deal",
+      "points": 60,
+      "median_ms": 0.09698999998875024,
+      "mean_ms": 0.10495655000160771,
+      "p99_ms": 0.18806699999629473,
+      "max_ms": 0.18806699999629473
+    },
+    {
+      "view": "seat",
+      "memory": "last-8",
+      "what": "prototype",
+      "points": 1026,
+      "median_ms": 24.847826500007386,
+      "mean_ms": 55.82222150877071,
+      "p99_ms": 306.8920549999916,
+      "max_ms": 388.1715969999959
+    },
+    {
+      "view": "seat",
+      "memory": "last-8",
+      "what": "prototype, at the deal",
+      "points": 60,
+      "median_ms": 192.73115650003092,
+      "mean_ms": 208.9512868833315,
+      "p99_ms": 388.1715969999959,
+      "max_ms": 388.1715969999959
+    },
+    {
+      "view": "seat",
+      "memory": "last-8",
+      "what": "deals",
+      "points": 1026,
+      "median_ms": 10.07844949999992,
+      "mean_ms": 21.76841062183174,
+      "p99_ms": 110.33643799999027,
+      "max_ms": 151.03631900001346
+    },
+    {
+      "view": "seat",
+      "memory": "last-8",
+      "what": "deals, at the deal",
+      "points": 60,
+      "median_ms": 69.26511200001073,
+      "mean_ms": 75.09609301666369,
+      "p99_ms": 150.37683100001686,
+      "max_ms": 150.37683100001686
+    },
+    {
+      "view": "seat",
+      "memory": "last-8",
+      "what": "draw",
+      "points": 1026,
+      "median_ms": 0.08962500005793572,
+      "mean_ms": 0.09878223684337747,
+      "p99_ms": 0.2535210000473853,
+      "max_ms": 0.4184560000339843
+    },
+    {
+      "view": "seat",
+      "memory": "last-8",
+      "what": "draw, at the deal",
+      "points": 60,
+      "median_ms": 0.16334599999368038,
+      "mean_ms": 0.16950738334150137,
+      "p99_ms": 0.28895100001591345,
+      "max_ms": 0.28895100001591345
+    }
+  ]
+}

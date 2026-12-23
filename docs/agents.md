@@ -1,6 +1,6 @@
 # Agents
 
-`fish_agents` holds the baseline agents (B0 and B1 now; B2 and B3 later) and the interface they
+`fish_agents` holds the baseline agents (B0, B1 and B2 now; B3 later) and the interface they
 share. An agent plays one seat, sees only what that seat may know, and returns an action.
 
 ## The interface
@@ -131,6 +131,21 @@ game, so memory is what the website's bots (T3.5) and T6.7 vary. A game stopped 
 A B1 decision takes about 1.2 ms (one Layer 1 deduction and a little arithmetic; the
 performance smoke reports it). The definition is frozen as `b1-v1`, pinned by five games in
 `test_b1_frozen.py`. A different B1 needs a new name.
+
+## B2, the exact-probability agent (`b2-v1`)
+
+`fish_agents.b2.b2(setting)` is B1 with its guesses replaced by exact chances, from a count of
+every deal that fits what it remembers (`fish_agents.layer2`). It calls only sets it can prove,
+as B1 does, so every call it chooses is right. It asks the ask likeliest to succeed, and when it
+must call (run-out, R.6.2) it makes the call likeliest to be right. `distribution(view,
+deduction)` gives its exact chance of each action, which H2c uses (D143).
+
+With full memory it finishes every game and won 132 of 200 against three full-memory B1s (95%
+interval 59% to 72%). Against three B0s it won every game at every memory setting. With little
+memory six B2s finish even less often than six B1s: 70 of 200 at last-8, none at last-1. A
+decision that needs the count takes about 9 ms on average with full memory on an M5 MacBook Pro.
+[b2.md](b2.md) has the method, the results and the checks. It is frozen as `b2-v1`, pinned by
+five games in `test_b2.py`, and plays only in the environment.
 
 ## The website bots' waits (`fish_agents.delays`)
 

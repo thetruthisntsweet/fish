@@ -1,0 +1,126 @@
+{
+  "machine": "macOS-26.4-arm64-arm-64bit-Mach-O",
+  "python": "3.14.8",
+  "rows": [
+    {
+      "view": "public",
+      "memory": "full",
+      "what": "layer 1",
+      "points": 839,
+      "median_ms": 0.49591599963605404,
+      "mean_ms": 0.4864248404938714,
+      "p99_ms": 0.6590411067008972,
+      "max_ms": 0.6739168893545866
+    },
+    {
+      "view": "public",
+      "memory": "full",
+      "what": "count",
+      "points": 839,
+      "median_ms": 14.624458039179444,
+      "mean_ms": 101.04780244508912,
+      "p99_ms": 979.8359589185566,
+      "max_ms": 1239.7968750447035
+    },
+    {
+      "view": "public",
+      "memory": "full",
+      "what": "prototype",
+      "points": 839,
+      "median_ms": 29.45541706867516,
+      "mean_ms": 243.40301943572152,
+      "p99_ms": 1626.0089171119034,
+      "max_ms": 1862.4757081270218
+    },
+    {
+      "view": "seat",
+      "memory": "full",
+      "what": "layer 1",
+      "points": 5034,
+      "median_ms": 0.4312704550102353,
+      "mean_ms": 0.4229005061705694,
+      "p99_ms": 0.5453750491142273,
+      "max_ms": 0.7235831581056118
+    },
+    {
+      "view": "seat",
+      "memory": "full",
+      "what": "count",
+      "points": 5034,
+      "median_ms": 2.0790001144632697,
+      "mean_ms": 9.424611960536252,
+      "p99_ms": 74.65674984268844,
+      "max_ms": 100.08791601285338
+    },
+    {
+      "view": "seat",
+      "memory": "full",
+      "what": "prototype",
+      "points": 5034,
+      "median_ms": 4.313708399422467,
+      "mean_ms": 22.678475784658453,
+      "p99_ms": 136.66370906867087,
+      "max_ms": 196.23616593889892
+    },
+    {
+      "view": "public",
+      "memory": "last-8",
+      "what": "layer 1",
+      "points": 839,
+      "median_ms": 0.35929190926253796,
+      "mean_ms": 0.37050077217687655,
+      "p99_ms": 0.6650839932262897,
+      "max_ms": 0.7602500263601542
+    },
+    {
+      "view": "public",
+      "memory": "last-8",
+      "what": "count",
+      "points": 839,
+      "median_ms": 43.06558379903436,
+      "mean_ms": 132.1175037045143,
+      "p99_ms": 1102.5874170009047,
+      "max_ms": 1276.5376248862594
+    },
+    {
+      "view": "public",
+      "memory": "last-8",
+      "what": "prototype",
+      "points": 839,
+      "median_ms": 111.70483287423849,
+      "mean_ms": 328.0730607469274,
+      "p99_ms": 1655.3514581173658,
+      "max_ms": 1955.2427078597248
+    },
+    {
+      "view": "seat",
+      "memory": "last-8",
+      "what": "layer 1",
+      "points": 5034,
+      "median_ms": 0.2938956022262573,
+      "mean_ms": 0.3052279518722576,
+      "p99_ms": 0.5492919590324163,
+      "max_ms": 0.5887078586965799
+    },
+    {
+      "view": "seat",
+      "memory": "last-8",
+      "what": "count",
+      "points": 5034,
+      "median_ms": 4.673708463087678,
+      "mean_ms": 11.111747679483022,
+      "p99_ms": 74.05533408746123,
+      "max_ms": 122.59341706521809
+    },
+    {
+      "view": "seat",
+      "memory": "last-8",
+      "what": "prototype",
+      "points": 5034,
+      "median_ms": 13.458458473905921,
+      "mean_ms": 30.663043954256104,
+      "p99_ms": 140.8579999115318,
+      "max_ms": 193.32583295181394
+    }
+  ]
+}

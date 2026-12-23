@@ -2370,3 +2370,24 @@ the check (it would rest on an untested assumption). Decided by the primary rese
    never has an "at least one" fact of its own; D133's 2^6 is the public view's.
 The cost cited is D133's prototype's; T5.3 adds its own. Alternatives: leaving the bounds to
 the prototype's scratch script (no tests, outside CI). Decided by the primary researcher.
+
+**D158 · 2026-12-22 · T5.3: Layer 2's exact count and B2 (`b2-v1`).**
+`fish_agents.layer2` counts the deals and `fish_agents.b2` plays from the count (docs/b2.md):
+1. **The count** is D133's, in whole numbers, with one addition from A4: the largest group of
+   interchangeable cards is placed together by a multinomial coefficient. It gives the same
+   answers. On an M5 MacBook Pro a seat's view with full memory takes 9.4 ms on average against
+   the prototype's 22.7, and the public view 101 ms against 243.
+2. **The policy** calls only what it can prove, as B1 does, asks the ask likeliest to succeed, and
+   makes a forced call likeliest to be right. Ties are broken uniformly, so its distribution over
+   actions is exact, as D143 needs. Frozen as `b2-v1`; environment only.
+3. **The reference** (MMA3) is uniform over the deals that fit, each counted once. In six games
+   the engine's own replay of every placement gave the same totals. It is a rules-only reference,
+   not a model of play.
+4. **Results.** With full memory every game finishes and B2 wins 132 of 200 against B1. With
+   short memory it finishes less often than B1 (70 of 200 at last-8 against 105 on the same
+   deals), mostly by churning; T6.7 reports finishing shares. Hand sizes alone (L1) are 28%, 14%
+   and 26% of B2's gain over the floor in B0's, B1's and B2's games.
+Nothing D143 froze changes. Alternatives: calling above a chosen probability (a threshold to
+defend, and calls that can be wrong, so B1 and B2 would differ in two ways at once); the count
+without grouping (one no-memory game took 271 s on a 2-core Linux machine, against 16 s).
+Decided by the primary researcher.
