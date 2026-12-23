@@ -11,6 +11,10 @@ each seat has received, with a mask of which of the current set's "held at least
 constraints are met; at the end of a set only the states that meet them all go on. A forward
 pass counts the ways to reach each state, a backward pass the ways to finish from it, and their
 products give every card's count with every seat. docs/cc1.md proves how few states there are.
+Cards that nothing tells apart (the same seats allowed, no part in an open constraint) can be
+placed in any order, so ``count`` sets the largest such group aside and places it at the end
+with one multinomial coefficient per state instead of card by card (A4). Early in a game, and
+whenever little is remembered, that is most of the cards.
 
 Everything is a whole number, so the answers are exact and the same on every machine. The
 constraints are Layer 1's own ``Constraints``, before it solves them, so the two layers answer
@@ -33,6 +37,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 from itertools import product
+from math import factorial
 from typing import Final
 
 from fish_rules.cards import CARDS, SEATS, Card, Hand, Seat, SetId, check_set, set_cards, set_of
@@ -73,11 +78,16 @@ class _Plan:
     fixed: Mapping[Card, Seat]
     steps: tuple[_SetStep, ...]
     target: int
+    alike: tuple[Card, ...] = ()
+    """Interchangeable cards left out of ``steps``: the same seats allowed, no part in any
+    constraint still open. They go last, all at once (``_finish``)."""
+    alike_seats: tuple[Seat, ...] = ()
 
 
-def _plan(c: Constraints, last: SetId | None = None) -> _Plan | None:
+def _plan(c: Constraints, last: SetId | None = None, *, group: bool = False) -> _Plan | None:
     """The plan for ``c``, or None if the placed cards alone show that no deal fits. The sets
-    go in ascending order, except that ``last``, if given, goes last."""
+    go in ascending order, except that ``last``, if given, goes last. With ``group``, the
+    largest group of interchangeable cards is set aside as ``alike``."""
     room = list(c.sizes)
     fixed: dict[Card, Seat] = {}
     undecided: dict[int, list[Card]] = {}
@@ -95,6 +105,16 @@ def _plan(c: Constraints, last: SetId | None = None) -> _Plan | None:
         if any(fixed.get(card) == need.seat for card in need.cards):
             continue
         open_needs.setdefault(set_of(need.cards[0]), []).append((need.seat, frozenset(need.cards)))
+    alike: list[Card] = []
+    if group:
+        needed = {card for needs in open_needs.values() for _, pool in needs for card in pool}
+        groups: dict[int, list[Card]] = {}
+        for cards_of_set in undecided.values():
+            for card in cards_of_set:
+                if card not in needed:
+                    groups.setdefault(c.allowed[card], []).append(card)
+        alike = max(groups.values(), key=len, default=[])
+        undecided = {s: [x for x in cards if x not in alike] for s, cards in undecided.items()}
     steps: list[_SetStep] = []
     for set_id in sorted(undecided.keys() | open_needs.keys(), key=lambda s: (s == last, s)):
         cards = tuple(undecided.get(set_id, ()))
@@ -112,7 +132,26 @@ def _plan(c: Constraints, last: SetId | None = None) -> _Plan | None:
                     options.append((seat, shift, room[seat], 1 << shift, meets))
             moves.append(tuple(options))
         steps.append(_SetStep(cards, tuple(moves), ((1 << len(needs)) - 1) << _MASK_SHIFT))
-    return _Plan(fixed, tuple(steps), sum(n << (_BITS * seat) for seat, n in enumerate(room)))
+    target = sum(n << (_BITS * seat) for seat, n in enumerate(room))
+    seats = seats_in(c.allowed[alike[0]]) if alike else ()
+    return _Plan(fixed, tuple(steps), target, tuple(alike), seats)
+
+
+def _finish(plan: _Plan, states: _States) -> _States:
+    """For each of ``states``, reached once every other card is placed, the ways to place the
+    ``alike`` cards: n of them fill places left n_1, ..., n_k in n! / (n_1! ... n_k!) ways. A
+    state is left out if a seat they may not go to still has a place."""
+    out: _States = {}
+    for state in states:
+        left = plan.target - state
+        ways = factorial(len(plan.alike))
+        for seat in plan.alike_seats:
+            places = (left >> (_BITS * seat)) & _FIELD
+            ways //= factorial(places)
+            left -= places << (_BITS * seat)
+        if not left:
+            out[state] = ways
+    return out
 
 
 def _place(states: _States, moves: Sequence[_Move]) -> _States:
@@ -148,10 +187,9 @@ def count_deals(c: Constraints) -> int:
     return states.get(plan.target, 0)
 
 
-def _forward(c: Constraints) -> tuple[_Plan, list[list[_States]], int]:
-    """The plan for ``c``; for each set, the states before each of its cards and, last, before
-    its end; and the total. Raises ``HistoryError`` if no deal fits."""
-    plan = _plan(c)
+def _forward(plan: _Plan | None) -> tuple[_Plan, list[list[_States]], _States]:
+    """The plan; for each set, the states before each of its cards and, last, before its end;
+    and the states after every set. Raises ``HistoryError`` if there is no plan."""
     if plan is None:
         raise HistoryError("no deal fits everything seen")
     before: list[list[_States]] = []
@@ -162,10 +200,7 @@ def _forward(c: Constraints) -> tuple[_Plan, list[list[_States]], int]:
             layers.append(_place(layers[-1], moves))
         before.append(layers)
         states = _end_set(layers[-1], step.full)
-    total = states.get(plan.target, 0)
-    if not total:
-        raise HistoryError("no deal fits everything seen")
-    return plan, before, total
+    return plan, before, states
 
 
 @dataclass(frozen=True, slots=True)
@@ -201,12 +236,25 @@ class Count:
 def count(c: Constraints) -> Count:
     """Every card's exact count with every seat under ``c``. Raises ``HistoryError`` if no
     deal fits."""
-    plan, before, total = _forward(c)
+    plan, before, states = _forward(_plan(c, group=True))
+    finish = _finish(plan, states)
+    total = sum(states[state] * ways for state, ways in finish.items())
+    if not total:
+        raise HistoryError("no deal fits everything seen")
     anchor = [[0] * len(SEATS) for _ in CARDS]
     for card, seat in plan.fixed.items():
         anchor[card][seat] = total
+    # Of the n cards alike, one given card goes to a seat with n_t places left in n_t / n of
+    # the ways to place them.
+    for seat in plan.alike_seats:
+        shift = _BITS * seat
+        here = sum(
+            states[state] * ways * (((plan.target - state) >> shift) & _FIELD)
+            for state, ways in finish.items()
+        ) // len(plan.alike)
+        for card in plan.alike:
+            anchor[card][seat] = here
     # Backward: from each state, the ways to finish; a state missing from ``finish`` has none.
-    finish: _States = {plan.target: 1}
     for step, layers in zip(reversed(plan.steps), reversed(before), strict=True):
         full = step.full
         finish = {
@@ -319,7 +367,10 @@ class Deals:
     def __init__(self, c: Constraints) -> None:
         """Raises ``HistoryError`` if no deal fits ``c``."""
         self.constraints = c
-        self._plan, self._before, self.total = _forward(c)
+        self._plan, self._before, states = _forward(_plan(c))
+        self.total = states.get(self._plan.target, 0)
+        if not self.total:
+            raise HistoryError("no deal fits everything seen")
 
     def nth(self, number: int) -> tuple[Hand, ...]:
         """Deal ``number``: each seat's hand at the anchor."""
