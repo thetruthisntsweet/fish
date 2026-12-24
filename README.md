@@ -12,8 +12,9 @@ whether any of it is deliberate signalling.
 
 **Version 0.2.0** on PyPI: the rules engine, a multi-agent environment, a random baseline,
 exact deduction of where every card can be, and agent memory. Since then, on main and in the
-next release: Canonical Ruleset v1.2, B1 (play on exact deduction) and the website bots'
-timing ([changelog](CHANGELOG.md)). See [what's next](#whats-next).
+next release: Canonical Ruleset v1.2, B1 (play on exact deduction), B2 (play on exact
+probabilities, counting every deal that fits), and the website bots' timing
+([changelog](CHANGELOG.md)). See [what's next](#whats-next).
 
 ## Install
 
@@ -62,7 +63,7 @@ baseline, inspecting a recorded game, and the shape of a training loop.
 |---|---|
 | [fish-rules](https://pypi.org/project/fish-rules/) | The rules engine: [Canonical Ruleset v1.2](docs/rules.md), immutable states, seeded and exactly replayable games, the projection that decides what each seat sees, and [Layer 1](docs/deduction.md), which works out exactly where each card can be from what a seat has seen. Standard library only. |
 | [fish-env](https://pypi.org/project/fish-env/) | The PettingZoo environment: 648-bit observations, masks over 913 actions, declaration windows after every event, and a [memory wrapper](docs/memory.md) for training. Passes PettingZoo's API and seed tests. |
-| [fish-agents](https://pypi.org/project/fish-agents/) | The agent interface (`act(view, rng) -> int`), B0 (random legal play), [agent memory](docs/memory.md) (full, last-k or none), and `play_game` for six agents. On main, for the next release: B1, which plays on exact deduction, and the website bots' delay tables ([agents](docs/agents.md)). |
+| [fish-agents](https://pypi.org/project/fish-agents/) | The agent interface (`act(view, rng) -> int`), B0 (random legal play), [agent memory](docs/memory.md) (full, last-k or none), and `play_game` for six agents. On main, for the next release: B1, which plays on exact deduction, B2, which plays on exact probabilities, and the website bots' delay tables ([agents](docs/agents.md)). |
 
 Every game is its seed plus its actions, and every encoding a game depends on (the random
 numbers, the deal, actions, states, views, observations) is frozen under a name and pinned by
@@ -72,7 +73,8 @@ test vectors, so a recorded game replays the same way on any machine, in any lat
 Two more packages live in the repository and are not published: `fish-server`, the study's
 website (the game server, sign-in, the consent screen and the corpus export;
 [server](docs/server.md), [client](docs/client.md), [corpus](docs/corpus.md)), and
-`fish-research`, the analysis ([SS1](docs/ss1.md)).
+`fish-research`, the analysis ([its configuration](docs/analysis-config.md), and the documents
+under [Documentation](#documentation)).
 
 ## The game in brief
 
@@ -118,6 +120,17 @@ corpus. Changes are listed in the [changelog](CHANGELOG.md).
 - [Leakage](docs/leakage.md): what RQ2's leakage score measures, proved, and what it cannot show
 - [B2](docs/b2.md): the exact-probability agent, what its count costs, how it plays, and what
   hand sizes and whole deals are each worth
+- [What B3 sees](docs/features.md): every input the learned model may use, and why nothing
+  hidden or later can reach it
+- [Response time](docs/timing.md): which waits are public, and what timing can and cannot show
+- [Whole sets](docs/wholeset.md): the chance a model gives to all six cards of a set, and how
+  calls are scored
+- [Beliefs that fit together](docs/coherence.md): how far a model's card chances agree with the
+  hand sizes and each other
+- [The placebo](docs/placebo.md): what random play gives away, H1c's pass mark, and the
+  random-asking reference
+- [Analysis configuration](docs/analysis-config.md): how B3's models are chosen, trained and
+  scored, fixed before any test set is opened
 - [Website and bot games](docs/platforms.md): how games on the website differ from games between
   bots, and which results that can reach
 - [Which games and people](docs/selection.md): every step at which a game or a person leaves the
@@ -143,6 +156,8 @@ corpus. Changes are listed in the [changelog](CHANGELOG.md).
   from the pilot, recorded before the study opened
 - [SS1](docs/ss1.md): whether a game is the right unit to resample when people play many
   games, and what the paper reports because of it ([full results](docs/ss1-summary.md))
+- [SS1's extension](docs/ss1x.md): the whole confirmatory procedure tested on simulated
+  corpora, and the one it settled on
 - [Decision log](docs/decisions.md): what was chosen, and why
 - [Setup](docs/setup.md): working on the code: a working copy, everyday commands,
   troubleshooting

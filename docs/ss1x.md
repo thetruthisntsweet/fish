@@ -3,7 +3,7 @@
 D142 and D143 require the whole confirmatory procedure (`fish_research.confirmatory`) to be
 validated on simulated corpora before any test set is opened, with acceptance criteria fixed
 before it runs. This file is that record. §1–§3 were fixed on 16 December 2026, before the
-selection batch ran; the results go in §4 and §5.
+selection batch ran. The results are in §4 to §8, and the procedure they settled on in §9.
 
 ## 1. What runs
 
@@ -110,7 +110,8 @@ validation batches use new roots (`selection-2`, `validation-2`).
 
 ## 5. Validation batch
 
-Not yet run.
+Never run: selection batch 1 failed (§4), so there was nothing to validate. The validation batches
+that followed are in §7 and §8, and the outcome is in §9.
 
 ## 6. Small-sample options under comparison
 

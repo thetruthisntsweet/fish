@@ -9,6 +9,8 @@ the interface they share, from the [Fish benchmark](https://github.com/thetruthi
   declaration window it passes all but 1 time in 100.
 - `b1(setting)` (`b1-v1`): B1 with full, last-k or no memory. It calls a set only when what it
   remembers proves the call right, and otherwise asks the likeliest ask by exact deduction.
+- `b2(setting)` (`b2-v1`): B2, which counts every deal that fits what it remembers. It calls as
+  B1 does, and otherwise makes the ask likeliest to succeed.
 - `play_game(agents, seed)` plays one game with six agents and returns its record (needs the
   `env` extra).
 - Memory: `Remembering(agent, setting)` gives an agent with `act(view, memory, rng)` full,
@@ -64,8 +66,8 @@ print("B1 won", sum(game["winner"] == 0 for game in games), "of 10 games against
 ```
 
 Install with `pip install "fish-agents[env]"` (Python 3.14 or later), or `pip install
-fish-agents` for the interface and agents alone. B2, which counts every deal
-that fits what a seat has seen, comes in the next release, and B3, a learned model, later. Documentation is in the
+fish-agents` for the interface and agents alone. B3, a learned model,
+comes later. Documentation is in the
 [repository](https://github.com/thetruthisntsweet/fish/blob/main/docs/agents.md).
 
 Licensed under Apache-2.0.
