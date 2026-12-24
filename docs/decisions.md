@@ -2535,8 +2535,8 @@ primary researcher.
 
 **D164 · 2026-12-24 · H1c's pass mark, and a random-asking reference beside H1a (MMA4).**
 docs/placebo.md has the derivations and measurements.
-1. **Random play gives cards away.** A perfect model of six B0s gains 0.0269 bits per card over B2 (95%
-   interval 0.0254 to 0.0284), about twice RQ1's equivalence margin. An ask was likelier from a hand
+1. **Random play gives cards away.** A perfect model of six B0s gains 0.0266 bits per card over B2 (95%
+   interval 0.0251 to 0.0281), about twice RQ1's equivalence margin. An ask was likelier from a hand
    with fewer legal asks, and B2 does not count that. So "gains little" cannot mean near zero.
 2. **H1c passes** if the placebo gains no more over B2 than the perfect model does, on the same cards of
    the placebo's test games (one-sided test at 5%, games resampled). A placebo that gains more has
@@ -2544,8 +2544,8 @@ docs/placebo.md has the derivations and measurements.
 3. **The share of the perfect gain it recovers** is always reported. Under a half, a null RQ1 result is
    read as "B3 may have missed it", not as "people give nothing away".
 4. **H1a, its test and its margin do not change,** but its reading is narrowed. Careful players whose
-   every ask is an even pick among the legal ones let a perfect model gain 0.247 bits per card (0.222
-   to 0.273). So H1a can hold for people who ask at random. It says that play carries information
+   every ask is an even pick among the legal ones let a perfect model gain 0.232 bits per card (0.208
+   to 0.256). So H1a can hold for people who ask at random. It says that play carries information
    counting deals leaves out, not that it shows skill, habit or signalling.
 5. **The random-asking reference** assumes only that every legal ask was as likely, and fits nothing
    (`fish_research.walk`). In both test sets its gain over B2, and B3's gain over it, are reported on
@@ -2557,6 +2557,9 @@ Nothing D143 froze changes. Accessed before the decision: bot games only. Altern
 the reference in H1a (its claim is true as it stands, and the reference does worse than B2 on B2's own
 games, so it is no safer a baseline); a pass mark of near zero (a sound placebo would fail it). Decided
 by the primary researcher.
+Corrected the same day: the figures first read 0.0269 (0.0254 to 0.0284) and 0.247 (0.222 to 0.273). They
+divided by the cards a player had not placed, where RQ1 also scores the cards only that player has placed.
+No rule changes: H1c and the reference always compare models on the same cards.
 
 **D165 · 2026-12-24 · How many alternative hands the leakage score averages over (MMA2).**
 docs/leakage.md §10 has the measurements and the full rule.
@@ -2597,3 +2600,25 @@ docs/platforms.md lists every difference between website games and bot games, an
 Nothing D143 froze changes. Accessed before the decision: bot games only. Alternatives: running T6.7's bots
 on the website's code (the results would hardly move); counting calls that ran out of time as wrong
 in the comparison (bots cannot make that mistake). Decided by the primary researcher.
+
+**D167 · 2026-12-24 · Who the results describe, and what is shown beside them (MMA9).**
+docs/selection.md lists every step at which a game or person drops out, and how far that could move results.
+1. **The results describe the eligible games people played**, in the primary set, by volunteers who chose to
+   sign up. They do not describe all Fish players, or the games left out. Every game is counted at the
+   step where it leaves (`fish_server.left_out`), and these counts are published with the results.
+2. **RQ1's gain and the choice gain are also reported with each person counting about the same**: each of a
+   person's games in a test set weighs 1 over their number of games there. In simulated cohorts, a link
+   between playing more and giving more away moved the planned RQ1 estimate by up to 0.020 bits per card,
+   and this one by under 0.001. Interval, no p-value. The planned estimates stay primary.
+3. **H1b's test does not change, but its reading is narrowed.** Careful bots that ask at random show a rise of
+   0.413 bits per card (0.296 to 0.502), because evidence adds up. So a rise does not show that people
+   signal more or play better late in a game. Beside it: the random-asking reference's own rise, B3's rise
+   less that, and H1b's figure over only the games that reach 18 or fewer cards before their last event.
+4. **For H1b's comparison the reference is also scored at every event with 18 or fewer cards in play**, one
+   seat each, since every 25th event leaves almost none. D164's overall figures keep every 25th event.
+5. **After the freeze, on the training split**, the spread of play and its link to each gain are measured and
+   put into docs/selection.md §4's formula. Descriptive, and it changes nothing above.
+Nothing D143 froze changes. Accessed before the decision: bot games, simulated corpora, and the counts in
+docs/runbooks/collection.md §6. Alternatives: making the person-weighted figure primary (it changes a frozen
+estimand, and the planned one is a fair answer to its own question); testing H1b against the reference's
+rise (a new hypothesis, late in the day). Decided by the primary researcher.

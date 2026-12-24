@@ -22,6 +22,7 @@ import numpy as np
 from fish_agents.memory import FULL
 from fish_research.features import synthetic_table
 from fish_research.randomplay import Beliefs, gain
+from fish_research.selection import scored
 from fish_research.synthetic import Player, play, read_record
 from fish_research.walk import believe, random_askers
 from fish_rules.cards import SEATS
@@ -45,8 +46,8 @@ def on_real(b: Beliefs, at: list[int]) -> float:
 
 
 def positions(every: int, job: tuple[str, int]) -> list[tuple[int, int, float, float, float]]:
-    """For each position: the game, its open cards, and in bits over them the gain on the real
-    cards, the gain the model itself expects, and B2's loss."""
+    """For each position: the game, the cards RQ1 scores (docs/features.md §6), and in bits over
+    them the gain on the real cards, the gain the model itself expects, and B2's loss."""
     who, number = job
     seed = FIRST_SEEDS[who] + number
     if who in ("B1", "B2"):
@@ -57,14 +58,15 @@ def positions(every: int, job: tuple[str, int]) -> list[tuple[int, int, float, f
     out: list[tuple[int, int, float, float, float]] = []
     for seen in range(1 + number % every, len(table.shown) + 1, every):
         seat = (number + seen) % len(SEATS)
+        counted = len(scored(table, seen, seat, hands[seen][seat]))
         parts = believe(table, seen, seat, hands[seen][seat], "ASKERS", 1_000 * number + seen)
         whole = mean(parts)
-        if whole.cards:
+        if counted:
             where = {card: s for s, hand in enumerate(hands[seen]) for card in hand}
             at = [where[card] for card in whole.cards]
             expected = 2 * gain(whole) - (gain(parts[0]) + gain(parts[1])) / 2
             lost = -float(np.log2(whole.b2[np.arange(len(at)), at]).sum())
-            out.append((number, len(at), on_real(whole, at), expected, lost))
+            out.append((number, counted, on_real(whole, at), expected, lost))
     return out
 
 

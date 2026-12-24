@@ -1,0 +1,394 @@
+{
+ "a game's sd, bits per card": 0.061,
+ "MDE": 0.014,
+ "games left out": [
+  {
+   "share left out": 0.03,
+   "correlation 0.1": 0.0011,
+   "correlation 0.3": 0.0032,
+   "worst": 0.0043
+  },
+  {
+   "share left out": 0.05,
+   "correlation 0.1": 0.0014,
+   "correlation 0.3": 0.0042,
+   "worst": 0.0066
+  },
+  {
+   "share left out": 0.1,
+   "correlation 0.1": 0.002,
+   "correlation 0.3": 0.0061,
+   "worst": 0.0119
+  },
+  {
+   "share left out": 0.18,
+   "correlation 0.1": 0.0029,
+   "correlation 0.3": 0.0086,
+   "worst": 0.0195
+  },
+  {
+   "share left out": 0.3,
+   "correlation 0.1": 0.004,
+   "correlation 0.3": 0.012,
+   "worst": 0.0303
+  }
+ ],
+ "people who play more": [
+  {
+   "participation": 0.5,
+   "informative": 0.0,
+   "corpora": 2000,
+   "exact shift, by event": [
+    0.0,
+    0.0
+   ],
+   "shift": {
+    "by event": [
+     -0.0,
+     -0.0
+    ],
+    "by person": [
+     -0.0001,
+     0.0
+    ]
+   },
+   "spread": {
+    "by event": [
+     0.0074,
+     0.0036
+    ],
+    "by person": [
+     0.0076,
+     0.0035
+    ]
+   }
+  },
+  {
+   "participation": 0.5,
+   "informative": 0.3,
+   "corpora": 2000,
+   "exact shift, by event": [
+    0.0042,
+    0.0024
+   ],
+   "shift": {
+    "by event": [
+     0.0042,
+     0.0022
+    ],
+    "by person": [
+     -0.0005,
+     0.0
+    ]
+   },
+   "spread": {
+    "by event": [
+     0.0075,
+     0.0036
+    ],
+    "by person": [
+     0.0074,
+     0.0035
+    ]
+   }
+  },
+  {
+   "participation": 0.5,
+   "informative": 0.6,
+   "corpora": 2000,
+   "exact shift, by event": [
+    0.0084,
+    0.0047
+   ],
+   "shift": {
+    "by event": [
+     0.0084,
+     0.0045
+    ],
+    "by person": [
+     -0.0008,
+     0.0
+    ]
+   },
+   "spread": {
+    "by event": [
+     0.0076,
+     0.0037
+    ],
+    "by person": [
+     0.0073,
+     0.0035
+    ]
+   }
+  },
+  {
+   "participation": 1.0,
+   "informative": 0.0,
+   "corpora": 2000,
+   "exact shift, by event": [
+    0.0,
+    0.0
+   ],
+   "shift": {
+    "by event": [
+     -0.0,
+     0.0
+    ],
+    "by person": [
+     -0.0002,
+     0.0
+    ]
+   },
+   "spread": {
+    "by event": [
+     0.0083,
+     0.0041
+    ],
+    "by person": [
+     0.0086,
+     0.004
+    ]
+   }
+  },
+  {
+   "participation": 1.0,
+   "informative": 0.3,
+   "corpora": 2000,
+   "exact shift, by event": [
+    0.0078,
+    0.0043
+   ],
+   "shift": {
+    "by event": [
+     0.0077,
+     0.0042
+    ],
+    "by person": [
+     -0.0007,
+     0.0002
+    ]
+   },
+   "spread": {
+    "by event": [
+     0.0085,
+     0.0041
+    ],
+    "by person": [
+     0.0082,
+     0.004
+    ]
+   }
+  },
+  {
+   "participation": 1.0,
+   "informative": 0.6,
+   "corpora": 2000,
+   "exact shift, by event": [
+    0.0156,
+    0.0085
+   ],
+   "shift": {
+    "by event": [
+     0.0155,
+     0.0083
+    ],
+    "by person": [
+     -0.0008,
+     0.0003
+    ]
+   },
+   "spread": {
+    "by event": [
+     0.0087,
+     0.0043
+    ],
+    "by person": [
+     0.008,
+     0.004
+    ]
+   }
+  },
+  {
+   "participation": 1.5,
+   "informative": 0.0,
+   "corpora": 2000,
+   "exact shift, by event": [
+    0.0,
+    0.0
+   ],
+   "shift": {
+    "by event": [
+     -0.0001,
+     0.0
+    ],
+    "by person": [
+     -0.0001,
+     -0.0
+    ]
+   },
+   "spread": {
+    "by event": [
+     0.0094,
+     0.0047
+    ],
+    "by person": [
+     0.0098,
+     0.0046
+    ]
+   }
+  },
+  {
+   "participation": 1.5,
+   "informative": 0.3,
+   "corpora": 2000,
+   "exact shift, by event": [
+    0.0103,
+    0.0056
+   ],
+   "shift": {
+    "by event": [
+     0.0101,
+     0.0055
+    ],
+    "by person": [
+     0.0002,
+     0.0006
+    ]
+   },
+   "spread": {
+    "by event": [
+     0.0095,
+     0.0047
+    ],
+    "by person": [
+     0.0092,
+     0.0046
+    ]
+   }
+  },
+  {
+   "participation": 1.5,
+   "informative": 0.6,
+   "corpora": 2000,
+   "exact shift, by event": [
+    0.0205,
+    0.0111
+   ],
+   "shift": {
+    "by event": [
+     0.0204,
+     0.011
+    ],
+    "by person": [
+     0.0009,
+     0.0012
+    ]
+   },
+   "spread": {
+    "by event": [
+     0.0097,
+     0.0048
+    ],
+    "by person": [
+     0.0091,
+     0.0047
+    ]
+   }
+  }
+ ],
+ "H1b": {
+  "games": 240,
+  "every": 25,
+  "positions": 2539,
+  "games that reach the late stage": 195,
+  "games with a late position scored": 29,
+  "gain and B2's loss by stage": {
+   "early": [
+    [
+     0.216,
+     0.2054,
+     0.2265
+    ],
+    [
+     1.4861,
+     1.47,
+     1.5026
+    ]
+   ],
+   "middle": [
+    [
+     0.5556,
+     0.5128,
+     0.5976
+    ],
+    [
+     0.8548,
+     0.8142,
+     0.8961
+    ]
+   ],
+   "late": [
+    [
+     0.6294,
+     0.5123,
+     0.7186
+    ],
+    [
+     0.8144,
+     0.7419,
+     0.8852
+    ]
+   ]
+  },
+  "early gain, games that reach late": [
+   0.2209,
+   0.209,
+   0.2328
+  ],
+  "early gain, games that do not": [
+   0.1938,
+   0.1731,
+   0.2157
+  ],
+  "late less early, all games": [
+   0.4134,
+   0.2958,
+   0.5023
+  ],
+  "late less early, only games that reach late": [
+   0.4085,
+   0.2882,
+   0.4997
+  ],
+  "random askers, all events": {
+   "games": 200,
+   "reach the late stage": 0.81,
+   "have a scored card there": 0.12,
+   "scored cards by stage": [
+    0.9526,
+    0.0465,
+    0.0009
+   ]
+  },
+  "B1, all events": {
+   "games": 200,
+   "reach the late stage": 0.755,
+   "have a scored card there": 0.755,
+   "scored cards by stage": [
+    0.7243,
+    0.248,
+    0.0277
+   ]
+  },
+  "B2, all events": {
+   "games": 200,
+   "reach the late stage": 0.785,
+   "have a scored card there": 0.785,
+   "scored cards by stage": [
+    0.6942,
+    0.2736,
+    0.0322
+   ]
+  }
+ }
+}

@@ -2,59 +2,59 @@
   "games of each": 80,
   "every": 25,
   "careful, asking at random": {
-    "positions": 673,
-    "cards": 14896,
-    "B2's loss": 1.5586,
+    "positions": 699,
+    "cards": 15869,
+    "B2's loss": 1.463,
     "gain over B2 on the real cards": {
-      "bits per card": 0.2468,
+      "bits per card": 0.2317,
       "95% interval": [
-        0.2217,
-        0.2729
+        0.2082,
+        0.2561
       ]
     },
     "gain the model expects": {
-      "bits per card": 0.2439,
+      "bits per card": 0.229,
       "95% interval": [
-        0.2237,
-        0.2648
+        0.21,
+        0.2487
       ]
     }
   },
   "B1": {
     "positions": 447,
-    "cards": 12612,
-    "B2's loss": 2.0089,
+    "cards": 12696,
+    "B2's loss": 1.9956,
     "gain over B2 on the real cards": {
-      "bits per card": -0.0224,
+      "bits per card": -0.0223,
       "95% interval": [
-        -0.0579,
-        0.0101
+        -0.0575,
+        0.01
       ]
     },
     "gain the model expects": {
-      "bits per card": 0.1554,
+      "bits per card": 0.1544,
       "95% interval": [
-        0.1434,
-        0.1685
+        0.1425,
+        0.1674
       ]
     }
   },
   "B2": {
     "positions": 374,
-    "cards": 9885,
-    "B2's loss": 2.1133,
+    "cards": 9969,
+    "B2's loss": 2.0955,
     "gain over B2 on the real cards": {
-      "bits per card": -0.1037,
+      "bits per card": -0.1028,
       "95% interval": [
-        -0.1317,
-        -0.0767
+        -0.1304,
+        -0.076
       ]
     },
     "gain the model expects": {
-      "bits per card": 0.1608,
+      "bits per card": 0.1594,
       "95% interval": [
-        0.1477,
-        0.1742
+        0.1465,
+        0.1727
       ]
     }
   }
