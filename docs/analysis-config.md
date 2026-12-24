@@ -116,6 +116,8 @@ direction each names:
 - **Everything else has intervals and no p-value:** Brier score, calibration, whole-set probability, call
   accuracy, how far beliefs fit together, results by stage
   (54 to 37, 36 to 19 and 18 to 0 cards in play), the shuffled control, the current-wait gain and each run's own result.
+- **People beside bots** (T6.7): [platforms.md](platforms.md) §6 says which calls are compared and what is
+  shown with them (D166).
 - **An interval that includes 0 is reported as inconclusive**, never as no effect. Only RQ1's
   equivalence rule can say an effect is small.
 
