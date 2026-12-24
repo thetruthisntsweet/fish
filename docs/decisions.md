@@ -2453,3 +2453,32 @@ main-study outcome and no choice gain on any human game; the pilot's hand-count 
 (docs/mde.md §3) was known. Amends Research Questions §3.1, §5.3 and §5.4, D141 and D143.
 Alternatives: keeping H2a and reporting the random score beside it (a test that cannot fail); a
 random asker's score as the null (above). Agreed with Dr. Hany on 23 December 2026.
+
+**D161 · 2026-12-23 · Response time, and what H1d and H2d can show (MMA12).**
+docs/timing.md has the definitions and proofs.
+1. **Two times.** A person's response time (docs/corpus.md §5.3) is unchanged. A *public wait* is how
+   long everyone saw the game wait before an event (`fish_rules.corpus.public_waits`). Models may use
+   public waits only: the log also times presses that lost, who opened a window and every vote, none
+   of which other players see (R.4.3, R.5.2, R.8.3).
+2. **When.** A wait may be used once the action that ended it has happened, never to predict that
+   action. So the policy head and the hand-blind head see earlier waits only.
+3. **H1d** is unchanged. It is read as: how long players take helps to predict hidden cards beyond
+   their choices. It does not show that anyone's time depends on their cards, since waits also show
+   who is playing. B3-no-time gets the same data, tuning budget, stopping rule and seeds as B3.
+4. **The shuffled control** is reported beside H1d: the trained B3 is scored again with each player's
+   waits shuffled among their own events of the same kind in the same game. If its loss does not
+   rise, the gain is only pace. If it rises, that shows nothing by itself.
+5. **H2d scores every card** hidden from the observer both before and after the action, on whether
+   the actor holds it, in log loss. Scoring only the cards the actor holds would reward a model that
+   leans towards the actor. It covers actions with one known actor: asks, calls and the caller's own
+   choice.
+6. **The current-wait gain** is reported beside H2d: B3's loss after the action with that action's
+   wait marked missing, less its loss with it, on the same cards. H2d's sign alone can mislead: it can
+   be negative when an earlier wait was informative, and positive when the action's own wait was noise.
+   B3 is therefore trained with some waits hidden at random; T5.5 sets how many, on validation data.
+7. **All of these are secondary** (4 and 6 new, descriptive, outside every Holm family). An estimator
+   of I(H; T | A, S) with a model of response time is no longer needed and is dropped.
+Nothing D143 froze changes. Accessed before the decision: no main-study outcome; the pilot's published
+delay table. Alternatives: every logged time (hidden information); taking out the network delay (others
+cannot separate it, and the samples are private); replacing H2d by the current-wait gain (H2d is
+registered, and costs nothing to keep). Decided by the primary researcher.
