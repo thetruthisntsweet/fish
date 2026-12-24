@@ -177,6 +177,19 @@ seats, and `test_synthetic_set.py` the script that makes the set ([synthetic.md]
 player at the table could time, and that nothing hidden changes them; `test_timing.py` checks what
 H1d and H2d measure on small worlds counted in full ([timing.md](timing.md)).
 
+**What B3 sees.** `test_features.py` checks B3's inputs against the engine, and that nothing hidden
+and nothing later in the game changes them ([features.md](features.md)).
+
+**Whole sets.** `test_wholeset.py` checks the chance a model gives to all six cards of a set, and
+proves on real positions that right card chances never do worse than B2 ([wholeset.md](wholeset.md)).
+
+**Beliefs that fit together.** `test_coherence.py` checks that scaling a belief to the hand sizes lowers
+its loss by the amount proved, and measures what a table of card chances breaks
+([coherence.md](coherence.md)).
+
+**The placebo.** `test_randomplay.py` checks the perfect model of random play against the engine and
+against real B0s ([placebo.md](placebo.md)).
+
 **Leakage.** `test_leakage.py` states what the leakage score measures as properties of small exact
 decisions and checks the scores of known ways of asking at real positions; `test_choice.py`
 checks the choice gain ([leakage.md](leakage.md) §9).

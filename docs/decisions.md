@@ -2482,3 +2482,53 @@ Nothing D143 froze changes. Accessed before the decision: no main-study outcome;
 delay table. Alternatives: every logged time (hidden information); taking out the network delay (others
 cannot separate it, and the samples are private); replacing H2d by the current-wait gain (H2d is
 registered, and costs nothing to keep). Decided by the primary researcher.
+
+**D162 · 2026-12-23 · What B3 may see, and the analysis configuration (MMA13).**
+1. **Inputs.** B3's models see only what a player could have known at that moment: their hand, what the
+   table was shown, and what follows from the two (docs/features.md). `fish_research.features` is the
+   one place inputs are built.
+2. **The placebo's waits** come from the training split of the frozen export, not all of it as D144's
+   wording allowed: the test sets must not shape a model (D141).
+3. **The configuration** (docs/analysis-config.md) fixes the games, model choice, seeds, floors and
+   scoring. What depends on B3 is marked open, filled in by T5.5 from training and validation games,
+   and signed off by a decision entry before T6.4.
+4. **The main choices:** fine-tuning on primary-set games only; one list of configurations for every
+   model; five runs averaged into one model; a 0.001 floor in scoring only; no pooling of training
+   and validation games.
+5. **The deal is not scored**, as Research Questions §1 says ("after each event"). Scorers so far
+   included it. Their recorded figures stay.
+6. **Numbers taken from the training split** (the cohort's margin, the recomputed MDEs, H2a's checks)
+   are cross-fitted in five parts, since B3's gain on games it was fitted to is not its gain on new
+   ones. D143's formula and D147's projection are unchanged.
+7. **The secondary family** is H1b, H1d, H2b, H2d and H2e, Holm-corrected on its own. Other secondary
+   metrics have intervals and no p-values.
+Nothing D143 froze changes: metrics, hypotheses, tests, analysis sets and the margin's formula are as
+they were. Accessed before the decision: no human game. Alternatives: fine-tuning on every training
+game (positions and bots unlike those scored); the best of several runs (rewards luck); p-values for
+every secondary metric (a larger family with less power for the five hypotheses). Decided by the
+primary researcher.
+
+**D163 · 2026-12-23 · Whole-set probabilities, and whether beliefs fit together (MMA7, MMA8).**
+docs/wholeset.md and docs/coherence.md have the proofs and measurements.
+1. **B3's whole-set chances** are the law closest to B2's exact one (least KL divergence) that has B3's
+   six card chances. A product of card chances is never reported as the chance of a set. Where no law
+   has B3's chances, they move towards B2's until one does, and how much was kept is reported.
+2. **The exact-set probability** is scored at each call by a person, from the caller's view just before
+   the assignment, for the set called. B2, B3 and B3-no-time are compared by log loss in bits per call.
+   The mean chance (0 to 1) is reported as registered, but rewards overconfidence.
+3. **Call accuracy** is reported with why calls failed: the team lacked a card, a wrong assignment, or
+   no time. Run-out calls are apart. B2's best chance on each call is shown beside it, as the best that
+   counting deals alone can do, never as a ceiling on people. The same limits P1's call ceiling.
+4. **B3 stays as registered**: Layer 1's zeros, the rest learned. B3 scaled to the hand sizes (goal L2)
+   is reported beside it. Scaling lowers the loss at every position by a known amount, so plain B3
+   can only understate RQ1's gain on this account, and the amount is reported.
+5. **Every belief table is checked** (support, sums, known cards) and a failure stops the analysis. The
+   five runs are averaged first, then the floor is applied, and scaling comes last.
+6. **Calibration error** has ten equal bins over every hidden card and possible seat, for everyone,
+   teammates, opponents and by stage. It is always shown with log loss and never ranks models: a
+   model that spreads each card evenly scores 0 by construction.
+Nothing D143 froze changes. Accessed before the decision: bot games only. Alternatives: the product,
+rescaled to possible combinations (worse than B2 at 446 of 1,367 sets, even with perfect card
+chances); a scaled B3 as the primary model (it needs an amendment, to gain what can be reported
+anyway); a B3 that outputs whole deals (a different model from the one registered). Decided by the
+primary researcher.

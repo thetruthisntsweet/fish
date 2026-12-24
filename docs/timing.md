@@ -110,8 +110,8 @@ seat on that team. For a window's opening it is when a bot holds any seat, since
 tell B3 that a person opened it. The primary set has no bots, so nothing is missing there. Only RQ1's
 bot-handover sensitivity set is affected.
 
-The H1c placebo draws its waits from `public_waits` on the frozen export (D144), by kind of event, so
-it is given exactly what B3 is given.
+The H1c placebo draws its waits from `public_waits` on the training split of the frozen export (D144;
+[features.md](features.md) §3), by kind of event, so it is given exactly what B3 is given.
 
 ## 7. What H1d shows
 
