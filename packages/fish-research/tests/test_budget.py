@@ -2,18 +2,22 @@
 against closed forms for the deal and the first ask, and a brute force that judges each deal by the
 rules alone."""
 
+import importlib.util
+import sys
 from collections.abc import Sequence
 from fractions import Fraction
 from functools import cache
 from itertools import permutations
 from math import comb, log2
+from pathlib import Path
+from types import ModuleType
 
 import pytest
 
 from fish_agents.layer2 import count_deals
 from fish_agents.memory import FULL
 from fish_research.budget import DEALS, DEALS_FROM_A_SEAT, Moment, curve, taken
-from fish_research.features import Shown, Table, deduced, synthetic_table
+from fish_research.features import Shown, Table, deduced, inputs, scored_cards, synthetic_table
 from fish_research.synthetic import Player, play, read_record
 from fish_rules.cards import CARDS, SEATS, Hand, set_cards, set_of
 from fish_rules.events import AskEvent, CallEvent
@@ -155,3 +159,73 @@ def test_a_moment_for_every_set_of_hands() -> None:
     table, hands = _cut(GAMES["B0"], 5)
     with pytest.raises(ValueError, match="5 events have 5"):
         curve(table, hands[:-1])
+
+
+# ---------------------------------------------------------------- scripts/budget.py
+
+
+def _script() -> ModuleType:
+    path = Path(__file__).resolve().parents[3] / "scripts" / "budget.py"
+    spec = importlib.util.spec_from_file_location("budget_script", path)
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["budget_script"] = module  # its dataclass looks itself up
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_the_script_adds_a_game_up_by_stage_and_kind() -> None:
+    script = _script()
+    number = 3
+    found = script.measure("B0", number)
+    table, hands = script.table_of("B0", number)
+    everyone, mine = curve(table, hands), curve(table, hands, number)
+    assert found.events == len(table.shown) == sum(found.times) == sum(found.times_by_kind)
+    lost = everyone[0].bits - everyone[-1].bits
+    assert sum(found.took) == pytest.approx(lost)
+    assert sum(found.took_by_kind) == pytest.approx(lost)
+    opening = [n for n, m in enumerate(everyone[:-1]) if m.in_play >= 37]
+    assert found.times[0] == len(opening)  # an event counts in the stage it happened in
+    assert found.took[0] == pytest.approx(sum(taken(everyone)[n] for n in opening))
+    refused = [n for n, s in enumerate(table.shown)
+               if isinstance(s.event, AskEvent) and not s.event.success]  # fmt: skip
+    assert found.times_by_kind[1] == len(refused)
+    assert found.took_by_kind[1] == pytest.approx(sum(taken(everyone)[n] for n in refused))
+    early = [n for n in range(1, len(everyone) - 1) if everyone[n].in_play >= 37]
+    assert found.moments[0] == len(early)
+    assert found.table_bits[0] == pytest.approx(sum(everyone[n].bits for n in early))
+    assert found.seat_bits[0] == pytest.approx(sum(mine[n].bits for n in early))
+    assert found.cards[0] == sum(
+        len(scored_cards(inputs(table, n, number, None).public, hands[n][number])) for n in early
+    )
+    assert found.half is not None
+    assert everyone[found.half].bits <= everyone[0].bits / 2 < everyone[found.half - 1].bits
+    assert [left for left, _, _ in found.reached] == sorted(
+        {m.in_play for m in everyone}, reverse=True
+    )
+    assert all(everyone[at].bits == bits for _, bits, at in found.reached)
+
+
+def test_the_summary_is_totals_over_totals() -> None:
+    script = _script()
+    ones, blank = (1, 1, 1), (0, 0, 0)
+    parts = {"moments": ones, "seat_bits": blank, "cards": blank, "took": (3.0, 0.0, 0.0),
+             "times": (2, 0, 0), "took_by_kind": (1.0, 2.0, 0.0, 0.0),
+             "times_by_kind": (1, 1, 0, 0)}  # fmt: skip
+    a = script.GameBudget(2, 0.0, 1, ((54, 126.0, 0), (48, 60.0, 1)), table_bits=(4, 2, 0), **parts)
+    b = script.GameBudget(6, 4.0, None, ((54, 126.0, 0),), table_bits=(8, 2, 0), **parts)
+    found = script.summary([a, b])
+    assert found["events a game"][0] == 4
+    assert found["games that end with one deal left"] == 1
+    assert (found["games that lose half the bits"], found["share of the game by then, median"]) == (
+        1,
+        0.5,
+    )
+    assert found["bits left for the table"]["54 to 37"] == [6.0, 4.0, 8.0]
+    assert found["bits left for a seat, per scored card"]["18 to 0"] is None
+    assert found["bits an event takes"]["54 to 37"] == [1.5] * 3
+    assert found["bits an event takes"]["36 to 19"] is None
+    assert script.ratio([1, 8], [1, 2])[0] == 3  # totals: not the mean of 1 and 4
+    assert found["bits by kind of event"]["card refused"]["an event"][0] == 2
+    assert found["when this many cards are first in play"]["48"] == {"games": 1, "bits": [60.0] * 3}
