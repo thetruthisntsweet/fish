@@ -156,6 +156,9 @@ on small decks, and `test_baselines_gf.py` against a second derivation from gene
 functions; `test_baselines_statistical.py` checks the deal and B0's asks against them
 ([baselines.md](baselines.md)).
 
+**The information budget.** `test_budget.py` checks the bits of the deal left after every event against
+chances worked out by hand and a brute force from the rules alone ([budget.md](budget.md) §6).
+
 **L1.** `test_deduce_scale.py` checks that L1's table keeps Layer 1's zeros, meets the sums
 and has the product form, which together fix it; `test_deduce_scale_theory.py` checks K1 and
 R3 on Layer 1's tables; `test_l1score.py` checks that the floor it scores against is RQ1's,

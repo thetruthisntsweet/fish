@@ -131,6 +131,8 @@ corpus. Changes are listed in the [changelog](CHANGELOG.md).
   random-asking reference
 - [Analysis configuration](docs/analysis-config.md): how B3's models are chosen, trained and
   scored, fixed before any test set is opened
+- [Information budget](docs/budget.md): how many bits of the deal are left after every event, and
+  what uses them up
 - [Website and bot games](docs/platforms.md): how games on the website differ from games between
   bots, and which results that can reach
 - [Which games and people](docs/selection.md): every step at which a game or a person leaves the
