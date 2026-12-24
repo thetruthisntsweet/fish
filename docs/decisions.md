@@ -2532,3 +2532,49 @@ rescaled to possible combinations (worse than B2 at 446 of 1,367 sets, even with
 chances); a scaled B3 as the primary model (it needs an amendment, to gain what can be reported
 anyway); a B3 that outputs whole deals (a different model from the one registered). Decided by the
 primary researcher.
+
+**D164 · 2026-12-24 · H1c's pass mark, and a random-asking reference beside H1a (MMA4).**
+docs/placebo.md has the derivations and measurements.
+1. **Random play gives cards away.** A perfect model of six B0s gains 0.0269 bits per card over B2 (95%
+   interval 0.0254 to 0.0284), about twice RQ1's equivalence margin. An ask was likelier from a hand
+   with fewer legal asks, and B2 does not count that. So "gains little" cannot mean near zero.
+2. **H1c passes** if the placebo gains no more over B2 than the perfect model does, on the same cards of
+   the placebo's test games (one-sided test at 5%, games resampled). A placebo that gains more has
+   seen something hidden: the inputs are searched, and nothing is reported until it is found.
+3. **The share of the perfect gain it recovers** is always reported. Under a half, a null RQ1 result is
+   read as "B3 may have missed it", not as "people give nothing away".
+4. **H1a, its test and its margin do not change,** but its reading is narrowed. Careful players whose
+   every ask is an even pick among the legal ones let a perfect model gain 0.247 bits per card (0.222
+   to 0.273). So H1a can hold for people who ask at random. It says that play carries information
+   counting deals leaves out, not that it shows skill, habit or signalling.
+5. **The random-asking reference** assumes only that every legal ask was as likely, and fits nothing
+   (`fish_research.walk`). In both test sets its gain over B2, and B3's gain over it, are reported on
+   the same cards, one seat at every 25th event, with intervals and no p-value. Only a B3 that beats it
+   too supports saying that play carries what neither counting deals nor random choice accounts for.
+6. **The placebo's gain is not subtracted** from the gain on people's games: B0's games are shorter and
+   its positions differ.
+Nothing D143 froze changes. Accessed before the decision: bot games only. Alternatives: replacing B2 by
+the reference in H1a (its claim is true as it stands, and the reference does worse than B2 on B2's own
+games, so it is no safer a baseline); a pass mark of near zero (a sound placebo would fail it). Decided
+by the primary researcher.
+
+**D165 · 2026-12-24 · How many alternative hands the leakage score averages over (MMA2).**
+docs/leakage.md §10 has the measurements and the full rule.
+1. **The registered correction and rule work.** At 138 asks from bot games and four ways of asking, from
+   random to B2's, the number the rule asks for (58 to 20,693) leaves under 0.0001 bits of error after
+   correction. With too few hands, the correction can make a sharp player's score worse: −0.030 bits at
+   300 hands as B1.
+2. **The number is chosen from training-split games only**, with cross-fitted policies, at the upper end of
+   the 95% interval of the mean relative variance. One number for every action, recorded before the test sets
+   are opened and not changed after.
+3. **B2 gets its own number**, larger, because D143 keeps the true hand in its average, which lowers its
+   score. It is large enough that this too is under a tenth of RQ2's minimum detectable effect, 0.00062 bits.
+4. **The leakage score has no probability floor.** D162's 0.001 does not apply to it. Averages are taken from
+   logarithms in 64-bit, so no legal action has probability zero.
+5. **Both numbers, the mean first-order bias and the noise from the draws are reported** with the results.
+
+This fills in what Research Questions §3.1 left open. The score, its correction, the 0.00062 and B2's
+reference are as D143 froze them. Accessed before the decision: bot games only. Alternatives: a number for
+each action (about a tenth of the work for sharp players, but a second sample to explain; allowed if
+recorded first); leaving the true hand out of B2's average (changes what D143 froze, for a bias that more
+draws remove). Decided by the primary researcher.

@@ -326,3 +326,83 @@ Result 5 at the first ask, and with few draws is right on average once corrected
 checks that the choice gain is near 0 for the hand-blind askers and not for the others, that the
 hand-blind model sees the same whatever the hand, that hiding a habit or leaving out the choice of a
 set makes a gain, and that the fit has the right slope and recovers known weights.
+
+## 10. How many alternative hands
+
+The score divides by an average over alternative hands. With n of them drawn at random, the score comes
+out too high by about r / (2n ln 2) bits, where r is the variance of their probabilities over their
+squared mean. Research Questions §3.1 takes that off, and asks for an n that makes it less than a tenth of
+RQ2's minimum detectable effect to begin with: 0.00062 bits, on average over actions.
+
+`scripts/leakage_draws.py` checks both. It takes 138 asks from 25 games of six full-memory B1s, and at each
+one an ask sampled from four ways of asking. "As B1" and "as B2" choose evenly among the likeliest cards,
+so most hands would never make a given ask: they are the sharpest players here. It draws 2,000
+alternative hands for each (1,000 as B2), takes those as the truth, and draws samples of n from them
+([leakage-draws.json](leakage-draws.json)).
+
+| Way of asking | r: median | r: mean | r: largest | Hands needed | Error there, before correction | After |
+|---|---|---|---|---|---|---|
+| At random | 0.04 | 0.05 | 0.7 | 58 | 0.0006 | 0.0000 |
+| Prefers fuller sets | 0.14 | 0.19 | 0.5 | 225 | 0.0006 | 0.0000 |
+| As B1 | 0.13 | 17.8 | 1,999 | 20,693 | 0.0007 | 0.0000 |
+| As B2 | 0.11 | 5.3 | 499 | 6,176 | 0.0007 | 0.0000 |
+
+- **The registered rule works.** At the number it asks for, the error is a tenth of the effect before
+  correction, and under 0.0001 bits after it, for all four.
+- **With too few hands, the correction hurts sharp players' scores.** At 300 hands the error as B1 is
+  −0.016 bits before correction and −0.030 after, five times the effect RQ2 looks for. At 30 it is −0.042
+  and −0.103. The formula is for samples that show the action's usual share, and a rare ask is
+  sometimes not in the sample at all. So n has to come from the rule, not from the correction.
+- **A few asks decide n.** The largest r here is an ask that one hand in 2,000 would make. The median ask
+  needs about 150 hands. So the two sharp figures are rough: another 25 games could give half or double.
+  What B3's policy needs is measured on B3. It learns from people, and its softmax spreads some chance
+  over every ask, so it should need fewer than these.
+- **Setting n for each ask would save most of the work.** If each ask's r were known, giving more hands
+  to the asks that need them would do the same with 1,923 a decision on average as B1 and 1,075 as B2.
+  In practice r is guessed from a first small sample, which must then be thrown away.
+
+**Asks the model thinks almost impossible.**
+
+- **B3's policy** is a softmax, so no legal action has probability zero except by rounding. T6.5 has to
+  average in 64-bit from the policy's logarithms (log-sum-exp), so that nothing rounds to zero.
+- **B2's policy** has zeros. For 1 of the 138 asks, none of the 1,000 hands drawn would make it. D143 already covers
+  this: B2's term keeps the true hand among the draws, so its average is never zero.
+- **Keeping the true hand costs something.** It lowers the score, by 0.0013 bits as B2 at the number above.
+  That is a fifth of RQ2's effect, and it halves when n doubles. In H2c it would make B2 look a little less
+  revealing than it is.
+
+**The rule (D165).** It says how T6.5 chooses the numbers, with no test game read:
+
+1. **Where.** Training-split games only, scored by the cross-fitted policies
+   ([analysis-config.md](analysis-config.md) §6), at every action the leakage score covers.
+2. **How many for people's leakage.** Draw 2,000 alternative hands for each action and take r. The number is
+   the fewest that make r / (2n ln 2) less than 0.00062, with r at the upper end of the 95% interval of its
+   mean over games, since a few actions decide it. If that is more than were drawn, draw that many
+   and work it out again, until it is not.
+3. **How many for B2's.** The same, from B2's policy at the same decisions, and at least the mean of p/m − 1 over
+   0.00062 ln 2, where p is B2's chance of the action with the true hand and m its average over the others. That is
+   what keeping the true hand costs. Here it is about 2.1 times the first number.
+4. **One number each**, for every action in both test sets, recorded with D165's rule before the test sets
+   are opened. It is not changed afterwards.
+5. **Reported with the results:** both numbers, the mean first-order bias and the noise from the draws. If
+   the bias in a test set turns out above 0.00062 bits, that is said beside the result.
+6. **No floor.** The 0.001 of D162 is for beliefs and for H2a's two heads. The leakage score uses the policy's
+   own probabilities, the mean of the five runs, from logarithms in 64-bit.
+7. **The seed is fixed** for each decision, so a second run gives the same score.
+
+If one number for all takes too long, the numbers may be set for each action from a separate first
+sample, but only if that is recorded before the test sets are opened.
+
+**Noise from the draws does not matter.** Over the 12,000 or so asks of 150 games it averages out to
+about 0.0004 bits at the number the rule gives.
+
+**Time.** B2's policy takes about 4 ms for each alternative hand here. At 13,000 hands (2.1 times 6,176) for each of
+12,000 asks, that is about 17 hours on ten cores for one candidate action a decision.
+
+These are asks only, by bots, and no human game was read. T5.5 makes the same check on calls and after-call
+choices, with B3's policy.
+
+**Checks** (`test_alternatives.py`): the alternatives and how often each comes up equal a list of every
+deal that fits the public view, kept if the hand could make the ask; the correction takes off the exact
+bias of a case that can be summed by hand; the standard error matches the spread of repeated samples;
+and the best asks of a hand are B2's own exactly, and include the one B1 made.

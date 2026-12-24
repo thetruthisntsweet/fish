@@ -69,7 +69,9 @@ The confirmatory tests, the margin formula and the splits are registered elsewhe
 - **Floors.** B3's beliefs, in every version, are mixed with 0.001 spread evenly over the seats Layer 1
   allows, so no true holder can score infinitely badly. The two heads of H2a are mixed with 0.001 spread
   evenly over the legal asks (D160). Both are applied in scoring only, not in training, after the five
-  runs are averaged. B2 is exact and has no floor.
+  runs are averaged. B2 is exact and has no floor. The leakage score has none either (D165).
+- **Leakage.** How many alternative hands to average over is set by the rule in [leakage.md](leakage.md) §10,
+  from training-split games: one number for people's leakage and one for B2's (D165).
 - **Every belief table is checked** before it is scored ([coherence.md](coherence.md) §1). Plain B3 is
   primary; B3 scaled to the hand sizes is reported beside it, with the bits it spares (D163).
 - **Whole sets** are scored at each call, as [wholeset.md](wholeset.md) §5 says (D163).
@@ -87,7 +89,8 @@ is not its gain on new ones.
 
 **So they are computed by cross-fitting.** The training split's games are cut into five parts by the order
 of their deal seeds. Each part is scored by models fine-tuned on the other four, with the final
-configuration and seed 1. The five parts together give one gain for every game. The models that give the
+configuration and seed 1. The five parts together give one gain for every game. The number of alternative
+hands for leakage comes from the same models (D165). The models that give the
 results are still fitted to the whole training split.
 
 ## 7. Secondary results
@@ -105,10 +108,14 @@ direction each names:
 
 - The variance is the cohort's two-way one (D151). H1b and H2b are differences of two ratios, so theirs
   comes from each observation's effect on the difference. T6.4 tests this on synthetic data first.
-- **H1c is a check, not a member:** what counts as "little" is MMA4's.
+- **H1c is a check, not a member.** Its pass mark is [placebo.md](placebo.md) §5 (D164).
+- **Beside H1a**, on the same cards: the random-asking reference's gain over B2, and B3's gain over the
+  reference ([placebo.md](placebo.md) §7, D164). One seat at every 25th event: for a game whose deal seed
+  is d, the events numbered d mod 25, d mod 25 + 25 and so on, and at the event numbered n the seat
+  (d + n) mod 6.
 - **Everything else has intervals and no p-value:** Brier score, calibration, whole-set probability, call
-  accuracy, how far beliefs fit together, results by stage (54 to 37, 36 to 19 and 18 to 0 cards in play), the shuffled control, the
-  current-wait gain and each run's own result.
+  accuracy, how far beliefs fit together, results by stage
+  (54 to 37, 36 to 19 and 18 to 0 cards in play), the shuffled control, the current-wait gain and each run's own result.
 - **An interval that includes 0 is reported as inconclusive**, never as no effect. Only RQ1's
   equivalence rule can say an effect is small.
 
