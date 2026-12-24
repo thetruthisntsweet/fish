@@ -1,0 +1,152 @@
+{
+  "games": 25,
+  "asks": 138,
+  "at random": {
+    "score, bits": 0.308,
+    "relative variance": {
+      "median": 0.04,
+      "mean": 0.05,
+      "largest": 0.7
+    },
+    "asks no hand drawn would make": 0,
+    "draws needed": 58,
+    "draws needed on average, if set for each ask": 44,
+    "mean error, bits": {
+      "30": {
+        "as it comes": 0.00117,
+        "corrected": 4e-05,
+        "corrected, true hand kept": -0.01411,
+        "samples without the ask": 0.0
+      },
+      "300": {
+        "as it comes": 0.00014,
+        "corrected": 2e-05,
+        "corrected, true hand kept": -0.00143,
+        "samples without the ask": 0.0
+      },
+      "3000": {
+        "as it comes": 1e-05,
+        "corrected": -0.0,
+        "corrected, true hand kept": -0.00015,
+        "samples without the ask": 0.0
+      },
+      "58": {
+        "as it comes": 0.00059,
+        "corrected": -1e-05,
+        "corrected, true hand kept": -0.00739,
+        "samples without the ask": 0.0
+      }
+    }
+  },
+  "by cards held": {
+    "score, bits": 0.353,
+    "relative variance": {
+      "median": 0.14,
+      "mean": 0.19,
+      "largest": 0.5
+    },
+    "asks no hand drawn would make": 0,
+    "draws needed": 225,
+    "draws needed on average, if set for each ask": 162,
+    "mean error, bits": {
+      "30": {
+        "as it comes": 0.00465,
+        "corrected": 0.00028,
+        "corrected, true hand kept": -0.02111,
+        "samples without the ask": 0.0
+      },
+      "300": {
+        "as it comes": 0.00048,
+        "corrected": 2e-05,
+        "corrected, true hand kept": -0.00219,
+        "samples without the ask": 0.0
+      },
+      "3000": {
+        "as it comes": 5e-05,
+        "corrected": 0.0,
+        "corrected, true hand kept": -0.00021,
+        "samples without the ask": 0.0
+      },
+      "225": {
+        "as it comes": 0.00064,
+        "corrected": 2e-05,
+        "corrected, true hand kept": -0.00293,
+        "samples without the ask": 0.0
+      }
+    }
+  },
+  "as B1": {
+    "score, bits": 1.076,
+    "relative variance": {
+      "median": 0.13,
+      "mean": 17.79,
+      "largest": 1999.0
+    },
+    "asks no hand drawn would make": 0,
+    "draws needed": 20693,
+    "draws needed on average, if set for each ask": 1923,
+    "mean error, bits": {
+      "30": {
+        "as it comes": -0.04187,
+        "corrected": -0.10339,
+        "corrected, true hand kept": -0.1785,
+        "samples without the ask": 0.0232
+      },
+      "300": {
+        "as it comes": -0.01632,
+        "corrected": -0.02969,
+        "corrected, true hand kept": -0.04297,
+        "samples without the ask": 0.00761
+      },
+      "3000": {
+        "as it comes": -0.00044,
+        "corrected": -0.00474,
+        "corrected, true hand kept": -0.00848,
+        "samples without the ask": 0.00162
+      },
+      "20693": {
+        "as it comes": 0.00069,
+        "corrected": 1e-05,
+        "corrected, true hand kept": -0.00129,
+        "samples without the ask": 0.0
+      }
+    }
+  },
+  "as B2": {
+    "score, bits": 0.95,
+    "relative variance": {
+      "median": 0.11,
+      "mean": 5.31,
+      "largest": 499.0
+    },
+    "asks no hand drawn would make": 1,
+    "draws needed": 6176,
+    "draws needed on average, if set for each ask": 1075,
+    "mean error, bits": {
+      "30": {
+        "as it comes": -0.00897,
+        "corrected": -0.05922,
+        "corrected, true hand kept": -0.12009,
+        "samples without the ask": 0.01441
+      },
+      "300": {
+        "as it comes": -0.00353,
+        "corrected": -0.01224,
+        "corrected, true hand kept": -0.02197,
+        "samples without the ask": 0.004
+      },
+      "3000": {
+        "as it comes": 0.00131,
+        "corrected": -0.00018,
+        "corrected, true hand kept": -0.00265,
+        "samples without the ask": 2e-05
+      },
+      "6176": {
+        "as it comes": 0.00068,
+        "corrected": 2e-05,
+        "corrected, true hand kept": -0.0013,
+        "samples without the ask": 0.0
+      }
+    }
+  }
+}

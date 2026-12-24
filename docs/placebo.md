@@ -1,7 +1,7 @@
 # The placebo: what random play gives away
 
 H1c says a B3 trained on random games "gains little over B2" (Research Questions §2). This page works out
-what a perfect model would gain there, so that "little" can be given a number (MMA4).
+what a perfect model would gain there, so that "little" can be given a number (MMA4, D164).
 
 In short:
 
@@ -143,7 +143,7 @@ Even the last does not show intent. RQ2's H2a asks the sharper question: whether
 ask beyond which asks are legal.
 
 **Its cost** is about 1 s a position on one core, so it is scored on a sample of positions fixed beforehand: one
-seat at every 25th event, as here.
+seat at every 25th event ([analysis-config.md](analysis-config.md) §7).
 
 ## 8. Checks
 

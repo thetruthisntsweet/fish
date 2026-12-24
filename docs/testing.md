@@ -193,7 +193,9 @@ against real B0s, and `test_walk.py` the sampler that carries it to long games, 
 
 **Leakage.** `test_leakage.py` states what the leakage score measures as properties of small exact
 decisions and checks the scores of known ways of asking at real positions; `test_choice.py`
-checks the choice gain ([leakage.md](leakage.md) §9).
+checks the choice gain ([leakage.md](leakage.md) §9). `test_alternatives.py` checks
+the alternative hands the score is averaged over and the correction for having finitely many
+([leakage.md](leakage.md) §10).
 
 **N1.** `test_n1.py` checks the bound's closed forms, Pinsker and the accuracy gap on random
 distributions, and the identity between L1's gain over the floor and its KL on real games
