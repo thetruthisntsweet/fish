@@ -188,7 +188,8 @@ its loss by the amount proved, and measures what a table of card chances breaks
 ([coherence.md](coherence.md)).
 
 **The placebo.** `test_randomplay.py` checks the perfect model of random play against the engine and
-against real B0s ([placebo.md](placebo.md)).
+against real B0s, and `test_walk.py` the sampler that carries it to long games, against exact answers
+([placebo.md](placebo.md)).
 
 **Leakage.** `test_leakage.py` states what the leakage score measures as properties of small exact
 decisions and checks the scores of known ways of asking at real positions; `test_choice.py`

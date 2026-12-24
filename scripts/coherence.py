@@ -17,6 +17,7 @@ from pathlib import Path
 import numpy as np
 
 from fish_agents.layer2 import count
+from fish_agents.memory import FULL
 from fish_research.coherence import (
     Calibration,
     Table,
@@ -50,7 +51,7 @@ def new_marks() -> dict[str, Calibration]:
 
 
 def positions(number: int) -> tuple[list[dict[str, dict[str, float]]], dict[str, Calibration]]:
-    game = read_record(play([Player("b1-v1")] * 6, FIRST_SEED + number))
+    game = read_record(play([Player("b1-v1", FULL)] * 6, FIRST_SEED + number))
     table, hands = synthetic_table(game)
     out: list[dict[str, dict[str, float]]] = []
     marks = new_marks()
