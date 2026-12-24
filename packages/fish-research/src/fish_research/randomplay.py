@@ -101,7 +101,7 @@ class Beliefs:
     worth: float
 
 
-def _table(where: NDArray[np.int64], weights: Floats) -> Floats:
+def table_of(where: NDArray[np.int64], weights: Floats) -> Floats:
     return np.stack([weights @ (where == s) for s in SEATS], axis=1) / weights.sum()
 
 
@@ -120,7 +120,9 @@ def believe(
     def part(rows: slice) -> Beliefs:
         w = weights[rows]
         worth = float(w.sum() ** 2 / (w**2).sum())
-        return Beliefs(cards, _table(where[rows], np.ones(len(w))), _table(where[rows], w), worth)
+        return Beliefs(
+            cards, table_of(where[rows], np.ones(len(w))), table_of(where[rows], w), worth
+        )
 
     half = draws // 2
     return part(slice(None)), part(slice(half)), part(slice(half, None))

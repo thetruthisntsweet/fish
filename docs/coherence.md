@@ -10,8 +10,8 @@ In short:
   reported beside it.
 - **Scaling to the hand sizes always lowers the loss,** at every position, by an amount known without
   seeing the cards (§2). So B3's gain over B2 is, if anything, understated, and we can say by how much.
-- **Right hand sizes do not make a table possible.** L1 has them, and still breaks a third of what asks
-  reveal (§3, §4).
+- **Right hand sizes do not make a table possible.** L1 has them, and still breaks more than half of
+  what asks reveal (§3, §4).
 - **Calibration error cannot rank models.** The model that knows least scores a perfect 0 (§5).
 
 ## 1. What is required of every table
@@ -64,21 +64,21 @@ law, and the bits scaling would spare.
 
 ## 4. How simple models do
 
-2,378 positions of 40 games between six full-memory B1s (`scripts/coherence.py`,
+898 positions of 40 games between six full-memory B1s (`scripts/coherence.py`,
 [coherence.json](coherence.json)):
 
 | | Floor | L1 | B2 |
 |---|---|---|---|
-| bits per card | 1.7362 | 1.6696 | 1.4288 |
-| bits per card scaling spares | 0.0666 | 0 | 0 |
-| largest hand-size gap, mean (most) | 1.3 (4.5) cards | 0 | 0 |
-| facts broken | 37% | 34% | 0 |
-| sets that fit no law | 66% | 55% | 0 |
-| calibration error, everyone | **0.0000** | 0.0042 | 0.0391 |
-| calibration error, teammates | 0.0125 | 0.0076 | 0.0355 |
-| calibration error, opponents | 0.0087 | 0.0049 | 0.0415 |
+| bits per card | 2.2004 | 2.1692 | 1.9912 |
+| bits per card scaling spares | 0.0312 | 0 | 0 |
+| largest hand-size gap, mean (most) | 1.6 (3.6) cards | 0 | 0 |
+| facts broken | 48% | 59% | 0 |
+| sets that fit no law | 60% | 58% | 0 |
+| calibration error, everyone | **0.0000** | 0.0012 | 0.0264 |
+| calibration error, teammates | 0.0015 | 0.0012 | 0.0243 |
+| calibration error, opponents | 0.0010 | 0.0023 | 0.0278 |
 
-L1 is the floor, scaled, and its loss is lower by exactly the 0.0666 Result 1 gives. B2 is an average over
+L1 is the floor, scaled, and its loss is lower by exactly the 0.0312 Result 1 gives. B2 is an average over
 real deals, so it always fits together.
 
 ## 5. Calibration
