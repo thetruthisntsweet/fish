@@ -118,6 +118,8 @@ corpus. Changes are listed in the [changelog](CHANGELOG.md).
 - [Leakage](docs/leakage.md): what RQ2's leakage score measures, proved, and what it cannot show
 - [B2](docs/b2.md): the exact-probability agent, what its count costs, how it plays, and what
   hand sizes and whole deals are each worth
+- [Website and bot games](docs/platforms.md): how games on the website differ from games between
+  bots, and which results that can reach
 - [Examples](examples/README.md): four short scripts that run after `pip install`
 - [Determinism](docs/determinism.md): the random-number scheme behind every recorded game,
   and the frozen encodings of actions, records, views and observations

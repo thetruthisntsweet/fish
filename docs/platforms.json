@@ -1,0 +1,419 @@
+{
+  "six B1s, full memory": {
+    "games on each": 400,
+    "website": {
+      "finished": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "asks a game": [
+        128.202,
+        126.0,
+        130.463
+      ],
+      "calls chosen": 2861,
+      "of them wrong": 0,
+      "asks before a provable set is called: mean": 0.41,
+      "the same: none, one, two or more": [
+        0.714,
+        0.196,
+        0.09
+      ],
+      "asks by a player who could prove a set": [
+        0.015,
+        0.014,
+        0.016
+      ],
+      "asks while anybody could": [
+        0.023,
+        0.022,
+        0.025
+      ],
+      "windows more than one could call in, of all": [
+        0.367,
+        0.349,
+        0.384
+      ],
+      "of them: more than one pressed": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "of them: priority among all who could picks another": [
+        0.639,
+        0.609,
+        0.667
+      ]
+    },
+    "environment": {
+      "finished": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "asks a game": [
+        128.482,
+        126.312,
+        130.72
+      ],
+      "calls chosen": 2851,
+      "of them wrong": 0,
+      "asks before a provable set is called: mean": 0.0,
+      "the same: none, one, two or more": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "asks by a player who could prove a set": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "asks while anybody could": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "windows more than one could call in, of all": [
+        0.344,
+        0.328,
+        0.362
+      ],
+      "of them: more than one pressed": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "of them: priority among all who could picks another": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "events before the pair parts, median": 51.0,
+    "pairs that never part": 3,
+    "pairs with the same winner": [
+      0.645,
+      0.598,
+      0.693
+    ]
+  },
+  "six B2s, full memory": {
+    "games on each": 200,
+    "website": {
+      "finished": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "asks a game": [
+        102.415,
+        100.37,
+        104.44
+      ],
+      "calls chosen": 1407,
+      "of them wrong": 0,
+      "asks before a provable set is called: mean": 0.35,
+      "the same: none, one, two or more": [
+        0.751,
+        0.182,
+        0.067
+      ],
+      "asks by a player who could prove a set": [
+        0.008,
+        0.007,
+        0.009
+      ],
+      "asks while anybody could": [
+        0.023,
+        0.021,
+        0.026
+      ],
+      "windows more than one could call in, of all": [
+        0.491,
+        0.465,
+        0.517
+      ],
+      "of them: more than one pressed": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "of them: priority among all who could picks another": [
+        0.635,
+        0.599,
+        0.671
+      ]
+    },
+    "environment": {
+      "finished": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "asks a game": [
+        103.475,
+        101.585,
+        105.36
+      ],
+      "calls chosen": 1415,
+      "of them wrong": 0,
+      "asks before a provable set is called: mean": 0.0,
+      "the same: none, one, two or more": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "asks by a player who could prove a set": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "asks while anybody could": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "windows more than one could call in, of all": [
+        0.472,
+        0.444,
+        0.5
+      ],
+      "of them: more than one pressed": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "of them: priority among all who could picks another": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "events before the pair parts, median": 36.0,
+    "pairs that never part": 0,
+    "pairs with the same winner": [
+      0.68,
+      0.615,
+      0.745
+    ]
+  },
+  "three B2s against three B1s, full memory": {
+    "games on each": 800,
+    "website": {
+      "finished": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "asks a game": [
+        114.141,
+        112.912,
+        115.334
+      ],
+      "calls chosen": 5635,
+      "of them wrong": 0,
+      "asks before a provable set is called: mean": 0.39,
+      "the same: none, one, two or more": [
+        0.735,
+        0.182,
+        0.083
+      ],
+      "asks by a player who could prove a set": [
+        0.013,
+        0.012,
+        0.014
+      ],
+      "asks while anybody could": [
+        0.025,
+        0.023,
+        0.026
+      ],
+      "windows more than one could call in, of all": [
+        0.44,
+        0.427,
+        0.453
+      ],
+      "of them: more than one pressed": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "of them: priority among all who could picks another": [
+        0.634,
+        0.614,
+        0.653
+      ]
+    },
+    "environment": {
+      "finished": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "asks a game": [
+        114.841,
+        113.627,
+        116.064
+      ],
+      "calls chosen": 5682,
+      "of them wrong": 0,
+      "asks before a provable set is called: mean": 0.0,
+      "the same: none, one, two or more": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "asks by a player who could prove a set": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "asks while anybody could": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "windows more than one could call in, of all": [
+        0.424,
+        0.411,
+        0.436
+      ],
+      "of them: more than one pressed": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "of them: priority among all who could picks another": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "events before the pair parts, median": 41.0,
+    "pairs that never part": 5,
+    "pairs with the same winner": [
+      0.708,
+      0.676,
+      0.739
+    ],
+    "finished games B2 won": {
+      "website": [
+        0.682,
+        0.651,
+        0.715
+      ],
+      "environment": [
+        0.67,
+        0.639,
+        0.701
+      ]
+    },
+    "B2's wins on the website less in the environment": [
+      0.013,
+      -0.026,
+      0.051
+    ]
+  },
+  "six B1s, last 8 events": {
+    "games on each": 200,
+    "website": {
+      "finished": [
+        0.51,
+        0.44,
+        0.58
+      ],
+      "asks a game": [
+        641.84,
+        591.933,
+        692.0
+      ],
+      "calls chosen": 1144,
+      "of them wrong": 0,
+      "asks before a provable set is called: mean": 0.5,
+      "the same: none, one, two or more": [
+        0.676,
+        0.207,
+        0.117
+      ],
+      "asks by a player who could prove a set": [
+        0.002,
+        0.002,
+        0.003
+      ],
+      "asks while anybody could": [
+        0.005,
+        0.004,
+        0.006
+      ],
+      "windows more than one could call in, of all": [
+        0.038,
+        0.027,
+        0.05
+      ],
+      "of them: more than one pressed": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "of them: priority among all who could picks another": [
+        0.512,
+        0.36,
+        0.66
+      ]
+    },
+    "environment": {
+      "finished": [
+        0.51,
+        0.44,
+        0.58
+      ],
+      "asks a game": [
+        648.23,
+        598.115,
+        698.04
+      ],
+      "calls chosen": 1153,
+      "of them wrong": 0,
+      "asks before a provable set is called: mean": 0.0,
+      "the same: none, one, two or more": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "asks by a player who could prove a set": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "asks while anybody could": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "windows more than one could call in, of all": [
+        0.029,
+        0.02,
+        0.04
+      ],
+      "of them: more than one pressed": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "of them: priority among all who could picks another": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "events before the pair parts, median": 175.0,
+    "pairs that never part": 11,
+    "pairs with the same winner": [
+      0.711,
+      0.605,
+      0.803
+    ]
+  }
+}

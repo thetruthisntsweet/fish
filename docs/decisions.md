@@ -2578,3 +2578,22 @@ reference are as D143 froze them. Accessed before the decision: bot games only. 
 each action (about a tenth of the work for sharp players, but a second sample to explain; allowed if
 recorded first); leaving the true hand out of B2's average (changes what D143 froze, for a bias that more
 draws remove). Decided by the primary researcher.
+
+**D166 · 2026-12-24 · What may be claimed when people are compared with bots (MMA10).**
+docs/platforms.md lists every difference between website games and bot games, and has the measurements.
+1. **The platform hardly changes how bots do.** The same bots from the same deals, 1,600 pairs of games:
+   nearly the same finishing shares and asks a game, and B2 beats B1 in 68.2% of website games and 67.0% of
+   environment games (difference 1.3 points, 95% interval −2.6 to 5.1). Calls come a little later on
+   the website, and a different player often makes them.
+2. **Every comparison of people with bots states** the platform of each side, the bots' memory, the games
+   left out and the share that finished.
+3. **T6.7 compares calls people chose and had time to assign with calls bots chose**, and calls at run-out
+   apart. B1 and B2 are right on every call they choose by design, so that figure is not a standard for
+   people, and how many sets they call that way is shown beside it.
+4. **One case in H2c is open**: the person asks where B2 would have called. It is settled with H2c's
+   pairing (MMA14) before T6.5. Suggested: B2 chooses among asks there.
+5. **RQ3 waits for G1**, and H3's rule and unit are set before it. Suggested: both kinds of partner play
+   on one platform, and the deal is the unit.
+Nothing D143 froze changes. Accessed before the decision: bot games only. Alternatives: running T6.7's bots
+on the website's code (the results would hardly move); counting calls that ran out of time as wrong
+in the comparison (bots cannot make that mistake). Decided by the primary researcher.
