@@ -65,8 +65,9 @@ nearly every window would end in a call and no game would ever reach an ask.
 B0 looks only at its legal actions and whether a window is open. Its games average about 36
 asks and 7.6 calls, and they all finish. Its choices reveal its hand only through which
 actions are legal, but that is still a little: a hand with fewer legal asks makes each of its
-asks likelier. The H1c placebo (a belief model trained on B0 games) should therefore gain
-almost nothing over B2's exact count, but not exactly nothing.
+asks likelier. A perfect model of six B0s gains 0.0266 bits per card over B2's exact count, and
+the H1c placebo (a belief model trained on B0 games) passes if it gains no more
+([placebo.md](placebo.md), D164).
 
 The definition is frozen as `b0-v1`, pinned by five games in `test_b0.py`. A different B0
 needs a new name (D37).

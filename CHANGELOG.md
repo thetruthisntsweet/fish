@@ -31,6 +31,15 @@ name: a change to one is never silent, and is always listed here.
   numbers. Card maps are exact symmetries of the rules for a fixed seed, and the 18 seat maps
   over random seeds. No rule changes.
 
+- The corpus's game sets (`fish_rules.partition`, [docs/corpus.md](docs/corpus.md) §6, D145):
+  `fish-partition-v1`, which gives every corpus game its set (`train`, `validation`, `test`,
+  `cohort-test` or `mixed`) from its deal seed and its people. `split_of(seed)` and
+  `game_set(game)`.
+
+- The waits everyone at the table could time (`fish_rules.corpus.public_waits`,
+  [docs/timing.md](docs/timing.md), D161): a `PublicWait` for each numbered event, leaving out
+  times only the server saw and any a bot may have set.
+
 - L1, Layer 1's possible holders scaled to the hand sizes (`fish_rules.deduce.scale`,
   [docs/l1.md](docs/l1.md), D154): `scale(holders, sizes)` and `belief(view, deduction)` give
   a `Belief`, each card's probability of being with each seat, with Layer 1's zeros, every

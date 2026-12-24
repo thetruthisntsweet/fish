@@ -204,6 +204,16 @@ distributions, and the identity between L1's gain over the floor and its KL on r
 **CC1.** `test_cc1.py` checks the state bounds against brute force on small cases, that each
 of Fish's three bounds is reached, and that real positions stay within them ([cc1.md](cc1.md)).
 
+**Who and what is counted.** `test_partition.py`, `test_splits.py` and `test_manifest.py` check the
+game sets, the locked test sets and the record of which games a model used ([corpus.md](corpus.md)
+§6). `test_left_out.py` checks that each stored game is counted once, at the step where it leaves,
+and agrees with the export; `test_selection.py` checks how far selection can move a result, and
+that random play is measured on the cards RQ1 scores ([selection.md](selection.md)).
+
+**The confirmatory procedure.** `test_confirmatory_*.py` check the tests, intervals and Holm's
+correction against direct computations; `test_ss1_*.py`, `test_ss1x_*.py` and `test_ss2.py` check the
+simulations that validated them ([ss1.md](ss1.md), [ss1x.md](ss1x.md)).
+
 **Installing.** `scripts/check_install.py` builds the three published packages, checks them
 with `twine check`, installs the wheels into an empty environment outside the repository
 (everything else from PyPI, as for a user), checks each package imports from there at its
