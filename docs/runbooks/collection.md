@@ -115,6 +115,7 @@ One row per Monday, and one for anything acted on in between.
 | Date | Corpus (week / all) | Primary (week / all) | Group 2 primary (all) | Group 2 players (effective) | With a handover (week) | Abandoned (week) | Withdrawn games (export) | Integrity | Copy against last week's | Database | What was done | By |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Mon 14 Dec | 33 / 33 | 27 / 27 | 4 | not yet recorded | 3 | 1 | 0 | PASS | none (first copy); check_export PASS: exported 33, people 96, sha256 matches the server | 24 MB (0% of disk) | D138 live before the export (site-2026.12.14): left out, started outside collection 0; M4 sent to both groups; corpus copied to ~/FishBackups | Sanjeev |
+| Mon 21 Dec | 115 / 148 | 94 / 121 | 21 | 24 (20) | 11 | 3 | 0 | PASS | last week's 33 present and unchanged; check_export PASS: exported 148, people 221, sha256 matches the server | 79 MB (2% of disk) | Left out, started outside collection 0, the same as last week; M4 sent to both groups; corpus copied, 14 Dec copy deleted | Sanjeev |
 
 ## 7. After the last night
 
