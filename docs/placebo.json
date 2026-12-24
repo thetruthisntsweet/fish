@@ -1,0 +1,57 @@
+{
+  "games": 1000,
+  "positions": 8139,
+  "draws": 4000,
+  "expected": {
+    "bits per card": 0.0269,
+    "95% interval": [
+      0.0254,
+      0.0284
+    ],
+    "cards": 210082
+  },
+  "on the cards really held": {
+    "bits per card": 0.0266,
+    "95% interval": [
+      0.0241,
+      0.0292
+    ],
+    "cards": 210082
+  },
+  "expected less really held": {
+    "bits per card": 0.0002,
+    "95% interval": [
+      -0.0019,
+      0.0023
+    ],
+    "cards": 210082
+  },
+  "by cards in play": {
+    "54 to 37": {
+      "bits per card": 0.0069,
+      "95% interval": [
+        0.0059,
+        0.0081
+      ],
+      "cards": 124914
+    },
+    "36 to 19": {
+      "bits per card": 0.0453,
+      "95% interval": [
+        0.0425,
+        0.0482
+      ],
+      "cards": 71633
+    },
+    "18 to 0": {
+      "bits per card": 0.1134,
+      "95% interval": [
+        0.1035,
+        0.1232
+      ],
+      "cards": 13535
+    }
+  },
+  "draws are worth, mean": 0.416,
+  "positions where they are worth under 100": 401
+}

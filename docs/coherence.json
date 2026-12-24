@@ -1,0 +1,43 @@
+{
+  "games": 40,
+  "positions": 2378,
+  "floor": {
+    "bits per card": 1.7362,
+    "bits per card scaling spares": 0.0666,
+    "largest hand-size gap, mean": 1.275,
+    "largest hand-size gap, most": 4.517,
+    "facts broken": "10327 of 28003",
+    "sets that fit no law": "8306 of 12678",
+    "calibration error": {
+      "everyone": 0.0,
+      "teammates": 0.0125,
+      "opponents": 0.0087
+    }
+  },
+  "L1": {
+    "bits per card": 1.6696,
+    "bits per card scaling spares": 0.0,
+    "largest hand-size gap, mean": 0.0,
+    "largest hand-size gap, most": 0.0,
+    "facts broken": "9600 of 28003",
+    "sets that fit no law": "6952 of 12678",
+    "calibration error": {
+      "everyone": 0.0042,
+      "teammates": 0.0076,
+      "opponents": 0.0049
+    }
+  },
+  "B2": {
+    "bits per card": 1.4288,
+    "bits per card scaling spares": 0.0,
+    "largest hand-size gap, mean": 0.0,
+    "largest hand-size gap, most": 0.0,
+    "facts broken": "0 of 28003",
+    "sets that fit no law": "0 of 12678",
+    "calibration error": {
+      "everyone": 0.0391,
+      "teammates": 0.0355,
+      "opponents": 0.0415
+    }
+  }
+}

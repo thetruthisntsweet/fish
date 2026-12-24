@@ -72,6 +72,9 @@ computed here in the same way from the choice gain on the training split's games
 own MDE for H2c, and the number n of alternative hands still follows the 0.0062 of §3. One null
 simulation with the two fitted models' own log ratios checks the size of H2a's test.
 
+The training split's gains come from cross-fitting, and RQ1's leaves the deal out (D162;
+[analysis-config.md](analysis-config.md) §5 and §6).
+
 The game-level bootstrap treats games as independent, but the same people play many games.
 SS1's simulation ([ss1.md](ss1.md), D135, D136) found that once players have lasting traits,
 it understates the standard error of any claim about new players from games whose players

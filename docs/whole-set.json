@@ -1,0 +1,18 @@
+{
+  "games": 60,
+  "draws": 4000,
+  "sets": 1367,
+  "bits": {
+    "B2": 8.3697,
+    "fitted": 8.1047,
+    "product": 8.6133,
+    "product, rescaled": 8.1681
+  },
+  "worse than B2": {
+    "fitted": 0,
+    "product": 838,
+    "product, rescaled": 446
+  },
+  "product: mean chance on impossible combinations": 0.2263,
+  "least agreement": 0.9992460381674253
+}
