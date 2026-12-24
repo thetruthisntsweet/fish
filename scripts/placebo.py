@@ -1,8 +1,9 @@
 """What a perfect model of random play gains over B2 (MMA4; docs/placebo.md §3).
 
 The placebo's validation games, six B0s each: at every sixth event of each game, for one seat, how
-much the perfect belief gains over B2. It is found two ways: on average over the deals the perfect
-belief allows, which is precise, and on the cards really held, which checks it.
+much the perfect belief gains over B2, per card RQ1 scores (docs/features.md §6). It is found two
+ways: on average over the deals the perfect belief allows, which is precise, and on the cards really
+held, which checks it.
 
     uv run python scripts/placebo.py --json placebo.json
 
@@ -22,6 +23,7 @@ import numpy as np
 
 from fish_research.features import synthetic_table
 from fish_research.randomplay import believe, gain, gain_on, unbiased
+from fish_research.selection import scored
 from fish_research.synthetic import Player, play, read_record
 from fish_rules.rng import SplitMix64
 
@@ -53,15 +55,16 @@ def positions(draws: int, number: int) -> list[Position]:
     for seen in range(1 + number % EVERY, len(table.shown) + 1, EVERY):
         seat = (number + seen) % 6
         rng = SplitMix64(10_000 * number + seen)
+        counted = len(scored(table, seen, seat, hands[seen][seat]))
         parts = believe(table, seen, seat, hands[seen][seat], draws, rng)
         whole = parts[0]
-        if whole.cards:
+        if counted:
             where = {card: s for s, hand in enumerate(hands[seen]) for card in hand}
             at = [where[card] for card in whole.cards]
             real = unbiased(parts, partial(gain_on, holders=at))
             in_play = sum(map(len, hands[seen]))
             out.append(
-                Position(number, in_play, len(at), unbiased(parts, gain), real, whole.worth / draws)
+                Position(number, in_play, counted, unbiased(parts, gain), real, whole.worth / draws)
             )
     return out
 

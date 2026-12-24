@@ -9,9 +9,9 @@ In short:
   (95% interval 0.025 to 0.028).
 - **That is about twice RQ1's equivalence margin**, ±0.0140. So a sound placebo can fail to look like "no
   gain", and a gain above the margin does not by itself show skill or signalling.
-- **It grows through the game**, from 0.007 early to 0.113 at the end (§3).
+- **It grows through the game**, from 0.007 early to 0.106 at the end (§3).
 - **H1c passes if the placebo gains no more than the perfect model** (§5).
-- **On people's games the same effect could be ten times larger.** A perfect model gains **0.25 bits per card**
+- **On people's games the same effect could be nine times larger.** A perfect model gains **0.23 bits per card**
   on careful players whose asks are pure chance (§7). So RQ1's gain is shown beside a model that assumes
   only that, and is not called skill or signalling unless B3 beats it.
 
@@ -52,14 +52,15 @@ whole with its halves.
 
 ## 3. What it gains
 
-1,000 of the placebo's validation games, one seat at every sixth event: 8,139 positions, 210,082 cards
-(`scripts/placebo.py`, [placebo.json](placebo.json)). In bits per card, with 95% intervals over games:
+1,000 of the placebo's validation games, one seat at every sixth event: 8,198 positions, 212,563 cards
+(`scripts/placebo.py`, [placebo.json](placebo.json)). In bits per card, over the cards RQ1 scores
+([features.md](features.md) §6), with 95% intervals over games:
 
 | | Gain over B2 |
 |---|---|
-| **averaged over the perfect belief** | **0.0269** (0.0254 to 0.0284) |
-| on the cards really held | 0.0266 (0.0241 to 0.0292) |
-| the first less the second | 0.0002 (−0.0019 to 0.0023) |
+| **averaged over the perfect belief** | **0.0266** (0.0251 to 0.0281) |
+| on the cards really held | 0.0263 (0.0238 to 0.0289) |
+| the first less the second | 0.0002 (−0.0018 to 0.0023) |
 
 The two agree, which checks the model: if B0's chances were wrong, the belief would promise more than it
 delivers on the real cards.
@@ -67,8 +68,12 @@ delivers on the real cards.
 | Cards in play | Gain |
 |---|---|
 | 54 to 37 | 0.0069 (0.0059 to 0.0081) |
-| 36 to 19 | 0.0453 (0.0425 to 0.0482) |
-| 18 to 0 | 0.1134 (0.1035 to 0.1232) |
+| 36 to 19 | 0.0445 (0.0418 to 0.0474) |
+| 18 to 0 | 0.1063 (0.0973 to 0.1153) |
+
+**Corrected on 24 December 2026.** These figures and §7's first left out the cards a player had placed and the
+table had not. RQ1 scores those too, with nothing to gain on them. The gain here was 0.0269, and §7's was 0.247.
+The test in §5 is unchanged: it always compared the two models on the same cards.
 
 ## 4. What follows
 
@@ -115,17 +120,17 @@ nothing. It has nothing to fit.
 
 | Players | On the cards really held | What the reference expects |
 |---|---|---|
-| **careful, asking at random** | **0.247** (0.222 to 0.273) | 0.244 (0.224 to 0.265) |
-| B1 | −0.022 (−0.058 to 0.010) | 0.155 (0.143 to 0.169) |
-| B2 | −0.104 (−0.132 to −0.077) | 0.161 (0.148 to 0.174) |
+| **careful, asking at random** | **0.232** (0.208 to 0.256) | 0.229 (0.210 to 0.249) |
+| B1 | −0.022 (−0.058 to 0.010) | 0.154 (0.143 to 0.167) |
+| B2 | −0.103 (−0.130 to −0.076) | 0.159 (0.147 to 0.173) |
 
 The first are B1s in every way but one: each ask is an even pick among the legal ones.
 
-- **Asking at random gives away a great deal,** about 18 times the 0.0140 effect RQ1 is planned to detect. The
+- **Asking at random gives away a great deal,** about 17 times the 0.0140 effect RQ1 is planned to detect. The
   gain is larger than in B0's games because these games are longer, and every ask adds a little.
 - **So H1a can pass if people ask at random.** Its claim stays true: how people play does carry information that
   counting deals leaves out. But a pass alone does not show skill, habit or signalling.
-- **The reference is wrong about players who choose.** On B1 it promises 0.155 and gives nothing. On B2 it does
+- **The reference is wrong about players who choose.** On B1 it promises 0.154 and gives nothing. On B2 it does
   harm. So beating it is a real test, and losing to it is possible.
 
 **What is reported.** H1a and its test do not change. Beside them, on the same cards of both test sets:

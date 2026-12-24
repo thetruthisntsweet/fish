@@ -120,6 +120,8 @@ corpus. Changes are listed in the [changelog](CHANGELOG.md).
   hand sizes and whole deals are each worth
 - [Website and bot games](docs/platforms.md): how games on the website differ from games between
   bots, and which results that can reach
+- [Which games and people](docs/selection.md): every step at which a game or a person leaves the
+  analysis, what counts it, and how far results could move because of it
 - [Examples](examples/README.md): four short scripts that run after `pip install`
 - [Determinism](docs/determinism.md): the random-number scheme behind every recorded game,
   and the frozen encodings of actions, records, views and observations

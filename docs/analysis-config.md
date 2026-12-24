@@ -113,6 +113,14 @@ direction each names:
   reference ([placebo.md](placebo.md) §7, D164). One seat at every 25th event: for a game whose deal seed
   is d, the events numbered d mod 25, d mod 25 + 25 and so on, and at the event numbered n the seat
   (d + n) mod 6.
+- **Beside H1a and H2a**, in both test sets: the same gain with each person counting about the same. Each of a
+  person's games in the set weighs 1 over their number of games there. RQ1's gain is credited to people by
+  the shares of [ss1.md](ss1.md) §1, the choice gain to the asker. Intervals, no p-value (D167;
+  [selection.md](selection.md) §5).
+- **Beside H1b**, on the same cards: the random-asking reference's rise and B3's rise less it. Early cards come
+  from the positions above. Late ones come from every event with 18 or fewer cards in play, at the seat
+  (d + n) mod 6. H1b's figure is also given over only the games that reach 18 or fewer cards before
+  their last event, with how many games and cards that is (D167; [selection.md](selection.md) §6).
 - **Everything else has intervals and no p-value:** Brier score, calibration, whole-set probability, call
   accuracy, how far beliefs fit together, results by stage
   (54 to 37, 36 to 19 and 18 to 0 cards in play), the shuffled control, the current-wait gain and each run's own result.

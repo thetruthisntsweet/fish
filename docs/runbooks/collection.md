@@ -20,7 +20,8 @@ In this order, before M4 goes out at 9:00 am:
 4. **The weekly corpus copy** ([backups.md](backups.md) §2), compared with last week's copy
    from the second Monday on. If it reports a changed or missing game: §4. Then
    `uv run python scripts/cohort_counts.py` on the copy, on the laptop: group 2's players and
-   games per player in its primary set (counts only, D147).
+   games per player in its primary set (counts only, D147). `scripts/participation.py` on the
+   same copy shows both groups ([selection.md](../selection.md) §3); nothing is decided from it.
 5. **A row in §6**, from what `stats`, the integrity check, the export and `cohort_counts`
    printed, and anything you acted on.
 
@@ -47,7 +48,7 @@ group or the other, 8:00 – 10:00 pm.
 | **The primary set** | `stats`: the week's "primary" against its "corpus" | under 70% of a full week's corpus games | RQ1 is answered on primary-set games, so this is the count that matters. "Analysis sets" says where the rest went: a bot handover (the row below), rooms, or a yes to note-taking. Tell Dr. Hany if it stays low two weeks running |
 | **Group 2's spread** | `cohort_counts`: "effective players" against "players" | none: record it | How unevenly group 2 plays. The confirmatory tests were validated over a range of uneven participation, and their small remaining excess is largest where a few players hold most seats (docs/ss1x.md §9, D151). Nothing is decided from it |
 | **Bots** | `stats`: the week's "with a handover", and "a bot held a seat" | more than 20% of a week's corpus games | Games with a bot are left out of RQ1's primary set, so the primary set grows slower than the corpus. `stats`' "seats handed to a bot" says why: mostly **a turn ran out** means people stepped away mid-game; mostly **a person dropped out** means connections, so check **Logs** and **Metrics** for restarts around the game nights |
-| **Abandoned games** | `stats`: "ended, left out", abandoned | more than 10% of a week's started games | A game is abandoned when its people all leave or the server restarts. Look in **Events** for a deploy or restart at those times, and in **Logs** for `ERROR` lines |
+| **Abandoned games** | `stats`: "ended, left out", abandoned (all weeks together: compare with last Monday's) | more than 10% of a week's started games | A game is abandoned when its people all leave or the server restarts. Look in **Events** for a deploy or restart at those times, and in **Logs** for `ERROR` lines |
 | **Database** | `stats`: "Database", size | 80% of the disk (it says so) | Raise `diskSizeGB` for `fish-production-db` in `render.yaml`, and `DISK_GB["study"]` in `fish_server/stats.py` to match (`test_blueprint.py` checks they agree). It can grow but never shrink |
 | **Server load** | `fish-production` → **Metrics**, on a game night | CPU above 80%, or memory above 90%, for more than a few minutes | Raise the instance type in the dashboard at once (it restarts the service, so between games if you can), then the `plan` in `render.yaml` to match |
 | **Errors** | `fish-production` → **Logs** | an `ERROR` line that repeats, or a game that stops | Fix it as any fault: a test that shows it, the fix, a PR. Deploy it by [launch.md](launch.md) §4, not on a game night |
@@ -123,3 +124,16 @@ itself (`FISH_CLOSES`, D138): the lobby says the study's games have ended and th
 and a game still being played goes on and counts, since it started on the 14th. Withdrawing
 through the website closes at the same moment (Consent Screen §2.7). Then the corpus is given
 its last integrity check and frozen (T4.5, by 28 February).
+
+**With the frozen export** (MMA9, [selection.md](../selection.md)). `fish_server.left_out` is
+newer than the version the site opened with, so first deploy main by [launch.md](launch.md) §4,
+after the last game has ended. Then, in `fish-production`'s Shell, straight after the frozen
+export:
+
+```bash
+python -m fish_server.left_out --json /tmp/left-out.json
+```
+
+Its "in the corpus" total must equal the export's `exported:`. On the laptop, on the frozen
+export: `uv run python scripts/participation.py FROZEN.jsonl.gz --json docs/participation.json`.
+Keep both files' counts for the paper and the data sheet.
