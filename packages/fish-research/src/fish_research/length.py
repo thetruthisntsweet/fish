@@ -33,6 +33,10 @@ type Counts = Mapping[int, float]
 
 GAMES: Final = 17
 """Finished games in the pilot (docs/runbooks/pilot.md §6)."""
+MEDIAN_MIN: Final = 24.2
+"""Their median length, in minutes."""
+WIDTH_MIN: Final = 27.5 - 22.1
+"""How wide the middle half of their lengths is, in minutes."""
 TURNS: Final = 1_895
 """Turn waits timed in them."""
 CALLS: Final = 142
@@ -247,3 +251,11 @@ def length(model: Model, grid: Grid | None = None) -> Length:
     if chance[-grid.size // 8 :].sum() > 1e-6:
         raise ValueError("the grid is too short for the games")
     return Length(grid, np.maximum(chance, 0.0))
+
+
+def of_games(r: Length, games: int, times: int, rng: np.random.Generator) -> tuple[Floats, Floats]:
+    """The median, and the width of the middle half, of ``games`` games drawn from ``r``, for each
+    of ``times`` draws, in seconds. Quartiles are worked out as the pilot report's are."""
+    drawn = np.searchsorted(np.cumsum(r.chance), rng.random((times, games))) * r.grid.step
+    low, middle, high = np.quantile(drawn, (0.25, 0.5, 0.75), axis=1)
+    return middle, high - low
