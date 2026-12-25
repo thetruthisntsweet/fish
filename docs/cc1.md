@@ -27,7 +27,8 @@ is how many of them each seat has received, (r₁, …, r₆), with 0 ≤ rᵢ �
 the anchor) and r₁ + … + r₆ = t. Alongside it is a mask of which of the current set's "at least
 one" facts are already met; at each set boundary only states with every bit set go on. A forward
 pass counts the ways to reach each state, a backward pass the ways to finish from it, and their
-products give every card's exact count with every seat.
+products give every card's exact count with every seat. In one line, the count is the coefficient of
+∏ xᵢ^{hᵢ} in a product of one linear form per card, with powers above hᵢ dropped ([ring.md](ring.md) §1).
 
 **The mask.** Layer 1 keeps at most one "at least one" fact per seat per set, never records a
 seat's own (it knows its hand), and drops any already certain. So the mask has at most 6 bits

@@ -2634,3 +2634,20 @@ docs/budget.md counts the bits of the deal left after every event, exactly, in 8
 Nothing D143 froze changes. Accessed before the decision: bot games only. Alternatives: defining H1b by the
 share (it changes a registered hypothesis); showing the exact count of bits instead (it counts cards jointly,
 so it is not the ceiling on a gain added up card by card). Decided by the primary researcher.
+
+**D169 · 2026-12-24 · The count as one coefficient, and Layer 1 checked without its flow (A4).**
+docs/ring.md has the statement, its proof, the algorithm and the measurements.
+1. **B2's count is one coefficient** of a product of linear forms, one variable per seat, in a polynomial ring
+   cut off at the hand sizes. That is the line the paper gives beside CC1's bound.
+2. **Written from that alone, it gives B2's counts exactly** at 5,922 positions, in 46% to 48% of its mean
+   time for a seat's view and 68% to 72% for the public view. The hardest public positions still take 2
+   to 3 seconds.
+3. **With true and false for the numbers it gives Layer 1's answers without a flow.** They agreed for every
+   card at 319,032 positions of 160 bot games. A fact misread from a game would escape this; the engine
+   replay is the check for that.
+4. **B2 keeps its own count.** `b2-v1` and every figure that rests on it stay as they are, and the faster
+   count stays in `fish_research.ring`. The A4 goal said it would move into T5.3 if it was faster; its largest
+   part, placing the biggest group at once, already had (D158).
+Nothing D143 froze changes. Accessed before the decision: bot games only. Alternatives: moving the faster
+count into Layer 2 (the same answers, but every check that rests on B2 would be run again, to save time
+nothing needs yet). Decided by the primary researcher.
