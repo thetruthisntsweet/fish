@@ -83,6 +83,9 @@ the same games and machine the prototype took 4.3 and 22.7 ms, and 29.5 and 243
 visits fewer states than §3's bounds allow: at the deal, one. The bounds hold for it, and are
 what the count costs where cards cannot be grouped.
 
+The count is of deals at one moment. How many moments a game can reach is another matter:
+[size.md](size.md).
+
 ## 5. Checks
 
 `test_cc1.py`: slice counts and the search against brute force on small boxes and totals; the
