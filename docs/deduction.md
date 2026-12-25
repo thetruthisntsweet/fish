@@ -129,6 +129,8 @@ invented. The tests check both, for every seat, the public view and random memor
   each seat in turn finds a deal exactly when the solver named that seat.
 - **On B0's play, at scale** (nightly). `scripts/soak_deduce.py` does the same at every event
   of 3,000 B0 games (`docs/testing.md`).
+- **Solved another way.** The same facts solved with no flow, by B2's method with true and false for the
+  numbers, name the same seats at all 319,032 positions of 160 bot games ([ring.md](ring.md) §5).
 
 Before it was trusted, the exactness test was run against four deliberately broken
 versions: dropping "the asker did not hold the card", dropping "a failed ask means the target

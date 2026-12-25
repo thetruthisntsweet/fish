@@ -1,4 +1,4 @@
-"""Counting deals as arithmetic in a truncated polynomial ring (A4; docs/b2.md §1).
+"""Counting deals as arithmetic in a truncated polynomial ring (A4, D169; docs/ring.md).
 
 Give seat s a variable x_s. A card that the seats A may hold is the sum of x_s over A, and a deal
 is one term of the product over the cards: it fits the hand sizes h_s when it is the monomial of

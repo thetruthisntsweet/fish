@@ -193,6 +193,16 @@ def test_counts_against_every_deal(c: Constraints) -> None:
             AtLeastOne(1, (0, 1)),
             AtLeastOne(3, (2,)),
         ),
+        # Three groups of two seats: in the two that do not go last, a seat can take none, one or
+        # more of the cards, so the shares differ from term to term.
+        facts(
+            {
+                **dict.fromkeys((0, 6, 12, 18), (0, 1)),
+                **dict.fromkeys((8, 14, 20), (1, 2)),
+                **dict.fromkeys((3, 9), (0, 2)),
+            },
+            (3, 3, 3, 0, 0, 0),
+        ),
         # A fact a known card meets, one that names a card its seat cannot hold, and one more
         # than its cards can meet.
         facts({0: (0,), 1: (0, 1), 2: (0, 1)}, (2, 1, 0, 0, 0, 0), AtLeastOne(0, (0, 1))),
