@@ -221,7 +221,7 @@ the lower bound rests on in the real one. `scripts/branching.py` measures the ch
 
 **F2.** `test_length.py` checks the predicted length of a game against sums known exactly, a small game
 added up by hand, and games drawn wait by wait as the website's bots draw them. `scripts/length.py`
-makes the prediction.
+makes the prediction and compares it with the pilot ([length.md](length.md)).
 
 **Who and what is counted.** `test_partition.py`, `test_splits.py` and `test_manifest.py` check the
 game sets, the locked test sets and the record of which games a model used ([corpus.md](corpus.md)

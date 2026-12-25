@@ -10,6 +10,7 @@
 """
 
 import math
+import statistics
 
 import numpy as np
 import pytest
@@ -25,6 +26,7 @@ from fish_research.length import (
     length,
     limited,
     near,
+    of_games,
     on_grid,
     pilot,
     poisson,
@@ -159,6 +161,20 @@ def test_the_pilot_against_a_simulation() -> None:
     assert r.variance**0.5 == pytest.approx(total.std(), rel=0.02)
     for q in (0.025, 0.25, 0.5, 0.75, 0.975):
         assert r.quantile(q) == pytest.approx(np.quantile(total, q), rel=0.01)
+
+
+def test_the_median_and_middle_half_of_a_few_games() -> None:
+    """Against the pilot report's own way of working them out, on games drawn the same way."""
+    r = length(even(3), SMALL)
+    middle, width = of_games(r, 17, 5, np.random.default_rng(3))
+    upto = np.cumsum(r.chance)
+    for n, row in enumerate(np.random.default_rng(3).random((5, 17))):
+        games = [float(np.argmax(upto >= x)) * SMALL.step for x in row]
+        q1, q2, q3 = statistics.quantiles(games, n=4, method="inclusive")
+        assert (middle[n], width[n]) == pytest.approx((q2, q3 - q1))
+    many, wide = of_games(r, 2_001, 200, np.random.default_rng(4))
+    assert many.mean() == pytest.approx(r.quantile(0.5), abs=0.01)
+    assert wide.mean() == pytest.approx(r.quantile(0.75) - r.quantile(0.25), abs=0.01)
 
 
 def test_limits_only_shorten() -> None:

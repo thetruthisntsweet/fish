@@ -126,6 +126,8 @@ corpus. Changes are listed in the [changelog](CHANGELOG.md).
   hand sizes and whole deals are each worth
 - [What B3 sees](docs/features.md): every input the learned model may use, and why nothing
   hidden or later can reach it
+- [Game length](docs/length.md): how long a game takes, predicted from the pilot's waits, and what a
+  shorter timer would change
 - [Response time](docs/timing.md): which waits are public, and what timing can and cannot show
 - [Whole sets](docs/wholeset.md): the chance a model gives to all six cards of a set, and how
   calls are scored
