@@ -210,7 +210,10 @@ of Fish's three bounds is reached, and that real positions stay within them ([cc
 **A4.** `test_ring.py` solves Layer 1's facts again without its maximum flow, by B2's method with
 true and false for the numbers, and compares the two on small made-up facts, against every deal
 tried one by one, and on real positions. `scripts/check_layer1.py` compares them at every event of
-whole bot games, for every seat's view and the public view.
+whole bot games, for every seat's view and the public view. The same file checks the polynomial
+count, total and every card's count with every seat, against the closed forms at the deal, every
+deal tried one by one, and B2's count on real positions; `scripts/time_ring.py` does the last over
+whole games, with the November prototype beside them, and times all three.
 
 **Who and what is counted.** `test_partition.py`, `test_splits.py` and `test_manifest.py` check the
 game sets, the locked test sets and the record of which games a model used ([corpus.md](corpus.md)

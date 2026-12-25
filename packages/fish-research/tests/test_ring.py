@@ -8,16 +8,26 @@
   that forces a card, and ones that contradict the hand sizes;
 - on real positions, against Layer 1, for a seat's view and the public view, with full, last-8 and
   no memory. ``scripts/check_layer1.py`` does it at every point of whole bot games.
+
+``coefficients``, how many deals fit and with each card where:
+
+- the closed forms at the deal, 54! / (9!)^6 and 45! / (9!)^5;
+- against every deal tried one by one, and against Layer 2 on the same facts;
+- groups of interchangeable cards that span sets, beside facts and alone;
+- on real positions, against Layer 2: the total and every card's count with every seat.
+  ``scripts/time_ring.py`` does it over whole games, for the November prototype too.
 """
 
 import itertools
-from collections.abc import Mapping, Sequence
+import math
+from collections.abc import Iterator, Mapping, Sequence
 
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from fish_research.ring import possible
+from fish_agents.layer2 import count
+from fish_research.ring import coefficients, possible
 from fish_rules.cards import CARDS, SEATS, set_of
 from fish_rules.deduce.games import knowledge
 from fish_rules.deduce.history import AtLeastOne, Constraints, HistoryError, seat_mask, seats_in
@@ -57,20 +67,23 @@ def small(draw: st.DrawFn) -> Constraints:
     return facts(allowed, sizes, *needs)
 
 
-def one_by_one(c: Constraints) -> tuple[int, ...] | None:
-    """The same answer from every placement the masks allow, tried in turn."""
+def deals(c: Constraints) -> Iterator[dict[int, int]]:
+    """Every deal that fits ``c``, from every placement the masks allow, tried in turn."""
     cards = [card for card in CARDS if c.allowed[card]]
-    out = [0] * len(CARDS)
-    fits = False
     for seats in itertools.product(*(seats_in(c.allowed[card]) for card in cards)):
         where = dict(zip(cards, seats, strict=True))
         if all(seats.count(s) == c.sizes[s] for s in SEATS) and all(
             any(where[card] == need.seat for card in need.cards) for need in c.at_least_one
         ):
-            fits = True
-            for card, seat in where.items():
-                out[card] |= 1 << seat
-    return tuple(out) if fits else None
+            yield where
+
+
+def one_by_one(c: Constraints) -> tuple[int, ...] | None:
+    """``possible``'s answer from the deals themselves."""
+    fitting = list(deals(c))
+    if not fitting:
+        return None
+    return tuple(seat_mask(sorted({w[card] for w in fitting if card in w})) for card in CARDS)
 
 
 @given(small())
@@ -123,3 +136,86 @@ def test_layer_1_on_real_positions(
     points = knowledge(new_game(seed), random_game(seed, seed), seat, remembered=remembered)
     for d in itertools.islice(points, start % 20, None, 20):
         assert possible(d.constraints) == d.anchor
+
+
+# ---------------------------------------------------------------- whole numbers
+
+
+def test_at_the_deal() -> None:
+    for seat, cards, others in ((None, 54, 6), (2, 45, 5)):
+        c = next(iter(knowledge(new_game(7), (), seat))).constraints
+        r = coefficients(c)
+        assert r is not None
+        assert r.total == math.factorial(cards) // math.factorial(9) ** others
+        for card in CARDS:
+            row = [r.total // others if s != seat else 0 for s in SEATS]
+            if seat is not None and c.allowed[card] == 1 << seat:
+                row = [r.total if s == seat else 0 for s in SEATS]
+            assert r.anchor[card] == tuple(row)
+
+
+def matches_every_deal(c: Constraints) -> None:
+    fitting = list(deals(c))
+    r = coefficients(c)
+    if not fitting:
+        assert r is None
+        return
+    assert r is not None
+    assert r.total == len(fitting)
+    for card in CARDS:
+        assert r.anchor[card] == tuple(sum(w.get(card) == s for w in fitting) for s in SEATS)
+
+
+@given(small())
+@settings(deadline=None)
+def test_counts_against_every_deal(c: Constraints) -> None:
+    matches_every_deal(c)
+
+
+@pytest.mark.parametrize(
+    "c",
+    [
+        # Two groups across sets, one of two seats and one of three, and nothing else.
+        facts(
+            {**dict.fromkeys((0, 6, 12, 18), (0, 1)), **dict.fromkeys((1, 7, 13), (0, 1, 2))},
+            (3, 3, 1, 0, 0, 0),
+        ),
+        # Three groups, the largest unable to fill seat 3; and three facts in one set, two of
+        # them about the same cards.
+        facts(
+            {
+                **dict.fromkeys((0, 1, 2), (0, 1, 3)),
+                **dict.fromkeys((8, 14), (1, 3)),
+                **dict.fromkeys((9, 15, 21), (0, 1)),
+            },
+            (3, 3, 0, 2, 0, 0),
+            AtLeastOne(0, (0, 1)),
+            AtLeastOne(1, (0, 1)),
+            AtLeastOne(3, (2,)),
+        ),
+        # A fact a known card meets, one that names a card its seat cannot hold, and one more
+        # than its cards can meet.
+        facts({0: (0,), 1: (0, 1), 2: (0, 1)}, (2, 1, 0, 0, 0, 0), AtLeastOne(0, (0, 1))),
+        facts({1: (1, 2), 2: (0, 1)}, (1, 1, 0, 0, 0, 0), AtLeastOne(0, (1, 2))),
+        facts({0: (0, 1), 6: (0, 1)}, (1, 1, 0, 0, 0, 0), AtLeastOne(0, (0,)), AtLeastOne(1, (0,))),
+    ],
+)
+def test_groups_and_facts_together(c: Constraints) -> None:
+    matches_every_deal(c)
+
+
+@given(
+    st.integers(0, 2**64 - 1),
+    st.sampled_from([*SEATS, *SEATS, None]),
+    st.sampled_from([None, 8, 0]),
+    st.integers(0, 24),
+)
+@settings(max_examples=20, deadline=None)
+def test_layer_2_on_real_positions(
+    seed: int, seat: int | None, remembered: int | None, start: int
+) -> None:
+    points = knowledge(new_game(seed), random_game(seed, seed), seat, remembered=remembered)
+    for d in itertools.islice(points, start, None, 25 if seat is not None else 60):
+        r, layer2 = coefficients(d.constraints), count(d.constraints)
+        assert r is not None
+        assert (r.total, r.anchor) == (layer2.total, layer2.anchor)
