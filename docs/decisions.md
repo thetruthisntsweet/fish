@@ -2651,3 +2651,16 @@ docs/ring.md has the statement, its proof, the algorithm and the measurements.
 Nothing D143 froze changes. Accessed before the decision: bot games only. Alternatives: moving the faster
 count into Layer 2 (the same answers, but every check that rests on B2 would be run again, to save time
 nothing needs yet). Decided by the primary researcher.
+
+**D170 · 2026-12-25 · How the size of Fish is reported (CC2).**
+docs/size.md has the table, the proofs and the sources.
+1. **What was counted exactly is given exactly**: 2^126.2 deals, and 1.9 × 10^28 that fit one seat's hand at the
+   start. The second leads the comparison with other games, since it does not depend on how long a game runs.
+2. **Everything after the deal is given as a proved range**, never one number: 10^2084 to 10^2214 information
+   sets. Beside it stands the range for a game of ordinary length, 10^264 to 10^307 at B2's average of 104
+   asks, because the whole-game figure is mostly the 1,000-ask limit.
+3. **Other games' figures come from the papers that computed them.** Bridge and Hanabi have none that we found for
+   the whole game, and the table says so. Figures worked out here are marked.
+Nothing D143 froze changes. Accessed before the decision: bot games only. Alternatives: one estimate of the
+tree from its average branching, as for chess (it hides that the true size is not known); leaving the
+1,000-ask game out (the rules allow it). Decided by the primary researcher.

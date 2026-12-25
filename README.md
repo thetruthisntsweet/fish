@@ -119,6 +119,8 @@ corpus. Changes are listed in the [changelog](CHANGELOG.md).
   by search
 - [A4](docs/ring.md): the count of the deals as one coefficient of a polynomial, and Layer 1 checked
   without its solver
+- [Size](docs/size.md): how big Fish is beside poker, bridge and Hanabi, and why solving it needs a
+  miniature
 - [Leakage](docs/leakage.md): what RQ2's leakage score measures, proved, and what it cannot show
 - [B2](docs/b2.md): the exact-probability agent, what its count costs, how it plays, and what
   hand sizes and whole deals are each worth

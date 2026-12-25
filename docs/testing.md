@@ -215,6 +215,10 @@ count, total and every card's count with every seat, against the closed forms at
 deal tried one by one, and B2's count on real positions; `scripts/time_ring.py` does the last over
 whole games, with the November prototype beside them, and times all three ([ring.md](ring.md)).
 
+**CC2.** `test_size.py` checks the counts of deals and hands, and the bounds on positions, public
+histories and information sets, by listing small games whole with a second engine, and checks the deal
+the lower bound rests on in the real one. `scripts/branching.py` measures the choices bots have in play ([size.md](size.md)).
+
 **Who and what is counted.** `test_partition.py`, `test_splits.py` and `test_manifest.py` check the
 game sets, the locked test sets and the record of which games a model used ([corpus.md](corpus.md)
 §6). `test_left_out.py` checks that each stored game is counted once, at the step where it leaves,
