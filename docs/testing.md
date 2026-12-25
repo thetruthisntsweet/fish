@@ -207,6 +207,11 @@ distributions, and the identity between L1's gain over the floor and its KL on r
 **CC1.** `test_cc1.py` checks the state bounds against brute force on small cases, that each
 of Fish's three bounds is reached, and that real positions stay within them ([cc1.md](cc1.md)).
 
+**A4.** `test_ring.py` solves Layer 1's facts again without its maximum flow, by B2's method with
+true and false for the numbers, and compares the two on small made-up facts, against every deal
+tried one by one, and on real positions. `scripts/check_layer1.py` compares them at every event of
+whole bot games, for every seat's view and the public view.
+
 **Who and what is counted.** `test_partition.py`, `test_splits.py` and `test_manifest.py` check the
 game sets, the locked test sets and the record of which games a model used ([corpus.md](corpus.md)
 §6). `test_left_out.py` checks that each stored game is counted once, at the step where it leaves,

@@ -1,0 +1,271 @@
+{
+  "games_of_each": 40,
+  "points": 319032,
+  "differences": 0,
+  "rows": [
+    {
+      "games": "random",
+      "view": "a seat's",
+      "memory": "full",
+      "points": 18174,
+      "open_cards": 422402,
+      "ruled_out": 111507,
+      "ring_mean_ms": 0.9202575724110649,
+      "ring_most_ms": 8.68433100001198,
+      "flow_mean_ms": 0.830277063827512
+    },
+    {
+      "games": "random",
+      "view": "a seat's",
+      "memory": "last-8",
+      "points": 18174,
+      "open_cards": 490474,
+      "ruled_out": 40236,
+      "ring_mean_ms": 0.9927978333887568,
+      "ring_most_ms": 11.939275000003136,
+      "flow_mean_ms": 0.6158480646527393
+    },
+    {
+      "games": "random",
+      "view": "a seat's",
+      "memory": "none",
+      "points": 18174,
+      "open_cards": 510282,
+      "ruled_out": 0,
+      "ring_mean_ms": 0.8816963611203378,
+      "ring_most_ms": 10.582075999991503,
+      "flow_mean_ms": 0.520618920766001
+    },
+    {
+      "games": "random",
+      "view": "public",
+      "memory": "full",
+      "points": 3029,
+      "open_cards": 86323,
+      "ruled_out": 23268,
+      "ring_mean_ms": 9.902485262133371,
+      "ring_most_ms": 103.84006600000362,
+      "flow_mean_ms": 1.0220144793661152
+    },
+    {
+      "games": "random",
+      "view": "public",
+      "memory": "last-8",
+      "points": 3029,
+      "open_cards": 98326,
+      "ruled_out": 9307,
+      "ring_mean_ms": 10.287548748431199,
+      "ring_most_ms": 114.62218700000903,
+      "flow_mean_ms": 0.7587128118190186
+    },
+    {
+      "games": "random",
+      "view": "public",
+      "memory": "none",
+      "points": 3029,
+      "open_cards": 102084,
+      "ruled_out": 0,
+      "ring_mean_ms": 9.691539172002928,
+      "ring_most_ms": 110.2276629999892,
+      "flow_mean_ms": 0.6971490178276624
+    },
+    {
+      "games": "B0",
+      "view": "a seat's",
+      "memory": "full",
+      "points": 11544,
+      "open_cards": 293396,
+      "ruled_out": 49096,
+      "ring_mean_ms": 1.0679883396568335,
+      "ring_most_ms": 8.322458999998616,
+      "flow_mean_ms": 0.892296259875339
+    },
+    {
+      "games": "B0",
+      "view": "a seat's",
+      "memory": "last-8",
+      "points": 11544,
+      "open_cards": 314813,
+      "ruled_out": 24758,
+      "ring_mean_ms": 1.109502501126745,
+      "ring_most_ms": 11.609349999986307,
+      "flow_mean_ms": 0.7124598434684118
+    },
+    {
+      "games": "B0",
+      "view": "a seat's",
+      "memory": "none",
+      "points": 11544,
+      "open_cards": 325152,
+      "ruled_out": 0,
+      "ring_mean_ms": 1.0317579417873137,
+      "ring_most_ms": 21.830395999927532,
+      "flow_mean_ms": 0.5977849177062023
+    },
+    {
+      "games": "B0",
+      "view": "public",
+      "memory": "full",
+      "points": 1924,
+      "open_cards": 59315,
+      "ruled_out": 10756,
+      "ring_mean_ms": 12.027286196985564,
+      "ring_most_ms": 105.96928500001468,
+      "flow_mean_ms": 1.121640564450119
+    },
+    {
+      "games": "B0",
+      "view": "public",
+      "memory": "last-8",
+      "points": 1924,
+      "open_cards": 63084,
+      "ruled_out": 5885,
+      "ring_mean_ms": 12.191229844074938,
+      "ring_most_ms": 149.70413500000745,
+      "flow_mean_ms": 0.9111109147610952
+    },
+    {
+      "games": "B0",
+      "view": "public",
+      "memory": "none",
+      "points": 1924,
+      "open_cards": 65046,
+      "ruled_out": 0,
+      "ring_mean_ms": 11.405053446985391,
+      "ring_most_ms": 175.95335099997556,
+      "flow_mean_ms": 0.8263553149687256
+    },
+    {
+      "games": "B1",
+      "view": "a seat's",
+      "memory": "full",
+      "points": 33180,
+      "open_cards": 942997,
+      "ruled_out": 185262,
+      "ring_mean_ms": 1.4151226747437353,
+      "ring_most_ms": 16.733324999989918,
+      "flow_mean_ms": 0.9243761326700995
+    },
+    {
+      "games": "B1",
+      "view": "a seat's",
+      "memory": "last-8",
+      "points": 33180,
+      "open_cards": 1027789,
+      "ruled_out": 39754,
+      "ring_mean_ms": 1.3363277349003897,
+      "ring_most_ms": 15.145412999999053,
+      "flow_mean_ms": 0.700466919077972
+    },
+    {
+      "games": "B1",
+      "view": "a seat's",
+      "memory": "none",
+      "points": 33180,
+      "open_cards": 1114524,
+      "ruled_out": 0,
+      "ring_mean_ms": 1.4709931452381564,
+      "ring_most_ms": 10.774024999989251,
+      "flow_mean_ms": 0.7216893104276653
+    },
+    {
+      "games": "B1",
+      "view": "public",
+      "memory": "full",
+      "points": 5530,
+      "open_cards": 190010,
+      "ruled_out": 33014,
+      "ring_mean_ms": 16.333338564195273,
+      "ring_most_ms": 103.82973499997661,
+      "flow_mean_ms": 1.144318920613944
+    },
+    {
+      "games": "B1",
+      "view": "public",
+      "memory": "last-8",
+      "points": 5530,
+      "open_cards": 205863,
+      "ruled_out": 7910,
+      "ring_mean_ms": 15.140612348644263,
+      "ring_most_ms": 90.61924900004215,
+      "flow_mean_ms": 0.9653422839060604
+    },
+    {
+      "games": "B1",
+      "view": "public",
+      "memory": "none",
+      "points": 5530,
+      "open_cards": 222912,
+      "ruled_out": 0,
+      "ring_mean_ms": 16.48148211663634,
+      "ring_most_ms": 70.14439899998592,
+      "flow_mean_ms": 0.931325749004869
+    },
+    {
+      "games": "B2",
+      "view": "a seat's",
+      "memory": "full",
+      "points": 28254,
+      "open_cards": 741593,
+      "ruled_out": 87855,
+      "ring_mean_ms": 0.989526059177687,
+      "ring_most_ms": 10.389881000008927,
+      "flow_mean_ms": 0.8887413621075495
+    },
+    {
+      "games": "B2",
+      "view": "a seat's",
+      "memory": "last-8",
+      "points": 28254,
+      "open_cards": 834330,
+      "ruled_out": 36991,
+      "ring_mean_ms": 1.1514437567777036,
+      "ring_most_ms": 7.69569899998146,
+      "flow_mean_ms": 0.689196550754068
+    },
+    {
+      "games": "B2",
+      "view": "a seat's",
+      "memory": "none",
+      "points": 28254,
+      "open_cards": 903540,
+      "ruled_out": 0,
+      "ring_mean_ms": 1.290156651836726,
+      "ring_most_ms": 8.051237000017863,
+      "flow_mean_ms": 0.6654269704821203
+    },
+    {
+      "games": "B2",
+      "view": "public",
+      "memory": "full",
+      "points": 4709,
+      "open_cards": 149579,
+      "ruled_out": 16464,
+      "ring_mean_ms": 10.212207788278105,
+      "ring_most_ms": 106.4957669999842,
+      "flow_mean_ms": 1.0864816485464681
+    },
+    {
+      "games": "B2",
+      "view": "public",
+      "memory": "last-8",
+      "points": 4709,
+      "open_cards": 167300,
+      "ruled_out": 7135,
+      "ring_mean_ms": 12.781571572732167,
+      "ring_most_ms": 93.829577000065,
+      "flow_mean_ms": 0.9522702327460338
+    },
+    {
+      "games": "B2",
+      "view": "public",
+      "memory": "none",
+      "points": 4709,
+      "open_cards": 180732,
+      "ruled_out": 0,
+      "ring_mean_ms": 14.55028258186377,
+      "ring_most_ms": 102.82606099997338,
+      "flow_mean_ms": 0.8870262323211823
+    }
+  ]
+}
