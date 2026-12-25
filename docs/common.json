@@ -1,0 +1,49 @@
+{
+  "games_of_each": 40,
+  "every": 5,
+  "limit": 20000,
+  "drawn": 20,
+  "counts": {
+    "random": {
+      "positions": 3029,
+      "settled seat": 624,
+      "no open facts": 56,
+      "listed": 257,
+      "drawn": 433,
+      "not looked at": 1659,
+      "ring": 0,
+      "split": 0
+    },
+    "B0": {
+      "positions": 1924,
+      "settled seat": 345,
+      "no open facts": 66,
+      "listed": 194,
+      "drawn": 277,
+      "not looked at": 1042,
+      "ring": 0,
+      "split": 0
+    },
+    "B1": {
+      "positions": 5530,
+      "settled seat": 451,
+      "no open facts": 40,
+      "listed": 352,
+      "drawn": 954,
+      "not looked at": 3733,
+      "ring": 0,
+      "split": 0
+    },
+    "B2": {
+      "positions": 4709,
+      "settled seat": 308,
+      "no open facts": 74,
+      "listed": 999,
+      "drawn": 682,
+      "not looked at": 2646,
+      "ring": 0,
+      "split": 0
+    }
+  },
+  "splits": []
+}

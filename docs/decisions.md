@@ -2664,3 +2664,18 @@ docs/size.md has the table, the proofs and the sources.
 Nothing D143 froze changes. Accessed before the decision: bot games only. Alternatives: one estimate of the
 tree from its average branching, as for chess (it hides that the true size is not known); leaving the
 1,000-ask game out (the rules allow it). Decided by the primary researcher.
+
+**D171 · 2026-12-25 · "Public view", not "common knowledge" (EL1).**
+docs/common.md has the theorem, its proof, two legal games and the counts.
+1. **The public view is the deals that fit what the table has seen.** It is not called common knowledge, because in
+   rare positions everyone commonly knows more than it says.
+2. **When they differ.** With only the seats each card may be with and the hand sizes, exactly when the cards in
+   doubt form one ring round all six seats. "Held at least one of these" facts can also split the deals in other
+   ways, or keep a ring whole. If any seat has no card in doubt the two are the same.
+3. **How often.** Legal play can reach such a position. None was found in 160 bot games: 3,766 positions decided
+   exactly, 2,346 by sampling, and 9,080 not looked at.
+4. **Nothing measured changes.** B1, B2, B3 and RQ1 use what one seat knows. RQ2's leakage is measured against
+   the public view by definition.
+Nothing D143 froze changes. Accessed before the decision: bot games only. Alternatives: using the two words as
+if they meant the same (false in the positions above); measuring leakage against common knowledge (it would
+change RQ2's metric for a case not seen in play). Decided by the primary researcher.

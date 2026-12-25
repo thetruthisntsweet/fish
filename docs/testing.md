@@ -223,6 +223,12 @@ the lower bound rests on in the real one. `scripts/branching.py` measures the ch
 added up by hand, and games drawn wait by wait as the website's bots draw them. `scripts/length.py`
 makes the prediction and compares it with the pilot ([length.md](length.md)).
 
+**EL1.** `test_common.py` checks when the public view is common knowledge: the groups the deals fall
+into against every pair of deals compared, and the theorem that says when they split on every small
+position of three and four seats. It also replays two legal games whose deals split, trying every deal that
+could have shown the same game. `scripts/common.py` counts such positions in bot games
+([common.md](common.md)).
+
 **Who and what is counted.** `test_partition.py`, `test_splits.py` and `test_manifest.py` check the
 game sets, the locked test sets and the record of which games a model used ([corpus.md](corpus.md)
 §6). `test_left_out.py` checks that each stored game is counted once, at the step where it leaves,
