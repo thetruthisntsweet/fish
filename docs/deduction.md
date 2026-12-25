@@ -145,3 +145,5 @@ It caught each one.
 - **Facts only, not behaviour.** Layer 1 uses only what the rules force. Anything a seat might
   infer from how others play (why that ask, why so slowly) is not a constraint: that
   difference is what RQ1 measures.
+- **The public view is not always common knowledge.** In rare positions everyone knows more than it says, and
+  knows that everyone does ([common.md](common.md)). What each seat knows is not affected.
