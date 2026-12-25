@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 440" width="720" height="440" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<title id="t">Bits of the deal left as sets are called</title>
+<desc id="d">Mean bits left for the table when each number of cards is first in play, from docs/budget.json. All start at 126.2. At 48 cards, bots asking at random have 36 left; B0, B1 and B2 have 89 to 103. Every line is near 0 by the end.</desc>
+<rect width="720" height="440" fill="#ffffff"/>
+<text x="64" y="28" font-size="16" font-weight="600" fill="#191919">Bots that ask at random give most of the deal away by the first call</text>
+<text x="64" y="48" font-size="12.5" fill="#666666">Bits of the deal the table still has to learn. Mean of 200 games; from 18 cards, those that get there.</text>
+<line x1="64" x2="82" y1="72" y2="72" stroke="#257de0" stroke-width="2.5"/><circle cx="73" cy="72" r="4" fill="#257de0"/><text x="89" y="76" font-size="12.5" fill="#666666">Bots asking at random</text>
+<line x1="251.70000000000002" x2="269.70000000000005" y1="72" y2="72" stroke="#f47230" stroke-width="2.5"/><circle cx="260.70000000000005" cy="72" r="4" fill="#f47230"/><text x="276.70000000000005" y="76" font-size="12.5" fill="#666666">B0, random play</text>
+<line x1="399.20000000000005" x2="417.20000000000005" y1="72" y2="72" stroke="#00b894" stroke-width="2.5"/><circle cx="408.20000000000005" cy="72" r="4" fill="#00b894"/><text x="424.20000000000005" y="76" font-size="12.5" fill="#666666">B1</text>
+<line x1="459.6" x2="477.6" y1="72" y2="72" stroke="#f2a600" stroke-width="2.5"/><circle cx="468.6" cy="72" r="4" fill="#f2a600"/><text x="484.6" y="76" font-size="12.5" fill="#666666">B2</text>
+<line x1="64" x2="696" y1="380.0" y2="380.0" stroke="#c2c2c2"/><text x="54" y="384.0" font-size="12" text-anchor="end" fill="#666666">0</text>
+<line x1="64" x2="696" y1="339.4" y2="339.4" stroke="#e7e7e7"/><text x="54" y="343.4" font-size="12" text-anchor="end" fill="#666666">20</text>
+<line x1="64" x2="696" y1="298.9" y2="298.9" stroke="#e7e7e7"/><text x="54" y="302.9" font-size="12" text-anchor="end" fill="#666666">40</text>
+<line x1="64" x2="696" y1="258.3" y2="258.3" stroke="#e7e7e7"/><text x="54" y="262.3" font-size="12" text-anchor="end" fill="#666666">60</text>
+<line x1="64" x2="696" y1="217.7" y2="217.7" stroke="#e7e7e7"/><text x="54" y="221.7" font-size="12" text-anchor="end" fill="#666666">80</text>
+<line x1="64" x2="696" y1="177.1" y2="177.1" stroke="#e7e7e7"/><text x="54" y="181.1" font-size="12" text-anchor="end" fill="#666666">100</text>
+<line x1="64" x2="696" y1="136.6" y2="136.6" stroke="#e7e7e7"/><text x="54" y="140.6" font-size="12" text-anchor="end" fill="#666666">120</text>
+<line x1="64" x2="696" y1="96.0" y2="96.0" stroke="#e7e7e7"/><text x="54" y="100.0" font-size="12" text-anchor="end" fill="#666666">140</text>
+<text x="64.0" y="400" font-size="12" text-anchor="middle" fill="#666666">54</text>
+<text x="134.2" y="400" font-size="12" text-anchor="middle" fill="#666666">48</text>
+<text x="204.4" y="400" font-size="12" text-anchor="middle" fill="#666666">42</text>
+<text x="274.7" y="400" font-size="12" text-anchor="middle" fill="#666666">36</text>
+<text x="344.9" y="400" font-size="12" text-anchor="middle" fill="#666666">30</text>
+<text x="415.1" y="400" font-size="12" text-anchor="middle" fill="#666666">24</text>
+<text x="485.3" y="400" font-size="12" text-anchor="middle" fill="#666666">18</text>
+<text x="555.6" y="400" font-size="12" text-anchor="middle" fill="#666666">12</text>
+<text x="625.8" y="400" font-size="12" text-anchor="middle" fill="#666666">6</text>
+<text x="696.0" y="400" font-size="12" text-anchor="middle" fill="#666666">0</text>
+<text x="380.0" y="426" font-size="12.5" text-anchor="middle" fill="#666666">Cards in play (a set of six leaves with each call)</text>
+<polyline fill="none" stroke="#f2a600" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,123.9 134.2,183.8 204.4,222.7 274.7,257.4 344.9,289.7 415.1,316.2 485.3,344.1 555.6,365.4 625.8,376.8 696.0,380.0"/>
+<circle cx="64.0" cy="123.9" r="4" fill="#f2a600" stroke="#ffffff" stroke-width="2" paint-order="stroke"/>
+<circle cx="134.2" cy="183.8" r="4" fill="#f2a600" stroke="#ffffff" stroke-width="2" paint-order="stroke"/>
+<circle cx="204.4" cy="222.7" r="4" fill="#f2a600" stroke="#ffffff" stroke-width="2" paint-order="stroke"/>
+<circle cx="274.7" cy="257.4" r="4" fill="#f2a600" stroke="#ffffff" stroke-width="2" paint-order="stroke"/>
+<circle cx="344.9" cy="289.7" r="4" fill="#f2a600" stroke="#ffffff" stroke-width="2" paint-order="stroke"/>
+<circle cx="415.1" cy="316.2" r="4" fill="#f2a600" stroke="#ffffff" stroke-width="2" paint-order="stroke"/>
+<circle cx="485.3" cy="344.1" r="4" fill="#f2a600" stroke="#ffffff" stroke-width="2" paint-order="stroke"/>
+<circle cx="555.6" cy="365.4" r="4" fill="#f2a600" stroke="#ffffff" stroke-width="2" paint-order="stroke"/>
+<circle cx="625.8" cy="376.8" r="4" fill="#f2a600" stroke="#ffffff" stroke-width="2" paint-order="stroke"/>
+<circle cx="696.0" cy="380.0" r="4" fill="#f2a600" stroke="#ffffff" stroke-width="2" paint-order="stroke"/>
+<polyline fill="none" stroke="#00b894" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,123.9 134.2,199.1 204.4,239.2 274.7,269.2 344.9,295.7 415.1,321.4 485.3,344.2 555.6,362.4 625.8,374.8 696.0,380.0"/>
+<circle cx="64.0" cy="123.9" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2" paint-order="stroke"/>
+<circle cx="134.2" cy="199.1" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2" paint-order="stroke"/>
+<circle cx="204.4" cy="239.2" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2" paint-order="stroke"/>
+<circle cx="274.7" cy="269.2" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2" paint-order="stroke"/>
+<circle cx="344.9" cy="295.7" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2" paint-order="stroke"/>
+<circle cx="415.1" cy="321.4" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2" paint-order="stroke"/>
+<circle cx="485.3" cy="344.2" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2" paint-order="stroke"/>
+<circle cx="555.6" cy="362.4" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2" paint-order="stroke"/>
+<circle cx="625.8" cy="374.8" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2" paint-order="stroke"/>
+<circle cx="696.0" cy="380.0" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2" paint-order="stroke"/>
+<polyline fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,123.9 134.2,170.4 204.4,213.1 274.7,252.4 344.9,288.0 415.1,318.5 485.3,343.5 555.6,362.7 625.8,375.2 696.0,380.0"/>
+<circle cx="64.0" cy="123.9" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2" paint-order="stroke"/>
+<circle cx="134.2" cy="170.4" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2" paint-order="stroke"/>
+<circle cx="204.4" cy="213.1" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2" paint-order="stroke"/>
+<circle cx="274.7" cy="252.4" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2" paint-order="stroke"/>
+<circle cx="344.9" cy="288.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2" paint-order="stroke"/>
+<circle cx="415.1" cy="318.5" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2" paint-order="stroke"/>
+<circle cx="485.3" cy="343.5" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2" paint-order="stroke"/>
+<circle cx="555.6" cy="362.7" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2" paint-order="stroke"/>
+<circle cx="625.8" cy="375.2" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2" paint-order="stroke"/>
+<circle cx="696.0" cy="380.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2" paint-order="stroke"/>
+<polyline fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,123.9 134.2,306.8 204.4,351.2 274.7,366.8 344.9,374.3 415.1,378.0 485.3,379.5 555.6,379.9 625.8,380.0 696.0,380.0"/>
+<circle cx="64.0" cy="123.9" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"/>
+<circle cx="134.2" cy="306.8" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"/>
+<circle cx="204.4" cy="351.2" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"/>
+<circle cx="274.7" cy="366.8" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"/>
+<circle cx="344.9" cy="374.3" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"/>
+<circle cx="415.1" cy="378.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"/>
+<circle cx="485.3" cy="379.5" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"/>
+<circle cx="555.6" cy="379.9" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"/>
+<circle cx="625.8" cy="380.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"/>
+<circle cx="696.0" cy="380.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2" paint-order="stroke"/>
+<text x="122.2" y="322.8" font-size="12.5" text-anchor="end" fill="#191919">36</text>
+</svg>

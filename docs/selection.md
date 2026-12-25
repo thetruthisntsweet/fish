@@ -174,7 +174,8 @@ seat at every 25th event) the reference would have almost none.
   two differ, the paper says that people who play more give away more, or less, than others.
 - **Beside H1b:** the random-asking reference's rise, B3's rise less it, and H1b over only the games that
   reach the late stage. A rise no larger than the reference's is described as evidence adding up, and no
-  rise is described as people changing how they play.
+  rise is described as people changing how they play. B2's loss at each stage is shown with it, since no gain
+  can exceed it (D168; [budget.md](budget.md) §4).
 - **After the freeze, before the test sets are opened:** the link between playing more and giving more away,
   measured on the training split and put into §4's formula.
 

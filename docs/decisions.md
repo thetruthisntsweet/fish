@@ -2622,3 +2622,15 @@ Nothing D143 froze changes. Accessed before the decision: bot games, simulated c
 docs/runbooks/collection.md §6. Alternatives: making the person-weighted figure primary (it changes a frozen
 estimand, and the planned one is a fair answer to its own question); testing H1b against the reference's
 rise (a new hypothesis, late in the day). Decided by the primary researcher.
+
+**D168 · 2026-12-24 · B2's loss beside H1b, and the deal's information budget (C2).**
+docs/budget.md counts the bits of the deal left after every event, exactly, in 800 bot games.
+1. **How fast a deal is used up depends on who plays.** Half of its 126.2 bits are gone by the middle of B1's
+   and B2's games, and in the first 16% of games between careful bots that ask at random.
+2. **What is left to learn per card falls through a game**, and B3's gain cannot exceed B2's loss on the same
+   cards. The same gain late in a game is a larger share of what was left.
+3. **Beside H1b, at each stage: B2's loss per card and the gain as a share of it**, on the same cards, with
+   intervals and no p-value. H1b, its test and D167's figures do not change.
+Nothing D143 froze changes. Accessed before the decision: bot games only. Alternatives: defining H1b by the
+share (it changes a registered hypothesis); showing the exact count of bits instead (it counts cards jointly,
+so it is not the ceiling on a gain added up card by card). Decided by the primary researcher.

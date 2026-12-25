@@ -120,7 +120,8 @@ direction each names:
 - **Beside H1b**, on the same cards: the random-asking reference's rise and B3's rise less it. Early cards come
   from the positions above. Late ones come from every event with 18 or fewer cards in play, at the seat
   (d + n) mod 6. H1b's figure is also given over only the games that reach 18 or fewer cards before
-  their last event, with how many games and cards that is (D167; [selection.md](selection.md) §6).
+  their last event, with how many games and cards that is (D167; [selection.md](selection.md) §6). At each
+  stage, B2's loss per card and B3's gain as a share of it are shown too (D168; [budget.md](budget.md) §4).
 - **Everything else has intervals and no p-value:** Brier score, calibration, whole-set probability, call
   accuracy, how far beliefs fit together, results by stage
   (54 to 37, 36 to 19 and 18 to 0 cards in play), the shuffled control, the current-wait gain and each run's own result.
