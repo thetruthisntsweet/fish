@@ -92,8 +92,9 @@ of them recovers this much of B2's loss:
 | 18 to 0 | 0.629 | 0.814 | 77% |
 
 **What is reported (D168).** H1b and its test do not change. Beside its figure, at each stage and on the same
-cards: B2's loss per card, and the gain as a share of it, with intervals and no p-value. A gain that does not grow
-in bits can still be a growing share, and the paper says which it found.
+cards: B2's loss per card, and the gain as a share of it, with intervals and no p-value. The share is
+of totals over the stage. If B2 lost nothing there, there was nothing to gain, and no share is given. A gain that
+does not grow in bits can still be a growing share, and the paper says which it found.
 
 The bits per open card in the first table are not that ceiling. They count the cards jointly, and cards limit each
 other, so they come out below what B2 loses card by card on average when every fitting deal is equally likely.

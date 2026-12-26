@@ -94,7 +94,7 @@ Everything below is simulated or from bot games (`scripts/selection_shift.py`,
 pilot ([mde.md](mde.md) §3; a stand-in, measured on Layer 1's loss). The effect RQ1 is planned
 to detect is 0.0140.
 
-| Share left out | Correlation 0.1 | Correlation 0.3 | Worst case: the most extreme games all go |
+| Share left out | Correlation 0.1 | Correlation 0.3 | If the most extreme games all go |
 |---|---|---|---|
 | 3% | 0.0011 | 0.0032 | 0.0043 |
 | 5% | 0.0014 | 0.0042 | 0.0066 |
@@ -105,9 +105,12 @@ to detect is 0.0140.
 On 14 December, 1 of 34 ended games was abandoned (3%), and 6 of the 33 corpus games were
 outside the primary set (18%).
 
-- **Games that never enter the corpus cannot be checked,** but at 3% even the worst case is
-  under a third of 0.0140. The runbook's line for abandoned games, 10%, is where the worst case
+- **Games that never enter the corpus cannot be checked,** but at 3% even the last column is
+  under a third of 0.0140. The runbook's line for abandoned games, 10%, is where that column
   comes close to it.
+- **The last column is not a bound on what could happen.** It is the most that can go if gains
+  spread evenly round their mean, as in a bell curve, with this spread. Games nobody saw could be
+  spread differently.
 - **Games in the corpus but outside the primary set could move the result by more than 0.0140,
   and can be checked.** They are stored, and the planned sensitivity runs score them
   ([analysis-config.md](analysis-config.md) §7).
