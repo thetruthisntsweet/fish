@@ -229,6 +229,12 @@ position of three and four seats. It also replays two legal games whose deals sp
 could have shown the same game. `scripts/common.py` counts such positions in bot games
 ([common.md](common.md)).
 
+**GT2.** `test_mini.py` plays Fish for any number of seats and cards beside the real engine, through whole
+random games and through the last set at 4–4, and compares the sizes of the miniatures with every game listed
+whole ([miniature.md](miniature.md)). `test_teams.py` checks the exact solver for two teams against Kuhn poker, games
+whose joint plans can all be listed, and values worked out by hand. `test_misses.py` checks what best play
+needs in them: certain misses, asks chosen without looking at the hand, and leakage.
+
 **Who and what is counted.** `test_partition.py`, `test_splits.py` and `test_manifest.py` check the
 game sets, the locked test sets and the record of which games a model used ([corpus.md](corpus.md)
 §6). `test_left_out.py` checks that each stored game is counted once, at the step where it leaves,

@@ -1,0 +1,392 @@
+[
+  {
+    "game": "A",
+    "limit": 1,
+    "anyone": false,
+    "hopeless": false,
+    "histories": 1,
+    "plans": 2,
+    "low": 0.0,
+    "high": 0.0
+  },
+  {
+    "game": "A",
+    "limit": 2,
+    "anyone": false,
+    "hopeless": false,
+    "histories": 3,
+    "plans": 2,
+    "low": 0.0,
+    "high": 0.0
+  },
+  {
+    "game": "A",
+    "limit": 3,
+    "anyone": false,
+    "hopeless": false,
+    "histories": 12,
+    "plans": 4,
+    "low": 0.166666666667,
+    "high": 0.166666666667
+  },
+  {
+    "game": "A",
+    "limit": 4,
+    "anyone": false,
+    "hopeless": false,
+    "histories": 55,
+    "plans": 4,
+    "low": 0.0,
+    "high": 0.0
+  },
+  {
+    "game": "A",
+    "limit": 5,
+    "anyone": false,
+    "hopeless": false,
+    "histories": 252,
+    "plans": 8,
+    "low": 0.166666666667,
+    "high": 0.166666666667
+  },
+  {
+    "game": "A",
+    "limit": 6,
+    "anyone": false,
+    "hopeless": false,
+    "histories": 1127,
+    "plans": 30,
+    "low": 0.0,
+    "high": 0.0
+  },
+  {
+    "game": "A",
+    "limit": 7,
+    "anyone": false,
+    "hopeless": false,
+    "histories": 4909,
+    "plans": 68,
+    "low": 0.0,
+    "high": 0.0
+  },
+  {
+    "game": "A",
+    "limit": 8,
+    "anyone": false,
+    "hopeless": false,
+    "histories": 20958,
+    "plans": 108,
+    "low": 0.0,
+    "high": 0.0
+  },
+  {
+    "game": "B",
+    "limit": 1,
+    "anyone": false,
+    "hopeless": false,
+    "histories": 11,
+    "plans": 6,
+    "low": 0.0,
+    "high": 0.0
+  },
+  {
+    "game": "B",
+    "limit": 2,
+    "anyone": false,
+    "hopeless": false,
+    "histories": 37,
+    "plans": 6,
+    "low": 0.0,
+    "high": 0.0
+  },
+  {
+    "game": "B",
+    "limit": 3,
+    "anyone": false,
+    "hopeless": false,
+    "histories": 71,
+    "plans": 20,
+    "low": 0.333333333333,
+    "high": 0.333333333333
+  },
+  {
+    "game": "B",
+    "limit": 4,
+    "anyone": false,
+    "hopeless": false,
+    "histories": 117,
+    "plans": 16,
+    "low": 0.0,
+    "high": 0.0
+  },
+  {
+    "game": "B",
+    "limit": 5,
+    "anyone": false,
+    "hopeless": false,
+    "histories": 187,
+    "plans": 16,
+    "low": 0.0,
+    "high": 0.0
+  },
+  {
+    "game": "B",
+    "limit": 6,
+    "anyone": false,
+    "hopeless": false,
+    "histories": 305,
+    "plans": 16,
+    "low": 0.0,
+    "high": 0.0
+  },
+  {
+    "game": "B",
+    "limit": 7,
+    "anyone": false,
+    "hopeless": false,
+    "histories": 519,
+    "plans": 16,
+    "low": 0.0,
+    "high": 0.0
+  },
+  {
+    "game": "B",
+    "limit": 8,
+    "anyone": false,
+    "hopeless": false,
+    "histories": 925,
+    "plans": 16,
+    "low": 0.0,
+    "high": 0.0
+  },
+  {
+    "game": "B",
+    "limit": 9,
+    "anyone": false,
+    "hopeless": false,
+    "histories": 1715,
+    "plans": 16,
+    "low": 0.0,
+    "high": 0.0
+  },
+  {
+    "game": "B",
+    "limit": 10,
+    "anyone": false,
+    "hopeless": false,
+    "histories": 3273,
+    "plans": 16,
+    "low": 0.0,
+    "high": 0.0
+  },
+  {
+    "game": "B",
+    "limit": 1,
+    "anyone": true,
+    "hopeless": false,
+    "histories": 175,
+    "plans": 16,
+    "low": 0.0,
+    "high": 0.0
+  },
+  {
+    "game": "B",
+    "limit": 2,
+    "anyone": true,
+    "hopeless": false,
+    "histories": 485,
+    "plans": 96,
+    "low": 0.0,
+    "high": 0.0
+  },
+  {
+    "game": "B",
+    "limit": 3,
+    "anyone": true,
+    "hopeless": false,
+    "histories": 835,
+    "plans": 132,
+    "low": 0.333333333333,
+    "high": 0.333333333333
+  },
+  {
+    "game": "B",
+    "limit": 4,
+    "anyone": true,
+    "hopeless": false,
+    "histories": 1245,
+    "plans": 298,
+    "low": 0.0,
+    "high": 0.0
+  },
+  {
+    "game": "B",
+    "limit": 5,
+    "anyone": true,
+    "hopeless": false,
+    "histories": 1775,
+    "plans": 298,
+    "low": 0.0,
+    "high": 0.0
+  },
+  {
+    "game": "B",
+    "limit": 6,
+    "anyone": true,
+    "hopeless": false,
+    "histories": 2545,
+    "plans": 298,
+    "low": 0.0,
+    "high": 0.0
+  },
+  {
+    "game": "B",
+    "limit": 7,
+    "anyone": true,
+    "hopeless": false,
+    "histories": 3795,
+    "plans": 298,
+    "low": 0.0,
+    "high": 0.0
+  },
+  {
+    "game": "D",
+    "limit": 1,
+    "anyone": false,
+    "hopeless": false,
+    "histories": 1,
+    "plans": 2,
+    "low": 0.0,
+    "high": 0.0
+  },
+  {
+    "game": "D",
+    "limit": 2,
+    "anyone": false,
+    "hopeless": false,
+    "histories": 3,
+    "plans": 2,
+    "low": 0.0,
+    "high": 0.0
+  },
+  {
+    "game": "D",
+    "limit": 3,
+    "anyone": false,
+    "hopeless": false,
+    "histories": 12,
+    "plans": 2,
+    "low": 0.0,
+    "high": 0.0
+  },
+  {
+    "game": "D",
+    "limit": 4,
+    "anyone": false,
+    "hopeless": false,
+    "histories": 72,
+    "plans": 4,
+    "low": 0.011111111111,
+    "high": 0.011111111111
+  },
+  {
+    "game": "D",
+    "limit": 5,
+    "anyone": false,
+    "hopeless": false,
+    "histories": 604,
+    "plans": 4,
+    "low": 0.0,
+    "high": 0.0
+  },
+  {
+    "game": "D",
+    "limit": 6,
+    "anyone": false,
+    "hopeless": false,
+    "histories": 6212,
+    "plans": 34,
+    "low": 0.011111111111,
+    "high": 0.011111111111
+  },
+  {
+    "game": "B",
+    "limit": 1,
+    "anyone": false,
+    "hopeless": true,
+    "histories": 41,
+    "plans": 6,
+    "low": 0.0,
+    "high": 0.0
+  },
+  {
+    "game": "B",
+    "limit": 2,
+    "anyone": false,
+    "hopeless": true,
+    "histories": 133,
+    "plans": 16,
+    "low": 0.0,
+    "high": 0.0
+  },
+  {
+    "game": "B",
+    "limit": 3,
+    "anyone": false,
+    "hopeless": true,
+    "histories": 251,
+    "plans": 56,
+    "low": 0.333333333333,
+    "high": 0.333333333333
+  },
+  {
+    "game": "B",
+    "limit": 4,
+    "anyone": false,
+    "hopeless": true,
+    "histories": 405,
+    "plans": 24,
+    "low": 0.0,
+    "high": 0.0
+  },
+  {
+    "game": "B",
+    "limit": 5,
+    "anyone": false,
+    "hopeless": true,
+    "histories": 631,
+    "plans": 50,
+    "low": 0.0,
+    "high": 0.0
+  },
+  {
+    "game": "B",
+    "limit": 1,
+    "anyone": true,
+    "hopeless": true,
+    "histories": 1165,
+    "plans": 46,
+    "low": 0.0,
+    "high": 0.0
+  },
+  {
+    "game": "B",
+    "limit": 2,
+    "anyone": true,
+    "hopeless": true,
+    "histories": 3065,
+    "plans": 88,
+    "low": 0.0,
+    "high": 0.0
+  },
+  {
+    "game": "B",
+    "limit": 3,
+    "anyone": true,
+    "hopeless": true,
+    "histories": 5095,
+    "plans": 348,
+    "low": 0.333333333333,
+    "high": 0.333333333333
+  }
+]

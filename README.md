@@ -129,6 +129,8 @@ corpus. Changes are listed in the [changelog](CHANGELOG.md).
 - [Common knowledge](docs/common.md): when everyone knows more than the table has shown
 - [Game length](docs/length.md): how long a game takes, predicted from the pilot's waits, and what a
   shorter timer would change
+- [Miniature Fish](docs/miniature.md): the same rules with fewer cards, small enough to solve, and
+  what each one is worth
 - [Response time](docs/timing.md): which waits are public, and what timing can and cannot show
 - [Whole sets](docs/wholeset.md): the chance a model gives to all six cards of a set, and how
   calls are scored

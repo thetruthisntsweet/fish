@@ -137,7 +137,8 @@ was *essentially* solved, not exactly [4].
 - **It is also a harder kind of game.** Hold'em is two players; Fish is two teams whose members cannot
   confer ([framing.md](framing.md) §2), so methods for two players do not carry over directly.
 
-So any exact answer about signalling has to come from a much smaller Fish, which is what goal GT2 proposes.
+So any exact answer about signalling has to come from a much smaller Fish, which is what goal GT2 did
+([miniature.md](miniature.md)).
 The same bounds say how small. For four seats in two teams of two, with two sets of four cards (2,520 deals):
 
 | Asks before the game stops | Public histories | Information sets |
