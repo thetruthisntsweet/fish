@@ -2467,7 +2467,8 @@ docs/timing.md has the definitions and proofs.
    who is playing. B3-no-time gets the same data, tuning budget, stopping rule and seeds as B3.
 4. **The shuffled control** is reported beside H1d: the trained B3 is scored again with each player's
    waits shuffled among their own events of the same kind in the same game. If its loss does not
-   rise, the gain is only pace. If it rises, that shows nothing by itself.
+   rise, that fits a gain from pace alone, without proving it. If it rises, that shows nothing by
+   itself. (Reworded 25 December 2026: it first said "the gain is only pace".)
 5. **H2d scores every card** hidden from the observer both before and after the action, on whether
    the actor holds it, in log loss. Scoring only the cards the actor holds would reward a model that
    leans towards the actor. It covers actions with one known actor: asks, calls and the caller's own
@@ -2668,7 +2669,7 @@ tree from its average branching, as for chess (it hides that the true size is no
 **D171 · 2026-12-25 · "Public view", not "common knowledge" (EL1).**
 docs/common.md has the theorem, its proof, two legal games and the counts.
 1. **The public view is the deals that fit what the table has seen.** It is not called common knowledge, because in
-   rare positions everyone commonly knows more than it says.
+   some positions everyone commonly knows more than it says.
 2. **When they differ.** With only the seats each card may be with and the hand sizes, exactly when the cards in
    doubt form one ring round all six seats. "Held at least one of these" facts can also split the deals in other
    ways, or keep a ring whole. If any seat has no card in doubt the two are the same.
@@ -2686,8 +2687,8 @@ docs/miniature.md has the games, the solver, its proof, every value and the chec
    play (TMECor), not a team-maxmin equilibrium as the goal first said. Two sets of four cards, the goal's own
    example, is out of reach.
 2. **Certain misses.** Banning them costs a team something in two versions of one miniature, 1/60 and 1/10.
-   Hiding which card was asked for costs nothing there, so they are worth something as a safe way to pass the
-   turn, not for what they say.
+   Hiding which card was asked for costs nothing there, so the card they name is not what they are worth. What is
+   left is passing the turn, and whatever the choice to pass it shows.
 3. **Messages through ordinary asks.** In real Fish's last set, with four asks, a team that chooses its asks without
    looking at its hand loses half of what the position is worth to it.
 4. **What the paper may say.** "In a miniature with Fish's rules, deliberate signalling can be part of best play",
@@ -2698,5 +2699,25 @@ docs/miniature.md has the games, the solver, its proof, every value and the chec
    act in general. A rule known only to two teammates can tell them more than it shows.
 Nothing D143 froze changes: RQ2's measure, tests and wording stay as registered. Accessed before the decision: no
 games by people or bots. Alternatives: solving for a team-maxmin equilibrium (not a linear program, and it may
-have no single value); reading point 2 as proof that certain misses are signals (the muted game says
-otherwise). Decided by the primary researcher.
+have no single value); reading point 2 as proof that certain misses are signals (the muted game does not
+support it). Decided by the primary researcher.
+Corrected the same day: point 2 first said that certain misses are worth something "not for what they say". A
+muted miss still shows that the asker knew it would miss, and who was asked. No figure changes.
+
+**D173 · 2026-12-25 · H2a's two heads are chosen by the same loss (MMA2, MMA13).**
+D160 makes the policy head and the hand-blind head differ only in seeing the hand, with the same tuning budget and
+stopping rule. D162 then chose B3 by belief and asks together, and the hand-blind head by asks alone. So the
+policy head may not be at its best at asks, and the choice gain could look smaller than it is.
+1. **For the choice gain,** in H2a, its checks, its MDE and the figures beside it, both heads are chosen by
+   validation bits per ask: the configuration and the check at which training stops. Nothing else about their
+   training changes.
+2. **B3 stays as it was** for everything else: beliefs, leakage, H2b, H2c and H2d.
+3. **What it costs.** The configurations tried are the same runs, with two checks kept from each. If the two losses
+   pick different configurations, the one for asks needs its own five final runs and its own cross-fitted ones.
+4. **B3's own choice gain** is reported beside H2a in both test sets, with an interval and no p-value, so that the
+   choice made here is open to view.
+Nothing D143 froze changes: H2a's metric, test, checks and verdict are D160's. Accessed before the decision: no
+human game, and B3 does not exist yet. Alternatives: leaving it, since the uneven choice should make H2a harder to
+support and not easier (true on average, but it hides real effects and is hard to explain); choosing the
+hand-blind head by a joint loss too (its belief part cannot use the hand, so the two sums would not mean the
+same). Raised by an outside reading of the documents. Decided by the primary researcher.

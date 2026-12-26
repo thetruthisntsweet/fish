@@ -87,11 +87,13 @@ The test in §5 is unchanged: it always compared the two models on the same card
 
 Fixed before the placebo is trained. On the placebo's test games, at the positions §3 describes (1,000 games,
 one seat at every sixth event), take the placebo B3's gain over B2 and the perfect model's on the same cards.
+**The mark is the second of those two gains.** The 0.0266 of §3 comes from other games, and only says about how
+large to expect it to be.
 
 | Outcome | Reading |
 |---|---|
 | the placebo does not gain more than the perfect model (one-sided test at 5%, games resampled) | **H1c passes.** "Little" means no more than the rules and random choice explain |
-| it gains more | **H1c fails.** Nothing can honestly beat the perfect model, so something hidden reached B3. The inputs are searched and nothing is reported until it is found |
+| it gains more | **H1c fails.** Nothing can honestly beat the perfect model on average, so it is treated as a leak. The inputs are searched and nothing is reported until the cause is found. A sound model fails by chance at most about 1 time in 20 |
 
 **The share it recovers** (the placebo's gain over the perfect model's) is reported whichever way it goes. It
 says how much of a known, faint signal a B3 of this size and training can learn. If it is under a half, a null

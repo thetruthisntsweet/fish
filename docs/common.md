@@ -4,11 +4,12 @@ The study describes what the table has seen by its **public view**: the deals th
 and choice so far, using nobody's hand. This page asks whether that is also **common knowledge**: what
 everyone knows, everyone knows that everyone knows, and so on without end (EL1, D171).
 
-- **Nearly, but not always.** Everything in the public view is common knowledge. In rare positions something
+- **Not always.** Everything in the public view is common knowledge. In some positions something
   more is common knowledge too, and the public view misses it.
 - **Without "held at least one of these" facts there is one exception**, and a theorem says exactly when: the
   cards in doubt form a ring round all six seats (§2). Those facts allow others (§3).
-- **Legal games can get there** (§4). In 160 bot games none was found (§5).
+- **Legal games can get there** (§4). In 160 bot games none was found, but about
+  60% of the positions were not looked at (§5).
 - **No result changes.** B1, B2, B3 and RQ1 use what one seat knows, and RQ2 measures against the public view by
   definition. The paper says "public view" and not "common knowledge".
 

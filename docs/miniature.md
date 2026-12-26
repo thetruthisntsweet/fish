@@ -5,9 +5,9 @@ to solve ([size.md](size.md) §6), so the question is asked of a **miniature**: 
 seats, sets and cards. Anything found there is true of the miniature. It says nothing certain about Fish.
 
 **The short answer.** In most of the miniatures, best play never needs a question that is sure to miss. In two
-versions of the largest it does, and only as a safe way to pass the turn: hiding which card was asked for costs
-nothing (§5). Best play does send messages in one of them, real Fish's last set, but through ordinary asks
-(§6).
+versions of the largest it does. Which card it asks for does not matter there: hiding that costs nothing (§5).
+What is left is the passing of the turn, and whatever the choice to pass it shows. Best play does send messages
+in one miniature, real Fish's last set, through ordinary asks (§6).
 
 ## 1. The rules
 
@@ -151,15 +151,20 @@ the solution found:
 
 How each result is read was fixed before any of it was computed:
 
-- **The value falls without certain misses, and muting them costs nothing.** So what they say is not needed.
-  Their worth is in passing the turn, or in the choice to pass it. A player on turn has to ask or call. A real
-  ask can hand over information. A certain miss hands over the turn and shows little.
+- **The value falls without certain misses, and muting them costs nothing.** So the card they name is not needed.
+  Their worth is in passing the turn, or in the choice to pass it. A player on turn has to ask or call, and a
+  real ask can show more than a certain miss does.
+- **This does not show that they say nothing.** A muted miss still shows that the asker knew it would miss, which
+  may have been its secret, and who was asked. In E with three asks a blind team (§6) also loses nothing, so
+  there no ask has to be chosen by looking at the hand, except as the rules require. That was not checked with
+  four asks.
 - **The guess was wrong.** It said certain misses would matter only where anyone may call. They mattered only
   where the turn player alone may. That is weak evidence about who may call, since E with anyone calling was not
   solved at four asks, where the larger cost appears.
 
-**How often.** Best play can always do without certain misses, except in E with three asks. There the second team
-must make at least 0.6 a game against a first team that plays best and works against it. In many of the games
+**How often.** Best play can always do without certain misses, except in the two rows above where the ban costs
+something. In E with three asks the second team must make at least 0.6 a game against a first team that plays
+best and works against it. The number was not worked out for the other row. In many of the games
 best play *may* make some, up to 1.6 a game for the second team in D with four asks, at no gain or loss. So **a
 certain miss is not by itself a sign of a message**, or of a mistake.
 

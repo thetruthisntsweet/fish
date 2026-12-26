@@ -149,11 +149,12 @@ whole bit.
 is deliberate. B3 is not told who the players are, but it can learn their pace within a game.
 
 **A control, readable one way.** Give the trained B3 the same game with each player's waits shuffled
-among their own events of the same kind. If its loss does not rise, it was using only each player's
-overall pace, which wait came when did not matter, and the gain is no evidence that waits follow the
-cards. If its loss does rise, that proves nothing by itself. A player's speed can depend on how hard
-each decision looks, which is public, and then shuffling hides who they are as well (`test_timing.py`
-has such a case, with waits that say nothing about the cards).
+among their own events of the same kind. If its loss does not rise, which wait came when did not
+matter to it. That fits a gain from each player's overall pace, without proving that pace is the
+reason, and the gain is then no evidence that waits follow the cards. If its loss does rise, that
+proves nothing by itself. A player's speed can depend on how hard each decision looks, which is
+public, and then shuffling hides who they are as well (`test_timing.py` has such a case, with waits
+that say nothing about the cards).
 
 ## 8. What H2d shows
 

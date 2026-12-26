@@ -1,7 +1,7 @@
 # The analysis configuration
 
 Everything about B3 and its scoring that could be tuned to flatter a result, fixed before any test set
-is opened (MMA13, D162). Rows marked **open** depend on B3 and are filled in by T5.5 from training and
+is opened (MMA13, D162, D173). Rows marked **open** depend on B3 and are filled in by T5.5 from training and
 validation games only. The page is signed off before T6.4, when no row is open (§8).
 
 The confirmatory tests, the margin formula and the splits are registered elsewhere (Research Questions
@@ -44,8 +44,12 @@ The confirmatory tests, the margin formula and the splits are registered elsewhe
 - **Each model takes its own best**, by validation loss. For B3 and B3-no-time that is bits per card of
   belief plus bits per ask of the policy head; for the hand-blind head, bits per ask. The placebo takes
   B3's.
+- **For the choice gain, the policy head is chosen as the hand-blind head is** (D173): by bits per ask alone,
+  among the same runs, for the configuration and the check kept. This model is used for H2a, its checks, its
+  MDE and the figures beside it, and for nothing else.
 - **Stopping rule, the same for all:** stop when that loss has not improved for a set number of checks
-  (**open**), and keep the best check.
+  (**open**), and keep the best check. A B3 run goes on until both its losses have stopped, and keeps the best
+  check of each.
 - **Every configuration tried is reported**, with its validation loss.
 
 ## 4. Seeds
@@ -76,7 +80,7 @@ The confirmatory tests, the margin formula and the splits are registered elsewhe
   primary; B3 scaled to the hand sizes is reported beside it, with the bits it spares (D163).
 - **Whole sets** are scored at each call, as [wholeset.md](wholeset.md) §5 says (D163).
 - **Asks for H2a.** Every ask in the set, those with one legal choice included. The two heads'
-  probabilities are over asks only.
+  probabilities are over asks only. B3's own choice gain is reported beside it (D173).
 - **Missing answers.** A model that gives no number, or one that is not a probability, stops the analysis
   until the fault is found. No card or ask is dropped (D143).
 - **Scoring runs on the CPU**, from saved weights (D17).
