@@ -1,0 +1,185 @@
+{
+  "A": [
+    {
+      "histories": 1,
+      "states": 24,
+      "turns": 4,
+      "windows": 16,
+      "asks": 24
+    },
+    {
+      "histories": 16,
+      "states": 144,
+      "turns": 48,
+      "windows": 192,
+      "asks": 192
+    },
+    {
+      "histories": 168,
+      "states": 672,
+      "turns": 336,
+      "windows": 1400,
+      "asks": 1536
+    },
+    {
+      "histories": 1216,
+      "states": 2976,
+      "turns": 1872,
+      "windows": 7848,
+      "asks": 8232
+    },
+    {
+      "histories": 7088,
+      "states": 12768,
+      "turns": 9120,
+      "windows": 38800,
+      "asks": 39768
+    },
+    {
+      "histories": 35704,
+      "states": 53376,
+      "turns": 41208,
+      "windows": 176616,
+      "asks": 178536
+    },
+    {
+      "histories": 165504,
+      "states": 219360,
+      "turns": 177936,
+      "windows": 767336,
+      "asks": 771048
+    },
+    {
+      "histories": 730264,
+      "states": 892800,
+      "turns": 750072,
+      "windows": 3242448,
+      "asks": 3246864
+    }
+  ],
+  "B": [
+    {
+      "histories": 1,
+      "states": 24,
+      "turns": 4,
+      "windows": 16,
+      "asks": 8
+    },
+    {
+      "histories": 16,
+      "states": 48,
+      "turns": 24,
+      "windows": 120,
+      "asks": 32
+    },
+    {
+      "histories": 48,
+      "states": 64,
+      "turns": 48,
+      "windows": 224,
+      "asks": 64
+    },
+    {
+      "histories": 80,
+      "states": 96,
+      "turns": 80,
+      "windows": 352,
+      "asks": 128
+    },
+    {
+      "histories": 144,
+      "states": 160,
+      "turns": 144,
+      "windows": 608,
+      "asks": 256
+    },
+    {
+      "histories": 272,
+      "states": 288,
+      "turns": 272,
+      "windows": 1120,
+      "asks": 512
+    },
+    {
+      "histories": 528,
+      "states": 544,
+      "turns": 528,
+      "windows": 2144,
+      "asks": 1024
+    },
+    {
+      "histories": 1040,
+      "states": 1056,
+      "turns": 1040,
+      "windows": 4192,
+      "asks": 2048
+    },
+    {
+      "histories": 2064,
+      "states": 2080,
+      "turns": 2064,
+      "windows": 8288,
+      "asks": 4096
+    }
+  ],
+  "C": [
+    {
+      "histories": 1,
+      "states": 2520,
+      "turns": 28,
+      "windows": 112,
+      "asks": 240
+    },
+    {
+      "histories": 32,
+      "states": 21600,
+      "turns": 576,
+      "windows": 2496,
+      "asks": 4896
+    },
+    {
+      "histories": 944,
+      "states": 182592,
+      "turns": 10896,
+      "windows": 49984,
+      "asks": 89280
+    },
+    {
+      "histories": 23600,
+      "states": 1532160,
+      "turns": 192000,
+      "windows": 806576,
+      "asks": 1571136
+    }
+  ],
+  "D": [
+    {
+      "histories": 1,
+      "states": 720,
+      "turns": 6,
+      "windows": 36,
+      "asks": 90
+    },
+    {
+      "histories": 36,
+      "states": 10800,
+      "turns": 180,
+      "windows": 1080,
+      "asks": 2070
+    },
+    {
+      "histories": 990,
+      "states": 146880,
+      "turns": 4230,
+      "windows": 25506,
+      "asks": 45990
+    },
+    {
+      "histories": 24210,
+      "states": 1969920,
+      "turns": 90090,
+      "windows": 553050,
+      "asks": 982530
+    }
+  ]
+}

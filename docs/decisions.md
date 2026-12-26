@@ -2679,3 +2679,24 @@ docs/common.md has the theorem, its proof, two legal games and the counts.
 Nothing D143 froze changes. Accessed before the decision: bot games only. Alternatives: using the two words as
 if they meant the same (false in the positions above); measuring leakage against common knowledge (it would
 change RQ2's metric for a case not seen in play). Decided by the primary researcher.
+
+**D172 · 2026-12-25 · What the miniatures say about signalling (GT2).**
+docs/miniature.md has the games, the solver, its proof, every value and the checks.
+1. **What was solved.** Four miniatures of Fish, exactly, for teams that agree a lottery over joint plans before
+   play (TMECor), not a team-maxmin equilibrium as the goal first said. Two sets of four cards, the goal's own
+   example, is out of reach.
+2. **Certain misses.** Banning them costs a team something in two versions of one miniature, 1/60 and 1/10.
+   Hiding which card was asked for costs nothing there, so they are worth something as a safe way to pass the
+   turn, not for what they say.
+3. **Messages through ordinary asks.** In real Fish's last set, with four asks, a team that chooses its asks without
+   looking at its hand loses half of what the position is worth to it.
+4. **What the paper may say.** "In a miniature with Fish's rules, deliberate signalling can be part of best play",
+   from point 3 and not from certain misses. A certain miss is not by itself evidence of a message or a mistake.
+   It may not say "in Fish", or that teams without an agreement would play so. Point 3 is reported as found, not
+   predicted.
+5. **A limit on RQ2 to state beside it.** The leakage score measures what an observer learns who knows how players
+   act in general. A rule known only to two teammates can tell them more than it shows.
+Nothing D143 froze changes: RQ2's measure, tests and wording stay as registered. Accessed before the decision: no
+games by people or bots. Alternatives: solving for a team-maxmin equilibrium (not a linear program, and it may
+have no single value); reading point 2 as proof that certain misses are signals (the muted game says
+otherwise). Decided by the primary researcher.
