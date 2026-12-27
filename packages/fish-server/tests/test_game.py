@@ -8,6 +8,7 @@ import dataclasses
 import uuid
 from collections.abc import Sequence
 
+import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
@@ -380,6 +381,29 @@ def test_r8_8_a_bot_that_can_prove_a_call_presses_after_its_wait_and_makes_it() 
         game.wake(due)
     (call,) = [r for e in game.table.entries for r in e.records if isinstance(r, CallEvent)]
     assert (call.caller, call.set_id, call.correct) == (seat, 0, True)
+
+
+def test_r9_a_bot_decides_whether_to_press_as_it_takes_a_seat(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A player who holds only whole sets has no ask (R.3.2). When a bot takes over their turn, no
+    event comes to prompt it and no timer runs on it, so if it did not decide to press at once the
+    game would stop for good. Found while LG9's runs were checked. Here a press comes well before
+    the bot's ask would."""
+    monkeypatch.setattr("fish_server.game.would_call", lambda *_: 0)
+    quick = DelayTable("quick-press-v1", {
+        kind: (1_000 if kind == "press" else 9_000_000,) * 101
+        for kind in ("turn", "press", "assign", "choice")
+    })  # fmt: skip
+    game = Game(uuid.uuid4(), 1, [uuid.uuid4() for _ in SEATS], quick)
+    for seat in SEATS:
+        game.handle(Connected(seat), 0)
+    seat = current(game)
+    game.wake(TURN_US)
+    assert seat not in game.table.people
+    assert game.table.entries == []
+    game.wake(TURN_US + 1_000)
+    assert [e.action for e in game.table.entries] == [OpenWindow(), Declare(seat, 0)]
 
 
 def test_r8_8_a_bot_does_not_declare_in_a_window_someone_else_opened() -> None:

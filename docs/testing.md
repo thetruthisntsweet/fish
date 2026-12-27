@@ -231,9 +231,13 @@ could have shown the same game. `scripts/common.py` counts such positions in bot
 
 **LG1.** `test_r_check.py` holds the confirmatory tests' variance and degrees of freedom to the answers of
 dfadjust, an R package by one of the method's authors, one clustering at a time. It holds the whole two-way test,
-each way it can stop included, to a second program in R written from the page and not from the Python, and the p-values, Holm's correction and
-every verdict to a third
+each way it can stop included, to a second program in R written from the page and not from the Python, and the
+p-values, Holm's correction and every verdict to a third
 ([r-check.md](r-check.md), [languages/r](../languages/r/README.md)).
+
+**LG9.** The order of events at a table is checked outside the test suite, since it needs Java: a model in TLA+, tried
+in every order, and `scripts/server_runs.py`, whose random games on the real server the model has to allow
+([server-model.md](server-model.md), [languages/tla](../languages/tla/README.md)).
 
 **GT2.** `test_mini.py` plays Fish for any number of seats and cards beside the real engine, through whole
 random games and through the last set at 4–4, and compares the sizes of the miniatures with every game listed
