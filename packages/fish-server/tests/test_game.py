@@ -68,7 +68,23 @@ def test_connecting_shows_the_seat_its_update() -> None:
     game = Game(uuid.uuid4(), 1, [uuid.uuid4() for _ in SEATS])
     outs = game.handle(Connected(2), 0)
     assert list(sends(outs, Update)) == [2]
-    assert game.handle(Connected(2), 1) == []  # already connected
+
+
+def test_a_newer_connection_is_shown_the_game_at_once() -> None:
+    """D175: a second tab, or a phone back on another network before the server has noticed
+    that its old connection died. It used to be sent nothing until something changed."""
+    game = new_game()
+    seat = current(game)
+    log, first = list(game.table.log), game.table.turn_deadline()
+    game.wake(0)  # the first pings
+    outs = game.handle(Connected(seat), 3 * SECOND_US)
+    shown = sends(outs, Update)
+    assert list(shown) == [seat]  # and nobody else hears of it
+    assert shown[seat].actions
+    assert shown[seat].timers[0].ms_left == 57_000  # still the same turn
+    assert game.table.turn_deadline() == first
+    assert game.table.log == log  # it was never away
+    assert list(sends(game.wake(3 * SECOND_US), Ping)).count(seat) == 1  # timed afresh
 
 
 def test_every_connected_person_is_sent_every_change() -> None:
@@ -234,6 +250,39 @@ def test_r8_4_a_handover_releases_its_person_and_a_bot_plays_on() -> None:
         {"type": "bot_delay", "after": events, "at_us": due, "seat": seat, "delay_us": wait,
          "dropped": False}
     ]  # fmt: skip
+
+
+def test_r8_4_an_input_handled_after_a_bot_took_the_seat_is_dropped() -> None:
+    """D175: it waited in the game's queue while its sender's time ran out. The bot has the seat
+    from the deadline, so the input is neither played nor recorded as the bot's."""
+    for late in (0, 1, 40_000):
+        for make in (
+            lambda game, seat: Acted(seat, encode(game.table.actions(seat)[0])),
+            lambda game, seat: Pressed(seat, 0, None),
+            lambda game, seat: Malformed(seat, "?"),
+        ):
+            game = new_game()
+            seat = current(game)
+            event = make(game, seat)
+            outs = game.handle(event, TURN_US + late)
+            assert game.table.entries == []
+            assert Release(seat) in outs
+            assert sends(outs, Rejected) == {}
+            assert [row["type"] for row in game.table.log if row["type"] != "connection"] == [
+                "handover"
+            ]
+            now = TURN_US + late  # the bot then plays its own move
+            while not game.table.entries:
+                due = game.next_wake()
+                assert due is not None
+                now = max(now, due)
+                game.wake(now)
+            assert game.table.entries[0].received_us >= TURN_US + late + UNIFORM_MIN_US
+    game = new_game()  # an instant earlier it counts
+    seat = current(game)
+    game.handle(Acted(seat, encode(game.table.actions(seat)[0])), TURN_US - 1)
+    assert len(game.table.entries) == 1
+    assert seat in game.table.people
 
 
 def test_r8_4_a_person_who_stays_away_is_released() -> None:

@@ -132,7 +132,10 @@ outcome itself (D23):
   having kept running while they were away. One who comes back later, or after their game
   ended without them, is told once ("A bot took over your seat while you were away…", "Your
   game ended while you were away.") and shown the lobby. Opening Fish in a second tab moves
-  the game there and closes the first.
+  the game there, shows it at once, and closes the first. The same goes for a person who is back before the
+  server has noticed that they were gone (D175).
+- **Too late** (R.8.4). An input handled after its sender's seat went to a bot is dropped. Due timers fire
+  first, so a move that waited in the queue past the deadline is not played as the bot's (D175).
 - **Bots press Call** (R.8.8). After every event, and when it takes a seat, each bot decides
   whether to press: B1 presses for a call it can prove. Once its wait has passed it presses,
   if no window, assignment, choice or run-out is in progress; otherwise the decision is
@@ -256,3 +259,6 @@ against a stand-in server); and `test_browser.py`, which `pytest -m browser` run
 client is built: the real server and database, driven in Chromium at phone width. The key
 points fit on the first screen in both texts, and one person accepts, signs in by the emailed
 link, rereads the text, withdraws and signs out, with the database checked at each step.
+
+For D175, `test_ws.py` opens a second tab on the player's own turn, and `test_game.py` sends moves that are
+handled just after the deadline.
