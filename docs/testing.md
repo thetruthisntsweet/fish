@@ -229,6 +229,12 @@ position of three and four seats. It also replays two legal games whose deals sp
 could have shown the same game. `scripts/common.py` counts such positions in bot games
 ([common.md](common.md)).
 
+**LG1.** `test_r_check.py` holds the confirmatory tests' variance and degrees of freedom to the answers of
+dfadjust, an R package by one of the method's authors, one clustering at a time. It holds the whole two-way test,
+each way it can stop included, to a second program in R written from the page and not from the Python, and the p-values, Holm's correction and
+every verdict to a third
+([r-check.md](r-check.md), [languages/r](../languages/r/README.md)).
+
 **GT2.** `test_mini.py` plays Fish for any number of seats and cards beside the real engine, through whole
 random games and through the last set at 4–4, and compares the sizes of the miniatures with every game listed
 whole ([miniature.md](miniature.md)). `test_teams.py` checks the exact solver for two teams against Kuhn poker, games

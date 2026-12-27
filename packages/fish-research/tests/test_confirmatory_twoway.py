@@ -149,6 +149,62 @@ def test_faults_raise(bad: dict[str, object]) -> None:
         Observations.of(**args)  # type: ignore[arg-type]
 
 
+def uneven(seed: int, games: int = 20) -> dict[str, list[float]]:
+    """Asks and bits for six of eleven people in each game, every denominator positive."""
+    rng = np.random.default_rng(seed)
+    out: dict[str, list[float]] = {"y": [], "d": [], "games": [], "players": []}
+    for g in range(games):
+        for p in rng.choice(11, size=6, replace=False):
+            d = float(rng.integers(1, 20))
+            out["y"].append(0.02 * d + float(rng.normal()) * d**0.5)
+            out["d"].append(d)
+            out["games"].append(g)
+            out["players"].append(int(p))
+    return out
+
+
+@pytest.mark.parametrize("test", [one_sided, two_sided])
+def test_a_seat_that_counts_nothing_changes_nothing(test) -> None:  # type: ignore[no-untyped-def]
+    """D174: a player who made no ask in a game is 0 over 0 for H2a. One such row used to make
+    the whole test not testable."""
+    data = uneven(1)
+    level = [(g, 0.1 * g, 5.0) for g in range(0, 20, 4)]
+    options = {"variance": "CR2", "dof": "imbens-kolesar"}
+    want = test(Observations.of(**data, game_level=level), "t", **options)  # type: ignore[arg-type]
+    assert want.testable
+    # In a game with others, by someone who plays elsewhere; by someone who does nothing in any
+    # game; in a game where nobody else counts either; and a game-level row of nothing.
+    more = {
+        "y": [0.0, *data["y"], 0.0, 0.0],
+        "d": [0.0, *data["d"], 0.0, 0.0],
+        "games": [3, *data["games"], 5, 99],
+        "players": [data["players"][0], *data["players"], 77, 1],
+    }
+    got = test(
+        Observations.of(**more, game_level=[*level, (1, 0.0, 0.0), (98, 0.0, 0.0)]),  # type: ignore[arg-type]
+        "t",
+        **options,
+    )
+    for name in ("estimate", "se", "p", "df", "interval95", "interval90"):
+        assert getattr(got, name) == pytest.approx(getattr(want, name), rel=1e-12)
+    assert (got.testable, got.players, got.games) == (True, want.players, want.games)
+
+
+def test_a_game_level_total_over_nothing_is_kept() -> None:
+    """A game's own row can have gain and no share left for it. It still counts for the total."""
+    data = uneven(2)
+    obs = Observations.of(**data, game_level=[(4, 0.7, 0.0)])  # type: ignore[arg-type]
+    assert obs.total == pytest.approx(sum(data["y"]) + 0.7)
+    assert one_sided(obs, "t", variance="CR2", dof="imbens-kolesar").testable
+
+
+def test_nothing_but_empty_rows_is_a_zero_denominator() -> None:
+    result = one_sided(Observations.of([0.0, 0.0], [0.0, 0.0], [0, 1], [0, 1]))
+    assert (result.testable, result.p) == (False, 1.0)
+    assert result.reason is not None
+    assert "denominator is zero" in result.reason
+
+
 def test_the_one_sided_test_holds_its_level_under_the_null() -> None:
     """Independent observations with mean zero: the rejection rate at 0.05 over 2,000 data
     sets is within 0.02 of 0.05 (Monte Carlo SE about 0.005)."""

@@ -10,6 +10,11 @@ Players and games are named by any ids (pseudonyms, seeds) and numbered here in 
 appearance. Only clusters with observations are counted: a player or game with none does not
 exist for the analysis (D143).
 
+**A row with total 0 and denominator 0 is not an observation** (D174): it is, say, a player who
+made no ask in a game. ``Observations.of`` leaves such rows out, so a player or game with nothing
+else does not count either. Left in, its seat would have no share of the denominator, no CR2
+factor, and the whole test would come out as not testable.
+
 ``Observations.of`` refuses a fault rather than analyse it (D143: software or data faults stop
 the analysis): lengths that disagree, a value that is not finite, a game with two game-level
 observations. It does not judge whether the data can be tested; ``twoway`` does that.
@@ -74,16 +79,23 @@ class Observations:
         game_level: Sequence[tuple[Hashable, float, float]] = (),
     ) -> Observations:
         """Player observations ``y``, ``d``, ``games``, ``players`` (one entry each), and
-        game-level observations as (game, total, denominator), at most one per game."""
+        game-level observations as (game, total, denominator), at most one per game. Rows of 0
+        over 0 are left out (D174)."""
         y_, d_ = _floats(y, "y"), _floats(d, "d")
         if not len(y_) == len(d_) == len(games) == len(players):
             raise ObservationsError("y, d, games and players must have the same length")
-        game_numbers: dict[Hashable, int] = {}
-        game = _numbered(games, game_numbers)
-        player = _numbered(players, {})
         level_games = [g for g, _, _ in game_level]
         if len(set(level_games)) != len(level_games):
             raise ObservationsError("a game has at most one game-level observation")
+        # Rows that count nothing are not observations (D174).
+        kept = [i for i, (v, w) in enumerate(zip(y_, d_, strict=True)) if v != 0 or w != 0]
+        y_, d_ = y_[kept], d_[kept]
+        games, players = [games[i] for i in kept], [players[i] for i in kept]
+        game_level = [row for row in game_level if row[1] != 0 or row[2] != 0]
+        level_games = [g for g, _, _ in game_level]
+        game_numbers: dict[Hashable, int] = {}
+        game = _numbered(games, game_numbers)
+        player = _numbered(players, {})
         return cls(
             y=y_,
             d=d_,
