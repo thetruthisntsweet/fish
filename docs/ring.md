@@ -106,7 +106,8 @@ positions; the two then disagreed at 98.
 
 **What this can and cannot catch.** Both answers start from the same list of facts, so a mistake in
 solving would show, and a fact misread from the game would not. Playing deals forward in the rules engine
-covers that (deduction.md, "Why it is exact"). The flow stays: it is faster, about 1 ms or less against
+covers that (deduction.md, "Why it is exact"), and since then so does a page of rules that starts from the events
+([rules-page.md](rules-page.md)). The flow stays: it is faster, about 1 ms or less against
 1 to 1.5 ms for a seat's view and 10 to 16 ms for the public view.
 
 ## 6. What it costs

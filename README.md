@@ -119,6 +119,8 @@ corpus. Changes are listed in the [changelog](CHANGELOG.md).
   by search
 - [A4](docs/ring.md): the count of the deals as one coefficient of a polynomial, and Layer 1 checked
   without its solver
+- [Where each card can be, as rules](docs/rules-page.md): Layer 1 said again in a page of Clingo, and compared at
+  12,000 positions
 - [Size](docs/size.md): how big Fish is beside poker, bridge and Hanabi, and why solving it needs a
   miniature
 - [Leakage](docs/leakage.md): what RQ2's leakage score measures, proved, and what it cannot show

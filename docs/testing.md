@@ -235,6 +235,9 @@ each way it can stop included, to a second program in R written from the page an
 p-values, Holm's correction and every verdict to a third
 ([r-check.md](r-check.md), [languages/r](../languages/r/README.md)).
 
+**LG2.** `test_rules_page.py` holds Layer 1's seats and Layer 2's counts to the answers of a page of rules in Clingo at
+47 positions of bot games ([rules-page.md](rules-page.md), [languages/asp](../languages/asp/README.md)).
+
 **LG9.** The order of events at a table is checked outside the test suite, since it needs Java: a model in TLA+, tried
 in every order, and `scripts/server_runs.py`, whose random games on the real server the model has to allow
 ([server-model.md](server-model.md), [languages/tla](../languages/tla/README.md)).
