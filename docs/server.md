@@ -262,3 +262,8 @@ link, rereads the text, withdraws and signs out, with the database checked at ea
 
 For D175, `test_ws.py` opens a second tab on the player's own turn, and `test_game.py` sends moves that are
 handled just after the deadline.
+
+**Every order of events** (LG9). A model of one table in TLA+ was tried in full: no order of presses, moves, votes,
+connections and timers breaks a rule of §4 or leaves a player stuck, for up to four seats with messages and all six
+without. The real server's steps in 2,000 random games are all steps of that model ([server-model.md](server-model.md),
+which also says what to do after a change to the server).
