@@ -131,6 +131,8 @@ invented. The tests check both, for every seat, the public view and random memor
   of 3,000 B0 games (`docs/testing.md`).
 - **Solved another way.** The same facts solved with no flow, by B2's method with true and false for the
   numbers, name the same seats at all 319,032 positions of 160 bot games ([ring.md](ring.md) §5).
+- **Said another way.** A page of rules in Clingo, given the events and none of these facts, names the same seats at
+  12,000 positions ([rules-page.md](rules-page.md)). `test_rules_page.py` keeps 47 of its answers.
 
 Before it was trusted, the exactness test was run against four deliberately broken
 versions: dropping "the asker did not hold the card", dropping "a failed ask means the target
