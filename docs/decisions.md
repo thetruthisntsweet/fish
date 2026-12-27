@@ -2721,3 +2721,16 @@ human game, and B3 does not exist yet. Alternatives: leaving it, since the uneve
 support and not easier (true on average, but it hides real effects and is hard to explain); choosing the
 hand-blind head by a joint loss too (its belief part cannot use the hand, so the two sums would not mean the
 same). Raised by an outside reading of the documents. Decided by the primary researcher.
+
+**D174 · 2026-12-26 · A row of 0 over 0 is not an observation (LG1).**
+Writing the confirmatory procedure out (docs/confirmatory.md) showed that one row with total 0 and denominator 0,
+such as a player who made no ask in a game, made a whole test "not testable" with p = 1. Its seat has no share of
+the denominator, so CR2 has no factor for it. Such rows are now left out before the test, in every confirmatory
+analysis. A player or game with nothing else does not count, as D143 already says of clusters with no
+observations. A row with a total and no denominator is treated as before.
+Ground under D143: an implementation problem that prevents the approved procedure from running. No result changes
+for a table without such rows, and SS1's simulations had none. Accessed before the decision: bot games only, to
+count how often a seat never asks (18 of 300 games between random players, none of 300 between full-memory
+B1s). Alternatives: leaving it to T6.6 to write the tables without such rows (one slip there would void a main
+result without an error); giving such a seat a factor of 1 (the same numbers, but the player and game would
+still be counted). Amends D143. Agreed with Dr. Hany on 26 December 2026.

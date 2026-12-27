@@ -128,3 +128,17 @@ def test_h2as_checks_reach_the_verdict(corpus_sets) -> None:
     report = analyse(family, seed=1, h2a_checks=checks, resamples=200)  # type: ignore[arg-type]
     assert report.decisions["H2a"].verdict == "not interpretable"
     assert report.h2a_checks is checks
+
+
+def test_one_player_who_never_asked_does_not_void_h2a(corpus_sets) -> None:
+    """D174, through the whole procedure: the test, Holm, the verdict and the bootstrap."""
+    cohort, _ = corpus_sets
+    games, players = cohort.obs_game.tolist(), cohort.obs_player.tolist()
+    leak, asks = cohort.obs_leak.tolist(), cohort.obs_actions.tolist()
+    family = _family(cohort, 0.0)
+    empty = Observations.of([*leak, 0.0], [*asks, 0.0], [*games, games[0]], [*players, "new"])
+    options = {"seed": 3, "resamples": 500, "h2a_checks": None}
+    want = analyse(family, **options)  # type: ignore[arg-type]
+    got = analyse(family | {"H2a": empty}, **options)  # type: ignore[arg-type]
+    assert want.decisions["H2a"].result.testable
+    assert repr(got) == repr(want)
