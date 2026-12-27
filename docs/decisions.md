@@ -2734,3 +2734,22 @@ count how often a seat never asks (18 of 300 games between random players, none 
 B1s). Alternatives: leaving it to T6.6 to write the tables without such rows (one slip there would void a main
 result without an error); giving such a seat a factor of 1 (the same numbers, but the player and game would
 still be counted). Amends D143. Agreed with Dr. Hany on 26 December 2026.
+
+**D175 · 2026-12-27 · Two faults in the live game server, found while planning LG9.**
+Both have been there since the site opened. Neither breaks a recorded game's replay.
+1. **A newer connection was shown nothing.** A person who opened Fish again while the server still counted their
+   older connection as open was sent only pings until something changed at the table. On their own turn nothing
+   does, so after 60 seconds a bot took the seat (R.8.4). Tried over real sockets. A second tab does it, and so
+   would a phone back on another network before the server noticed. **Now** the newer connection is sent the game
+   at once. No row is added to the log, since the person was never away. Refreshing the page always worked.
+2. **A late move was played as the bot's.** An input that waited in the game's queue while its sender's time ran
+   out was applied after the bot had taken the seat, and the record gives it to the bot. The gap is a few
+   milliseconds. **Now** due timers fire first, and an input from a seat a bot holds is dropped, as one that
+   arrives a moment later already was.
+Ground under D125: during collection game code changes only to fix a fault, recorded with the first game it affects.
+That is the first game started after the deploy, which its `server_commit` shows. Rules, timers, bots, messages
+and formats are unchanged. The games so far stay as they are: `scripts/seat_faults.py` counts what these can have
+done, without reading any play. Alternatives: writing a disconnect and a reconnect for a newer connection (people
+who opened a tab would look as if they had dropped out); giving a late move to the person (R.8.4 replaces a
+player who does not act in time); waiting for the end of collection (fault 1 takes seats from people who are there).
+Decided by the primary researcher; Dr. Hany is told.

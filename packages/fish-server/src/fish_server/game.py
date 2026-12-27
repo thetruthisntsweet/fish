@@ -8,6 +8,10 @@ it on the real one and does the sending and the writing.
 
 - After every change at the table, every connected person is sent their seat's update; a
   rejected input is answered with ``rejected`` and an update (R.8.3, R.8.7).
+- A person who opens a newer connection while the older still counts as open is sent their
+  seat's update on it at once (D175).
+- An input handled once a bot holds its sender's seat is dropped: a timer due by then goes
+  first, and the person has been replaced (R.8.4; D175).
 - Every connected person is pinged when they connect and every 5 seconds after; the round
   trip is recorded (R.8.7).
 - A seat a bot holds is played by B1 (``b1-v1``) remembering the latest 8 events (T3.5;
@@ -200,7 +204,10 @@ class Game:
         version, show = len(table.entries), set[Seat]()
         connected = {seat for seat in SEATS if table.connected(seat)}
         result = None
+        table.advance(now)  # first: a timer due by now may hand the sender's seat to a bot
         match event:
+            case Pressed(seat) | Acted(seat) | Malformed(seat) if seat not in table.people:
+                pass  # too late (R.8.4): the seat is the bot's, and its person is released
             case Pressed(seat, set_id, seen):
                 result = table.press(seat, set_id, seen, now)
             case Acted(seat, index):
@@ -212,7 +219,9 @@ class Game:
                 if sent is not None:
                     table.round_trip(seat, now - sent, now)
             case Connected(seat):
-                if table.connect(seat, now):
+                # One already connected has opened a newer connection, which has been sent
+                # nothing yet: it is shown the game too, though nothing is recorded (D175).
+                if table.connect(seat, now) or table.connected(seat):
                     self._next_ping[seat] = now
                     show.add(seat)
             case _:  # Disconnected

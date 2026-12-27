@@ -340,6 +340,22 @@ def test_a_player_who_drops_on_their_turn_comes_back_to_it_with_its_timer_runnin
     assert connection_states(app, game_id)[-2:] == ["disconnected", "reconnected"]
 
 
+def test_a_second_tab_shows_the_game_at_once_and_can_play_it(http: TestClient, app: Engine) -> None:
+    """D175: with the first connection still open, the newer one is sent the game where it
+    stands, not only pings until something changes."""
+    sockets, tokens, first = seated(http, app)
+    turn = first[0]["view"]["current"]
+    newer = connect(http, tokens[turn])
+    shown = until(newer, "update")
+    assert shown["view"] == first[turn]["view"]
+    assert shown["actions"] == first[turn]["actions"]
+    assert until(sockets[turn], "error")["message"].startswith("You opened Fish somewhere else")
+    newer.send_json({"type": "act", "index": shown["actions"][0]})
+    assert until(newer, "update")["view"] != shown["view"]
+    (game_id,) = _games(app)
+    assert "disconnected" not in connection_states(app, game_id)
+
+
 def test_a_caller_and_a_voter_who_drop_come_back_to_what_they_must_do(
     http: TestClient, app: Engine
 ) -> None:
