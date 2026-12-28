@@ -248,3 +248,5 @@ Then fix forward instead: a fix merged to main, then a new tag.
 | Sun 13 Dec | Opening night, 8 – 10 pm, watched on fish-production, not played: 34 games started tonight, 31 in the corpus (1 abandoned, 2 still in progress at 10:30); group 2 tables: 5 this week; since 8 Dec: seats handed to a bot 4 (a person dropped out: 3; a turn ran out: 1), a bot held a seat 3 (10% of corpus so far), abandoned 1; signed up so far 142 (group 2 21, 15%); monitors up throughout, no ERROR lines, Metrics normal, Events: no restarts | b1b825f | Sanjeev |
 | Mon 14 Dec | Deployed site-2026.12.14: the collection window (D138) and R.2.5 (D139) | 603384a | Sanjeev |
 | Mon 14 Dec | Checked (§2) | 603384a | Sanjeev |
+| Mon 28 Dec | Deployed `site-2026.12.28`: the two faults of D175. The first game it affects is the first with this commit as its `server_commit` | e1d90e2 | Sanjeev |
+| Mon 28 Dec | Checked (§2) | e1d90e2 | Sanjeev |
