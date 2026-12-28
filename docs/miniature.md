@@ -5,9 +5,10 @@ to solve ([size.md](size.md) §6), so the question is asked of a **miniature**: 
 seats, sets and cards. Anything found there is true of the miniature. It says nothing certain about Fish.
 
 **The short answer.** In most of the miniatures, best play never needs a question that is sure to miss. In two
-versions of the largest it does. Which card it asks for does not matter there: hiding that costs nothing (§5).
-What is left is the passing of the turn, and whatever the choice to pass it shows. Best play does send messages
-in one miniature, real Fish's last set, through ordinary asks (§6).
+versions of the largest it does, and in both only the player whose turn it is may call. Real Fish lets anyone
+call, and wherever that was tried such a question was worth nothing (§5). Where it is needed, which card it asks
+for does not matter: hiding that costs nothing. What is left is the passing of the turn, and whatever the choice
+to pass it shows. Best play does send messages in one miniature, real Fish's last set, through ordinary asks (§6).
 
 ## 1. The rules
 
@@ -88,6 +89,12 @@ each hand a player might hold. In A, B, D and E that is 4 or 6 hands. **In C it 
 keeps one history of each kind, and in A and D treats interchangeable seats the same way. That is what brings
 D to six asks: 6,212 histories, where the table above has 24,210 after only three.
 
+**The two largest games** were too slow for this. They are D with seven asks, and E with four asks where the next
+call decides and anyone may make it (goal LG12). For them the best replies come from a program in Rust, about eight
+times faster on the slowest game before. The proof stays here: Python plays every plan in the two final lotteries
+again, refusing any choice the rules do not allow, and finds the two last best replies itself. On all 333 games
+behind the other tables of §4 and §5 the two programs agree ([languages/rust](../languages/rust/README.md)).
+
 **Where the real rules use votes and seeds**, the miniatures are simpler:
 
 - **Windows.** When anyone may call, the player whose turn it is has the first chance and the teams then
@@ -105,10 +112,10 @@ The value to the team that moves first: its chance of winning less its chance of
 | A | no difference | 1–2: 0 · 3: **1/6** · 4: 0 · 5: **1/6** · 6–8: 0 |
 | B | turn player | 1–2: 0 · 3: **1/3** · 4–10: 0 |
 | B | anyone | 1–2: 0 · 3: **1/3** · 4–7: 0 |
-| D | no difference | 1–3: 0 · 4: **1/90** · 5: 0 · 6: **1/90** |
+| D | no difference | 1–3: 0 · 4: **1/90** · 5: 0 · 6: **1/90** · 7: **−1/120** |
 | E | turn player | 1–3: 0 |
 | E, next call decides | turn player | 1–2: 0 · 3: **1/20** · 4: 0 |
-| E, next call decides | anyone | 1: 0 · 2: **1/10** · 3: **−1/20** |
+| E, next call decides | anyone | 1: 0 · 2: **1/10** · 3: **−1/20** · 4: **−1/30** |
 
 E's are in [misses.json](misses.json) (§5). The bounds and the number of plans behind the others are in
 [miniature.json](miniature.json), from:
@@ -117,13 +124,17 @@ E's are in [misses.json](misses.json) (§5). The bounds and the number of plans 
 uv run python scripts/miniature.py --workers 2 --json docs/miniature.json
 ```
 
+D at seven asks and E at four with anyone calling are in [fast_teams.json](fast_teams.json), from
+`scripts/fast_teams.py`.
+
 - **Moving first is worth something at only a few limits**, where the first team has time to win and
   the second, one ask behind, does not. With one ask more, both have time and it is worth nothing.
 - **In A and B the value has settled at 0** for the last three limits or more. That is not a proof that it
   stays there.
-- **D has not settled.** A limit of seven would be about ten times larger again.
+- **D has not settled.** With seven asks, moving first is a disadvantage for the first time. Eight would be about
+  ten times larger again.
 - **Letting anyone call changes no value in B, and changes E's sign.** With three asks, moving first in E is
-  worth 1/20 when only the turn player may call, and −1/20 when anyone may.
+  worth 1/20 when only the turn player may call, and −1/20 when anyone may. With four it is worth 0 and −1/30.
 
 ## 5. Does best play need a certain miss?
 
@@ -143,11 +154,15 @@ the solution found:
 | B, turn player calls | 1–7 | 0 | 0 |
 | B, anyone calls | 1–4 | 0 | 0 |
 | D | 4–5 | 0 | 0 |
+| D | 7 | 0 | 0, since the ban is |
 | E, turn player calls | 1–2 | 0 | 0 |
 | E, turn player calls | 3 | **1/60** to the second team | 0 |
 | E, next call decides, turn player | 1–3 | 0 | 0 |
 | E, next call decides, turn player | 4 | **1/10** to the second team | 0 |
-| E, next call decides, anyone | 1–3 | 0 | 0 |
+| E, next call decides, anyone | 1–4 | 0 | 0 |
+
+Muting takes away less than the ban does: a team that may make muted misses can always choose to make none. So where
+the ban costs nothing, neither does muting.
 
 How each result is read was fixed before any of it was computed:
 
@@ -159,8 +174,10 @@ How each result is read was fixed before any of it was computed:
   there no ask has to be chosen by looking at the hand, except as the rules require. That was not checked with
   four asks.
 - **The guess was wrong.** It said certain misses would matter only where anyone may call. They mattered only
-  where the turn player alone may. That is weak evidence about who may call, since E with anyone calling was not
-  solved at four asks, where the larger cost appears.
+  where the turn player alone may. The plainest comparison is E at four asks, where the next call decides: the ban
+  costs the second team 1/10 if only the turn player may call, and nothing if anyone may. That game was solved
+  later than the rest (LG12), and what each result would mean was again fixed first. It is still one small game,
+  and says nothing certain about Fish.
 
 **How often.** Best play can always do without certain misses, except in the two rows above where the ban costs
 something. In E with three asks the second team must make at least 0.6 a game against a first team that plays
@@ -176,7 +193,7 @@ These numbers are the slope of the value as a small prize is paid for each certa
 an order, and the player makes the first that its hand allows. Its calls may still depend on its hand. A team
 that loses nothing by being blind has no need to signal with its asks.
 
-- **In A, B and E a blind team loses nothing**, at every limit tried (E at four asks was not).
+- **In A, B and E a blind team loses nothing**, at every limit tried (E at four asks was not, nor D at six or seven).
 - **In D it loses 1/180**: half of the first team's 1/90 at four asks. At five, either team loses by being blind:
   the first 1/180, the second 1/450.
 
@@ -234,6 +251,10 @@ of A, B and D listed whole, to four, six and two asks.
 `test_misses.py` checks the questions: which asks are certain misses, by hand; blind play against every order of
 the asks, in 40 random games; the slope at two sizes of prize; and leakage for policies scored by hand. The
 1/60 also has a second route: the slope of §5 comes from a game with nothing banned, and is above 0 only there.
+
+`scripts/fast_teams.py` checks the Rust of §3 beside this solver, outside the test suite. On 333 solved games and 300
+random ones no best reply differs by more than rounding. Of ten mistakes planted in the Rust, every one was seen, and
+none got a wrong value past the proof ([languages/rust](../languages/rust/README.md)).
 
 ## References
 

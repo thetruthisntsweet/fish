@@ -248,6 +248,10 @@ whole ([miniature.md](miniature.md)). `test_teams.py` checks the exact solver fo
 whose joint plans can all be listed, and values worked out by hand. `test_misses.py` checks what best play
 needs in them: certain misses, asks chosen without looking at the hand, and leakage.
 
+**LG12.** The best replies for the two largest miniatures come from Rust, checked outside the test suite:
+`scripts/fast_teams.py` compares them with Python's on every game solved before and on random ones, and proves each
+new value in Python alone ([languages/rust](../languages/rust/README.md)).
+
 **Who and what is counted.** `test_partition.py`, `test_splits.py` and `test_manifest.py` check the
 game sets, the locked test sets and the record of which games a model used ([corpus.md](corpus.md)
 §6). `test_left_out.py` checks that each stored game is counted once, at the step where it leaves,
