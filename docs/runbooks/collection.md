@@ -116,6 +116,7 @@ One row per Monday, and one for anything acted on in between.
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Mon 14 Dec | 33 / 33 | 27 / 27 | 4 | not yet recorded | 3 | 1 | 0 | PASS | none (first copy); check_export PASS: exported 33, people 96, sha256 matches the server | 24 MB (0% of disk) | D138 live before the export (site-2026.12.14): left out, started outside collection 0; M4 sent to both groups; corpus copied to ~/FishBackups | Sanjeev |
 | Mon 21 Dec | 115 / 148 | 94 / 121 | 21 | 24 (20) | 11 | 3 | 0 | PASS | last week's 33 present and unchanged; check_export PASS: exported 148, people 221, sha256 matches the server | 79 MB (2% of disk) | Left out, started outside collection 0, the same as last week; M4 sent to both groups; corpus copied, 14 Dec copy deleted | Sanjeev |
+| Mon 28 Dec | 124 / 272 | 102 / 223 | 41 | 29 (21) | 9 | 2 | 0 | PASS | last week's 148 present and unchanged; check_export PASS: exported 272, people 257, sha256 matches the server | 141 MB (3% of disk) | Left out, started outside collection 0, the same as last week; seat_faults (D175), all games so far: 28 seats handed to a bot (17 last week), late moves 0, turns that ran out on an answering page 1 (the same); participation.py run, nothing decided from it; one game night this week, Sun 27 with 54 corpus games, and 70 on the other six days (6 to 22 a day); M4 sent to both groups; corpus copied, 21 Dec copy deleted | Sanjeev |
 
 ## 7. After the last night
 
