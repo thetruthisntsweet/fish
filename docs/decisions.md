@@ -2752,4 +2752,7 @@ and formats are unchanged. The games so far stay as they are: `scripts/seat_faul
 done, without reading any play. Alternatives: writing a disconnect and a reconnect for a newer connection (people
 who opened a tab would look as if they had dropped out); giving a late move to the person (R.8.4 replaces a
 player who does not act in time); waiting for the end of collection (fault 1 takes seats from people who are there).
+**What they did**, in the 272 corpus games to 27 December, all played before the fix: no late move was played as the
+bot's, and at most 1 of 28 seats handed to a bot was taken from someone whose page was still answering. Abandoned
+games are not in the corpus, and a person who gave up on a blank page looks like one who disconnected.
 Decided by the primary researcher; Dr. Hany is told.
