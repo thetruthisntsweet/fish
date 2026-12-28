@@ -76,10 +76,10 @@ Each value is to the team that moves first, proved as above. Every bound is in
 | Game | Histories | Value | Certain misses banned, first team / second | Muted, first / second |
 | --- | --- | --- | --- | --- |
 | E, next call decides, anyone may call, 4 asks | 121,252 | -1/30 | -1/30 / -1/30 | -1/30 / -1/30 |
-| D, 7 asks | 73,463 | -1/120 | -1/120 / -1/120 | not run |
+| D, 7 asks | 73,463 | -1/120 | -1/120 / -1/120 | -1/120 / -1/120 |
 
-So in both, a ban on certain misses costs neither team anything. Muting them takes away less than a ban does, so
-where a ban costs nothing muting cannot either, and for D it was not run.
+So in both, banning or muting certain misses costs neither team anything. The two muted games of D were solved later,
+with LG6, which proves all ten of these values as exact fractions ([languages/julia](../julia/README.md)).
 
 With a thousand plans on each side the linear program became the slow step. `Core` in the script solves it on the
 plans that matter and adds any other that would do better.
@@ -96,6 +96,5 @@ uv run python scripts/fast_teams.py check --workers 2 --out /tmp/replies.jsonl
 uv run python scripts/fast_teams.py new --out /tmp/new.jsonl
 ```
 
-`random` takes a quarter of a minute, `time` about 3 minutes and `check` about an hour. `new` takes about two and a half
-hours for the seven values above and the two not run, and up to 4 GB. `check` and `new` go on from what is in `--out` if
-they are stopped.
+`random` takes a quarter of a minute, `time` about 3 minutes and `check` about an hour. `new` takes about two and a
+half hours for all ten, and up to 4 GB. `check` and `new` go on from what is in `--out` if they are stopped.
