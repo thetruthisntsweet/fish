@@ -252,6 +252,10 @@ needs in them: certain misses, asks chosen without looking at the hand, and leak
 `scripts/fast_teams.py` compares them with Python's on every game solved before and on random ones, and proves each
 new value in Python alone ([languages/rust](../languages/rust/README.md)).
 
+**LG6.** Every value is proved again as an exact fraction in Julia, also outside the test suite.
+`scripts/exact_teams.py` checks the program on values worked out by hand, random games and poor lotteries, and stops
+if its bounds are not Python's ([languages/julia](../languages/julia/README.md)).
+
 **Who and what is counted.** `test_partition.py`, `test_splits.py` and `test_manifest.py` check the
 game sets, the locked test sets and the record of which games a model used ([corpus.md](corpus.md)
 §6). `test_left_out.py` checks that each stored game is counted once, at the step where it leaves,

@@ -37,6 +37,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass, field, replace
 from hashlib import sha256
 from pathlib import Path
+from types import ModuleType
 from typing import Final, cast, override
 
 import numpy as np
@@ -302,10 +303,18 @@ class Proved:
 
 
 def solve(
-    solver: Fast, gap: float = 1e-10, *, loud: bool = False, keep: Path | None = None
+    solver: Fast,
+    gap: float = 1e-10,
+    *,
+    loud: bool = False,
+    keep: Path | None = None,
+    table_done: Callable[[Floats, Floats, Floats], None] | None = None,
+    plan: Callable[[int, float], None] | None = None,
 ) -> Proved:
     """``Solver.solve`` with Rust's replies, then the proof. With ``keep``, the plans found so far
-    are saved there every few minutes, and a run that was stopped goes on from them."""
+    are saved there every few minutes, and a run that was stopped goes on from them.
+    ``table_done`` is given the last table and the two lotteries. ``plan`` is then told the side
+    and weight of each plan in them, just after it is played again."""
     began = time.perf_counter()
     plans = (Plans(solver.size[0]), Plans(solver.size[1]))
     for side in (0, 1):
@@ -357,6 +366,8 @@ def solve(
         if not any(added):
             break
     solved = time.perf_counter()
+    if table_done is not None:
+        table_done(table, best[0], best[1])
 
     # The proof. Each plan with a share in a lottery is asked for again and played by Python.
     replayed, apart = 0, 0.0
@@ -370,6 +381,8 @@ def solve(
             apart = max(apart, float(np.abs(reach - mine.rows[k].toarray()[0]).max(initial=0.0)))
             lottery += best[side][k] * reach
             replayed += 1
+            if plan is not None:
+                plan(side, float(best[side][k]))
         lotteries.append(lottery)
     high, _ = solver.best_reply(0, lotteries[1])
     low = -solver.best_reply(1, lotteries[0])[0]
@@ -453,7 +466,7 @@ def cases() -> list[Case]:
     return out
 
 
-def _built(case: Case) -> tuple[Game, tuple[bool, bool]]:
+def build(case: Case) -> tuple[Game, tuple[bool, bool]]:
     _, m, calls, misses, prize, blind = case
     return tree(m, calls, misses, prize=prize), blind
 
@@ -477,7 +490,7 @@ def published() -> dict[str, float]:
 def compare(case: Case) -> dict[str, object]:
     """Reply by reply in Python's own run, then the whole of it with Rust's replies. In a large
     game there is only the second, and two replies in every twenty are compared."""
-    game, blind = _built(case)
+    game, blind = build(case)
     large = len(game.nodes) > LARGE
     both = Both(game, blind, 20 if large else 0)
     began = time.perf_counter()
@@ -508,17 +521,22 @@ def compare(case: Case) -> dict[str, object]:
     return row
 
 
-def drawn(count: int) -> dict[str, float]:
-    """The same on small random games, from GT2's own tests. In these chance moves too, with 0.3
-    and 0.7, which it never does in a miniature. Every third game has a blind team, for which some
-    of the options are ranked."""
+def test_teams() -> ModuleType:
+    """GT2's own tests, for the games they make."""
     path = Path(__file__).parents[1] / "packages/fish-research/tests/test_teams.py"
     spec = importlib.util.spec_from_file_location("test_teams", path)
     assert spec is not None
     assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    make = cast("Callable[[random.Random], Game]", module.random_game)
+    return module
+
+
+def drawn(count: int) -> dict[str, float]:
+    """The same on small random games, from GT2's own tests. In these chance moves too, with 0.3
+    and 0.7, which it never does in a miniature. Every third game has a blind team, for which some
+    of the options are ranked."""
+    make = cast("Callable[[random.Random], Game]", test_teams().random_game)
     worst: dict[str, float] = {}
     for seed in range(count):
         rng = random.Random(seed)
@@ -634,7 +652,7 @@ def new(out: Path | None, match: Sequence[str]) -> None:
             continue
         began = time.perf_counter()
         print(case[0], flush=True)
-        game, blind = _built(case)
+        game, blind = build(case)
         solver = Fast(game, blind)
         ready = time.perf_counter()
         print(f"  {len(game.nodes):,} histories, ready after {ready - began:.0f} s", flush=True)

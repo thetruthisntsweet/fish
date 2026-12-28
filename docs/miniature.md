@@ -78,7 +78,12 @@ by double oracle [1]:
 
 **Why the answer is proved.** In step 2, team 0's best reply shows that nothing can earn it more against that
 lottery, so the value is no higher. Team 1's shows it is no lower. When the two bounds meet, that is the value,
-however the plans were found. "Meet" here means to within 10⁻⁹, in ordinary floating-point arithmetic.
+however the plans were found. In this solver "meet" means to within 10⁻⁹, in ordinary floating-point arithmetic.
+
+**Exact values.** The last step is then done again in Julia, in fractions, where the two bounds have to be the same
+fraction (goal LG6). They are in all 231 games behind §4 to §6. So every value and every cost in those tables is
+exact, a 0 among them, and not only close ([languages/julia](../languages/julia/README.md)). The slopes at the end of
+§5 and the leakage scores of §6 are still ordinary numbers.
 
 **How a best reply looks at every plan.** All that is hidden at any point is which hands each player might hold.
 Working back from the ends, the solver tabulates what a team can still win for every set of hands its players
@@ -125,7 +130,8 @@ uv run python scripts/miniature.py --workers 2 --json docs/miniature.json
 ```
 
 D at seven asks and E at four with anyone calling are in [fast_teams.json](fast_teams.json), from
-`scripts/fast_teams.py`.
+`scripts/fast_teams.py`. Every value as a fraction is in [exact_teams.json](exact_teams.json), from
+`scripts/exact_teams.py`.
 
 - **Moving first is worth something at only a few limits**, where the first team has time to win and
   the second, one ask behind, does not. With one ask more, both have time and it is worth nothing.
@@ -154,7 +160,7 @@ the solution found:
 | B, turn player calls | 1–7 | 0 | 0 |
 | B, anyone calls | 1–4 | 0 | 0 |
 | D | 4–5 | 0 | 0 |
-| D | 7 | 0 | 0, since the ban is |
+| D | 7 | 0 | 0 |
 | E, turn player calls | 1–2 | 0 | 0 |
 | E, turn player calls | 3 | **1/60** to the second team | 0 |
 | E, next call decides, turn player | 1–3 | 0 | 0 |
@@ -162,7 +168,7 @@ the solution found:
 | E, next call decides, anyone | 1–4 | 0 | 0 |
 
 Muting takes away less than the ban does: a team that may make muted misses can always choose to make none. So where
-the ban costs nothing, neither does muting.
+the ban costs nothing, neither should muting, and it does not.
 
 How each result is read was fixed before any of it was computed:
 
@@ -175,9 +181,9 @@ How each result is read was fixed before any of it was computed:
   four asks.
 - **The guess was wrong.** It said certain misses would matter only where anyone may call. They mattered only
   where the turn player alone may. The plainest comparison is E at four asks, where the next call decides: the ban
-  costs the second team 1/10 if only the turn player may call, and nothing if anyone may. That game was solved
-  later than the rest (LG12), and what each result would mean was again fixed first. It is still one small game,
-  and says nothing certain about Fish.
+  costs the second team exactly 1/10 if only the turn player may call, and exactly nothing if anyone may. That game
+  was solved later than the rest (LG12), and what each result would mean was again fixed first. It is still one small
+  game, and says nothing certain about Fish.
 
 **How often.** Best play can always do without certain misses, except in the two rows above where the ban costs
 something. In E with three asks the second team must make at least 0.6 a game against a first team that plays
@@ -255,6 +261,11 @@ the asks, in 40 random games; the slope at two sizes of prize; and leakage for p
 `scripts/fast_teams.py` checks the Rust of §3 beside this solver, outside the test suite. On 333 solved games and 300
 random ones no best reply differs by more than rounding. Of ten mistakes planted in the Rust, every one was seen, and
 none got a wrong value past the proof ([languages/rust](../languages/rust/README.md)).
+
+`scripts/exact_teams.py` checks the Julia of §3 on the values above worked out by hand, on the same random games, and
+on poor lotteries, whose bounds are far apart. A fault in the Julia could make its bounds meet at a wrong fraction,
+as planted mistakes showed, so the script also insists that they are this solver's. Neither program checks how a
+miniature is built. `test_mini.py` and the games beside the engine do.
 
 ## References
 
