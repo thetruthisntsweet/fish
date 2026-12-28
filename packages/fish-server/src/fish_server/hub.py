@@ -393,6 +393,8 @@ class Hub:
                 case JoinRoom(code=code):
                     formed = self.lobby.join_room(player, code)
                 case _:
+                    if player.id in self.lobby.seated:
+                        return  # their table has just formed: the lobby would hide it (D176)
                     self._tell(self.lobby.leave(player))
                     connection.send(lobby_message(self.lobby, player))
                     return

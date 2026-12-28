@@ -242,6 +242,11 @@ p-values, Holm's correction and every verdict to a third
 in every order, and `scripts/server_runs.py`, whose random games on the real server the model has to allow
 ([server-model.md](server-model.md), [languages/tla](../languages/tla/README.md)).
 
+**LG14.** The real server under a crowd is checked outside the test suite too, since it needs Elixir.
+`scripts/crowd.py` sends in hundreds of players who vanish, fall silent and come back, or kills the server, stops it or
+takes its database away. Then it holds what is stored, and what each player was shown, to the server's own terms
+([crowd.md](crowd.md)).
+
 **GT2.** `test_mini.py` plays Fish for any number of seats and cards beside the real engine, through whole
 random games and through the last set at 4–4, and compares the sizes of the miniatures with every game listed
 whole ([miniature.md](miniature.md)). `test_teams.py` checks the exact solver for two teams against Kuhn poker, games

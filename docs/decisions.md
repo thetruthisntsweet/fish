@@ -2756,3 +2756,20 @@ player who does not act in time); waiting for the end of collection (fault 1 tak
 bot's, and at most 1 of 28 seats handed to a bot was taken from someone whose page was still answering. Abandoned
 games are not in the corpus, and a person who gave up on a blank page looks like one who disconnected.
 Decided by the primary researcher; Dr. Hany is told.
+
+**D176 · 2026-12-28 · A fault in the live game server, found by a crowd with bad connections (LG14).**
+**The fault.** A player who presses Leave as their table forms was answered with the lobby, though they are seated.
+The website then shows the lobby and says "You left the game. The game had to stop.", which is not so, until something
+changes at the table. On their own turn nothing does, so after 60 seconds a bot takes the seat (R.8.4). It was there
+since the site opened, needs no crowd, and was made to happen with six players. It does not break a recorded game's
+replay.
+**Now** a Leave from someone who is seated is not answered. They stay at the table they see.
+**What it did.** In the 272 corpus games to 27 December at most 1 of 28 seats went to a bot while its person looked at
+the lobby. That is the count of D175: a turn that ran out on a page that was answering. Someone who then closed the
+page looks like anyone who left, and had pressed Leave. The games stay as they are.
+Ground under D125: during collection game code changes only to fix a fault, recorded with the first game it affects.
+That is the first game started after the deploy, which its `server_commit` shows. Rules, timers, bots, messages and
+formats are unchanged. Alternatives: answering with the game as it is (the table sends it anyway); mending the website
+(a page already open would keep the fault); waiting for the end of collection (it can cost a person their seat, and
+the others at the table a minute).
+Decided by the primary researcher; Dr. Hany is told.

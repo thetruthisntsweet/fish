@@ -356,6 +356,23 @@ def test_a_second_tab_shows_the_game_at_once_and_can_play_it(http: TestClient, a
     assert "disconnected" not in connection_states(app, game_id)
 
 
+def test_pressing_leave_as_the_table_forms_does_not_hide_the_table(
+    http: TestClient, app: Engine
+) -> None:
+    """D176: someone who presses Leave just as they are seated is not shown the lobby. The website
+    would take the table away, and on their own turn nothing would bring it back."""
+    sockets, _, first = seated(http, app)
+    turn = first[0]["view"]["current"]
+    sockets[turn].send_json({"type": "leave"})
+    sockets[turn].send_json({"type": "act", "index": first[turn]["actions"][0]})
+    said: list[str] = []
+    while "update" not in said:  # the ask they could still make
+        message = sockets[turn].receive_json()
+        if message["type"] != "ping":
+            said.append(message["type"])
+    assert said == ["update"]
+
+
 def test_a_caller_and_a_voter_who_drop_come_back_to_what_they_must_do(
     http: TestClient, app: Engine
 ) -> None:
