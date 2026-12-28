@@ -134,7 +134,7 @@ corpus. Changes are listed in the [changelog](CHANGELOG.md).
 - [The confirmatory procedure](docs/confirmatory.md): every formula and special case of the main tests, and
   their check [in R](docs/r-check.md)
 - [Miniature Fish](docs/miniature.md): the same rules with fewer cards, small enough to solve, and
-  what each one is worth
+  what each one is worth, the two largest [with Rust](languages/rust/README.md)
 - [Response time](docs/timing.md): which waits are public, and what timing can and cannot show
 - [Whole sets](docs/wholeset.md): the chance a model gives to all six cards of a set, and how
   calls are scored

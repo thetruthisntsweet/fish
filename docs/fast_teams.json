@@ -1,0 +1,90 @@
+[
+  {
+    "game": "E, next call decides 4, anyone",
+    "histories": 121252,
+    "low": -0.0333333333333333,
+    "high": -0.033333333333333215,
+    "rounds": 1407,
+    "replayed": 26,
+    "apart": 0.0,
+    "solving": 1687,
+    "proving": 17
+  },
+  {
+    "game": "E, next call decides 4, anyone, banned 0",
+    "histories": 90043,
+    "low": -0.033333333333333305,
+    "high": -0.03333333333333263,
+    "rounds": 756,
+    "replayed": 23,
+    "apart": 0.0,
+    "solving": 383,
+    "proving": 12
+  },
+  {
+    "game": "E, next call decides 4, anyone, banned 1",
+    "histories": 70810,
+    "low": -0.0333333333333333,
+    "high": -0.03333333333333313,
+    "rounds": 1132,
+    "replayed": 32,
+    "apart": 0.0,
+    "solving": 518,
+    "proving": 15
+  },
+  {
+    "game": "E, next call decides 4, anyone, muted 0",
+    "histories": 115357,
+    "low": -0.0333333333333333,
+    "high": -0.03333333333333317,
+    "rounds": 1157,
+    "replayed": 30,
+    "apart": 0.0,
+    "solving": 797,
+    "proving": 21
+  },
+  {
+    "game": "E, next call decides 4, anyone, muted 1",
+    "histories": 112888,
+    "low": -0.0333333333333333,
+    "high": -0.03333333333333313,
+    "rounds": 1325,
+    "replayed": 37,
+    "apart": 0.0,
+    "solving": 1231,
+    "proving": 27
+  },
+  {
+    "game": "D 7",
+    "histories": 73463,
+    "low": -0.008333333333333375,
+    "high": -0.008333333333333333,
+    "rounds": 218,
+    "replayed": 15,
+    "apart": 1.734723475976807e-18,
+    "solving": 473,
+    "proving": 55
+  },
+  {
+    "game": "D 7, banned 0",
+    "histories": 44248,
+    "low": -0.008333333333333349,
+    "high": -0.008333333333333331,
+    "rounds": 164,
+    "replayed": 14,
+    "apart": 3.469446951953614e-18,
+    "solving": 200,
+    "proving": 31
+  },
+  {
+    "game": "D 7, banned 1",
+    "histories": 43210,
+    "low": -0.008333333333333342,
+    "high": -0.008333333333321022,
+    "rounds": 156,
+    "replayed": 16,
+    "apart": 1.734723475976807e-18,
+    "solving": 219,
+    "proving": 28
+  }
+]
