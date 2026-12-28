@@ -99,3 +99,6 @@ open: how long a timer runs, which `test_table.py` checks, and whether a bot dec
 After a change to `table.py`, `game.py` or `hub.py`, follow 200 of the new server's games
 ([languages/tla](../languages/tla/README.md), about 2 minutes). If a step is refused, either the change has a fault,
 or the model has to follow it and be tried in full again. None of this runs in `check.sh`, since it needs Java.
+
+Then send a crowd at it ([crowd.md](crowd.md) §6), which tries what the model leaves out: real connections, many
+tables at once, restarts and the database.

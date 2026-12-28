@@ -94,7 +94,8 @@ terms shown and last accepted, whether withdrawn, whether they may play); `POST
 - **Group:** `create_room` returns a six-character code (no I, O, 0 or 1); five more join
   with `join_room`. The client shows the code and a link that carries it, `/?room=CODE`
   ([client.md](client.md) §3). A group table is never a cohort table.
-- `leave` stops waiting. A player waits in one place at a time, and not while seated.
+- `leave` stops waiting. A player waits in one place at a time, and not while seated. A `leave` from someone already
+  seated, whose table formed as they pressed it, is not answered: the lobby would hide their table (D176).
 - Seats are drawn with the operating system's randomness, and so is each game's seed.
 
 A table needs six people. Bots never fill an empty seat: they only replace a person who has
@@ -158,6 +159,22 @@ refused ([`protocol.py`](../packages/fish-server/src/fish_server/protocol.py), p
 | `pong` | the `ping`'s nonce | `ping` | every 5 s (R.8.7), numbered 1, 2, 3 for each seat on its own |
 | `note_answer` | `yes`, `no` or `declined` | `note_question` | after a game the rules ended, to each person still in it: "Did you take notes during this game?" (`v1`) |
 | | | `error` | `protocol_version`, `bad_message`, `not_signed_in`, `not_now` |
+
+Their other fields:
+
+| Message | Fields |
+|---|---|
+| `join_room` | `code`, the room's six characters |
+| `act` | `index` |
+| `press` | `seen` is the `number` of the last event the player saw, or `null` before the first |
+| `ping`, `pong` | `nonce` |
+| `note_question`, `note_answer` | `version` and `text`; `answer` |
+| `lobby` | `waiting` (`solo`, `group`, or `null` when waiting for nothing: at first, and after a game or a `leave`), `code` (a room's, else `null`), `people` waiting |
+| `rejected` | `reason`, and `discarded`, true for an action sent during a window |
+| `error` | `code`, and `message`, in words for the player |
+| `update` | each of `timers` has a `name` (`window`, `assignment`, `choice` or `turn`) and `ms_left`; `bots` lists seats |
+
+On a turn, an empty `actions` means that no ask is left, and the player has to press Call.
 
 The view's own `legal` list is the environment's mask; a website client offers exactly
 `update.actions` and `update.pressable`.
@@ -261,9 +278,12 @@ points fit on the first screen in both texts, and one person accepts, signs in b
 link, rereads the text, withdraws and signs out, with the database checked at each step.
 
 For D175, `test_ws.py` opens a second tab on the player's own turn, and `test_game.py` sends moves that are
-handled just after the deadline.
+handled just after the deadline. For D176, `test_ws.py` presses Leave as the table forms.
 
 **Every order of events** (LG9). A model of one table in TLA+ was tried in full: no order of presses, moves, votes,
 connections and timers breaks a rule of §4 or leaves a player stuck, for up to four seats with messages and all six
 without. The real server's steps in 2,000 random games are all steps of that model ([server-model.md](server-model.md),
 which also says what to do after a change to the server).
+
+**A crowd with bad connections** (LG14). Up to 300 made-up players on real connections, who vanish, fall silent, come
+back and open Fish twice, and a server that is killed, stopped or cut off from its database ([crowd.md](crowd.md)).

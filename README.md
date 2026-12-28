@@ -160,6 +160,8 @@ corpus. Changes are listed in the [changelog](CHANGELOG.md).
   website's rules, the messages, and what is written as a game is played
 - [Every order of events](docs/server-model.md): a model of one table and its server in TLA+, tried in full,
   with the real server's games checked against it
+- [A crowd with bad connections](docs/crowd.md): hundreds of made-up players who vanish and come back, on the real
+  server, and what happens when it is killed or loses its database
 - [Leak audit](docs/leaks.md): everything the server sends a player, what it comes from, and
   why that player may know it, including when each message is sent
 - [Client](docs/client.md): the website players use: the lobby, the table, taking actions,
