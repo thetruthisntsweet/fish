@@ -247,6 +247,10 @@ in every order, and `scripts/server_runs.py`, whose random games on the real ser
 takes its database away. Then it holds what is stored, and what each player was shown, to the server's own terms
 ([crowd.md](crowd.md)).
 
+**LG11.** The engine is held to the rules as a second reader wrote them in Haskell, from the pages alone, also outside
+the test suite. `scripts/second_reader.py` plays golden, random and stored games in both, and compares every position
+and everything each seat may do ([second-reader.md](second-reader.md), [languages/haskell](../languages/haskell/README.md)).
+
 **GT2.** `test_mini.py` plays Fish for any number of seats and cards beside the real engine, through whole
 random games and through the last set at 4–4, and compares the sizes of the miniatures with every game listed
 whole ([miniature.md](miniature.md)). `test_teams.py` checks the exact solver for two teams against Kuhn poker, games

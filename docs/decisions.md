@@ -2773,3 +2773,18 @@ formats are unchanged. Alternatives: answering with the game as it is (the table
 (a page already open would keep the fault); waiting for the end of collection (it can cost a person their seat, and
 the others at the table a minute).
 Decided by the primary researcher; Dr. Hany is told.
+
+**D177 · 2026-12-28 · Ten rules now say what they left to the reader; none changes, and the ruleset stays v1.2
+(LG11).**
+A second reader wrote the rules as a program from rules.md and determinism.md alone, with a list of 43 guesses
+([second-reader.md](second-reader.md)). It allows the same moves as the engine and the site everywhere they were
+compared. So the text was enough, but in places only because the reader guessed well.
+**Now** R.4.2, R.4.3, R.5.1, R.5.2, R.6.1, R.6.2, R.8.1, R.8.2, R.8.3 and R.9 say what the game already did: when
+windows open in the environment, that a declaration is made once, who wins a vote and when it ends, that run-out begins
+at once and with whom, what the 1,000th ask does, and that nobody passes on the website. determinism.md lists the
+actions and the state's keys, says that windows are recorded as actions and when nobody has the turn, and counts 222
+frozen values where it said 223.
+R.10.1 asks for a new version when a rule changes. No legal action, outcome, timer or observation differs, no code
+changes, and the golden games replay, so this follows D139. Alternatives: v1.3, which would split games played
+under the same rules in the middle of collection; leaving the text, so that the next reader has to guess again.
+Decided by the primary researcher.
