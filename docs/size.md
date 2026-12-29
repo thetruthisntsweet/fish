@@ -133,7 +133,8 @@ was *essentially* solved, not exactly [4].
 - **Fish is out of reach by a factor no computer will make up**: at least 10²⁶⁴ information sets for games as
   long as B2's.
 - **Its symmetry does not rescue it.** Relabelling the cards and seats ([symmetry.md](symmetry.md)) puts at
-  most (6!)⁹ · 9! · 18 ≈ 10³²·⁵ information sets together, which leaves more than 10²³².
+  most (6!)⁹ · 9! · 18 ≈ 10³²·⁵ information sets together, which leaves more than 10²³². The
+  deals alone come in 3,649,001,050,033 kinds ([symmetry.md](symmetry.md) §8).
 - **It is also a harder kind of game.** Hold'em is two players; Fish is two teams whose members cannot
   confer ([framing.md](framing.md) §2), so methods for two players do not carry over directly.
 

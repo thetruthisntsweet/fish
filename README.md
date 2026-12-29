@@ -106,7 +106,8 @@ corpus. Changes are listed in the [changelog](CHANGELOG.md).
 - [Memory](docs/memory.md): what agents remember, for agents and for training, and what k
   counts
 - [Symmetry](docs/symmetry.md): the relabellings of cards and seats the rules cannot tell
-  apart, how exactly each holds, and where B1 is not symmetric
+  apart, how exactly each holds, where B1 is not symmetric, and how many deals are truly
+  different, [with GAP](languages/gap/README.md)
 - [Baselines](docs/baselines.md): what the rules alone predict about hands, in exact
   fractions, and the null for which sets a random asker names
 - [L1](docs/l1.md): Layer 1 scaled to the hand sizes, why it is the maximum-entropy belief,
@@ -129,7 +130,8 @@ corpus. Changes are listed in the [changelog](CHANGELOG.md).
 - [What B3 sees](docs/features.md): every input the learned model may use, and why nothing
   hidden or later can reach it
 - [Common knowledge](docs/common.md): when everyone knows more than the table has shown, and the smallest
-  games in which it happens, [found with Alloy](languages/alloy/README.md)
+  games in which it happens, [found with Alloy](languages/alloy/README.md), and the fewest asks,
+  [with a planner](languages/pddl/README.md)
 - [Game length](docs/length.md): how long a game takes, predicted from the pilot's waits, and what a
   shorter timer would change
 - [The confirmatory procedure](docs/confirmatory.md): every formula and special case of the main tests, and

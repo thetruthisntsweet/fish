@@ -193,3 +193,70 @@ field alone is consistent.
 - **GT5**: the rank reversal within sets 0 to 7, tested by name.
 - **T5.3**: the count of consistent deals is invariant and the marginals equivariant under
   both groups; `test_layer2.py` and `test_b2.py` test both with this module ([b2.md](b2.md)).
+
+## 8. The groups in GAP, and the deals that are truly different (LG4)
+
+[GAP](https://www.gap-system.org) is a program for working with groups. Given a few changes of names, it finds
+everything they generate. [languages/gap](../languages/gap/README.md) gives it the groups of §1 from the rules
+and this page's words, and `scripts/groups.py` compares its answers with the library. What should come out was
+written down first.
+
+**The groups are what §1 says.** The card group has 18,869,287,462,827,416,616,960,000,000,000 members, which is
+(6!)⁹ × 9!, and is S₆ ≀ S₉. The seat group has 18 and is ℤ₃ ≀ ℤ₂. Of the 72 seat changes that keep the teams
+together, 54 fail, and all 27 with a reflection are among them.
+
+**The seat group is all there is.** GAP was given the 18 priority orders as R.8.1 words them, and searched all 720
+seat changes for those that turn the list into itself. They are the same 18. It was not told to keep the teams
+together: the priority rule already forces that. The list is also the one the engine gives.
+
+**The library agrees.** Its 18 seat maps are the whole group. 300 random card maps are all in GAP's group and
+together generate it. Composing and undoing maps gives what GAP gives, on 624 pairs.
+
+**Truly different deals.** Two deals are the same here if a change of names turns one into the other.
+
+| Game | Deals | Cards' names aside | Seats' names aside too |
+|---|---:|---:|---:|
+| A: 4 seats, one set of 4 | 24 | 1 | 1 |
+| B: 4 seats, two sets of 2 | 24 | 3 | 2 |
+| C: 4 seats, two sets of 4 | 2,520 | 10 | 5 |
+| D: 6 seats, one set of 6 | 720 | 1 | 1 |
+| E: 6 seats, two sets of 3 | 720 | 10 | 2 |
+| Fish | 54! / (9!)⁶ ≈ 1.01 × 10³⁸ | 65,681,934,479,158 | 3,649,001,050,033 |
+
+For the miniatures GAP wrote out every deal and sorted them into kinds. The seat changes there are a turn of
+either team and the swap; allowing every change that keeps the teams together gives the same counts. Fish has too
+many deals to write out, so it was counted twice without doing so:
+
+- **GAP** averages, over the whole group, how many deals each change leaves alone (Burnside's lemma).
+- **Python** counts tables of how many cards of each set each seat holds, with the sets in any order.
+
+The two agree to the last digit, and on every miniature with the count of deals written out. For the seats Python
+averages too, over the 18, so that step is common to both counts for Fish. In the miniatures the written-out deals
+check it.
+
+Dividing the deals by the size of the card group gives only about 5 million, far below the 66 million million there
+are. That division would be right if every change of names gave a new deal. Most do not: swapping two cards of one
+set in the same hand changes nothing.
+
+**What it means for the solver** of the [miniatures](miniature.md). Deals are not what stops it. C is out of its
+reach with only 10 kinds of deal, because the work doubles with each of the 28 hands a player might hold, and the
+solver already keeps one history of each kind. Folding names helps with whole Fish no more than
+[size.md](size.md) says: it is the play after the deal that is too large.
+
+**Nine mistakes were planted** on a copy, and all nine were noticed:
+
+| Plant | Noticed by |
+|---|---|
+| a seat turn that moves two of a team's three seats | 8 answers, the group's size among them |
+| a swap that turns one team's order over | 3 answers. The size is still 18, so the size alone would miss it |
+| a card change that moves one card to another set | 4 answers. It generates all 54! shuffles |
+| eight sets, not nine | 3 answers |
+| one of the library's 18 replaced by one of the 54 | the comparison with the library |
+| GAP's average: a round of cards counted only if its seat never moves | every game's count by seats, none a whole number |
+| GAP's average: sets that change places taken one at a time | B, C and E |
+| Python: only piles that hold every kind of row | A |
+| Python: no two sets shared out alike | C |
+
+**Limits.** This checks the groups and not the game: that a change of names leaves each step of the engine the same
+is §2 and §3. That the seat group is all there is holds for the priority rule; §3 shows that the other rules do not
+make it smaller.
