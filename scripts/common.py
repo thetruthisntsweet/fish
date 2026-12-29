@@ -15,6 +15,10 @@ last two with full memory. Bot games only, never a person's.
 
     uv run python scripts/common.py --workers 10 --json docs/common.json
 
+``--sets`` asks one thing only, of every position and exactly: does the public view split because
+of one set, where what is known fixes how many of its cards each seat holds (LG10)? It takes about a
+minute.
+
 The same on every machine and for any ``--workers``.
 """
 
@@ -29,7 +33,8 @@ from typing import Final
 from check_layer1 import FIRST_SEEDS, actions_of
 
 from fish_agents.layer2 import Deals
-from fish_research.common import all_linked, group_sizes, ring, settled_seat
+from fish_research.common import all_linked, counted_set, group_sizes, ring, settled_seat
+from fish_rules.cards import SETS, set_cards
 from fish_rules.deduce.games import knowledge
 from fish_rules.rng import SplitMix64
 from fish_rules.state import new_game
@@ -76,17 +81,44 @@ def look(who: str, number: int, every: int) -> tuple[Counter[str], list[dict[str
     return out, found
 
 
+def sets(who: str, number: int) -> Counter[str]:
+    """One game's positions: how many have a set in doubt with known counts, and split by one."""
+    seed, out = FIRST_SEEDS[who] + number, Counter[str]()
+    for d in knowledge(new_game(seed), actions_of(who, seed), None):
+        found = [
+            counted_set(d.constraints, d.anchor, set_id)
+            for set_id in SETS
+            if any(d.anchor[card].bit_count() > 1 for card in set_cards(set_id))
+        ]
+        counted = [sizes for sizes in found if sizes is not None]
+        out["positions"] += 1
+        out["with such a set"] += bool(counted)
+        out["split by one"] += any(len(sizes) > 1 for sizes in counted)
+    return out
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Count positions whose deals split.")
     parser.add_argument("--games", type=int, default=40, help="games of each kind")
     parser.add_argument("--every", type=int, default=5, help="draw at every n-th large position")
     parser.add_argument("--workers", type=int, default=2)
     parser.add_argument("--json", type=Path)
+    parser.add_argument("--sets", action="store_true", help="only splits by one set")
     args = parser.parse_args()
     if min(args.games, args.every, args.workers) < 1:
         parser.error("--games, --every and --workers must be at least 1")
     jobs = [(who, n, args.every) for n in range(args.games) for who in FIRST_SEEDS]
     totals = {who: Counter[str]() for who in FIRST_SEEDS}
+    if args.sets:
+        with ProcessPoolExecutor(args.workers) as pool:
+            for job, counts in zip(
+                jobs, pool.map(sets, *zip(*(job[:2] for job in jobs), strict=True)), strict=True
+            ):
+                totals[job[0]] += counts
+        shown = ("positions", "with such a set", "split by one")
+        for who, t in totals.items():
+            print(f"{who}: " + ", ".join(f"{t[what]:,} {what}" for what in shown))
+        return
     splits: list[dict[str, object]] = []
     with ProcessPoolExecutor(args.workers) as pool:
         for done, (job, (counts, found)) in enumerate(

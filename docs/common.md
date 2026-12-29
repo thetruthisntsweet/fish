@@ -8,8 +8,9 @@ everyone knows, everyone knows that everyone knows, and so on without end (EL1, 
   more is common knowledge too, and the public view misses it.
 - **Without "held at least one of these" facts there is one exception**, and a theorem says exactly when: the
   cards in doubt form a ring round all six seats (§2). Those facts allow others (§3).
-- **Legal games can get there** (§4). In 160 bot games none was found, but about
-  60% of the positions were not looked at (§5).
+- **Legal games can get there** (§4), in twelve asks from the deal, with no set called. In 160 bot games none was
+  found, but about 60% of the positions were looked at for one kind of split only (§5).
+- **The smallest games that do** are in §8 (LG10).
 - **No result changes.** B1, B2, B3 and RQ1 use what one seat knows, and RQ2 measures against the public view by
   definition. The paper says "public view" and not "common knowledge".
 
@@ -90,9 +91,9 @@ the same facts are interchangeable, and two of them can trade places without a t
 enough to list how many of each kind every seat holds, and to join two such lists when some seat's is the same
 in both. That is exact, and far shorter than listing the deals.
 
-## 4. Two legal games
+## 4. Three legal games
 
-Both are in `packages/fish-research/tests/vectors/common.json`, and the tests play them in the engine.
+The first two are in `packages/fish-research/tests/vectors/common.json`. The tests play all three in the engine.
 
 **A ring.** Eight sets have been called, four to each team. The spades from 9 to ace are left, one card each. Then
 twelve asks, all missed:
@@ -124,6 +125,21 @@ has a card of each set it asked in, and that rules those steps out. So everybody
 the public view does not. There is no ring in the theorem's sense, since the pairs of both sets together are
 not one.
 
+**From the deal** (LG10). The two games above start late. That is how they were found, and it is not needed. The
+twelve asks of the ring can be the first twelve of a game, in the first set anybody asks in:
+
+- Everyone asks once or more, so everyone is shown to hold a card of the set. There are six cards, so each
+  holds exactly one.
+- The misses leave each card two seats, in the same ring as above.
+
+So everybody knows where the whole set is, and knows that everybody does. To the public view there are still two
+ways, and the other 48 cards may be with anyone. `test_common.py` plays it in the game of seed 0, where the asks are
+legal from the first turn. **It holds whatever else is open.** A seat with the same hand in two deals has the same
+cards of this set in both. So when one set's cards fall into groups, all the deals do.
+
+It is not a ring in the theorem's sense, since other cards are in doubt. It takes the facts: without them a player
+might hold two of the set, or none.
+
 ## 5. How often
 
 `scripts/common.py` looked at the public view, with full memory, at the deal and after every event of 40 games
@@ -142,7 +158,12 @@ each between random players, B0s, B1s and B2s ([common.json](common.json)).
   group with 14% of the deals would be missed one time in twenty, and a smaller one more often.
 - **9,080 were not looked at.** They are of the same large kind as the sampled ones.
 
-**The two games above had to be looked for.** A search that chose each ask to leave as few seats as it could for
+**One kind of split was looked for in every position** (LG10), those not looked at above included. Where what is known
+fixes how many of a set's cards each seat holds, the groups of that set alone are quick to list, and exact
+(`counted_set`). Of the 15,192 positions 1,993 have such a set still in doubt, and none is split by one.
+`scripts/common.py --sets` counts them in a minute. Other kinds of split would still be missed in the large positions.
+
+**The first two games of §4 had to be looked for.** A search that chose each ask to leave as few seats as it could for
 each card reached a split in 39 of 1,124 endgames. One that asked mostly at random reached none in about 7,000.
 Neither search is kept in the repository; the games they found are, and the tests do not rely on how they were
 found.
@@ -169,5 +190,56 @@ Thirteen were caught. Five got through and now have tests: a settled seat's know
 never compared, a link accepted without a deal behind it, deals called joined when no link was found, and
 the limit on steps ignored. Four change no answer: two were checks the code did not need, now removed, and two
 only waste time.
+
+For the check of one set by itself (§5), a test compares it with every deal of random positions, and another plays the
+game from the deal. A mistake in what counts as known, and one in the sum of the counts, are both caught.
+
+## 8. The smallest games (LG10)
+
+How small can a game be and still split? Alloy looks through every example up to a size, and says when there is none.
+[`languages/alloy/split.als`](../languages/alloy/split.als) says what a deal, an ask and a split are. It uses neither
+the theorem nor the Python. The answers in the first two rows were worked out by hand before it was run.
+
+| Two teams | The smallest that splits | Smaller |
+| --- | --- | --- |
+| Four players | one set of 4 cards, one each, and 4 asks | none |
+| Six players | one set of 6 cards, one each, and 12 asks | none |
+| Four players, a split that is no ring | two sets of 4 cards, two each, and 4 asks | none |
+
+**The game for four.** Seats 0 and 1 play 2 and 3. Seat 0 asks 2 for a card, 2 asks 1 for another, 1 asks 3 for the
+third and 3 asks 0 for the last. All miss. Each card is left with two seats, and the four pairs are a ring. Two
+deals are left, and nobody holds the same card in both.
+
+**With a second set beside it** the same four asks do the same: 48 deals are left, in two groups of 24. Everybody
+knows the first set, and nobody more than their own cards of the second. That is the game from the deal of §4 in small.
+
+**Why nothing smaller does.**
+
+- *Fewer cards than players never split,* whatever the table was told. In deals that are not joined every seat holds
+  a different hand of the same size, so every seat gives a card up and gets another.
+- *Fewer asks do not either.* A miss rules out two seats at most. With one card each, every card has to lose all
+  seats but two, which takes 4 asks for four players and 12 for six. Alloy finds none with fewer, hits included. For
+  six players that was asked for one set of six.
+- *A split that is no ring needs two sets.* With one set, an asker's card of it is no news, so there are no facts,
+  and the theorem leaves only rings. Two sets of 2 or 3, three of 2 and four of 2 were tried in full, from every way
+  to share out the cards, and none splits otherwise.
+
+**Positions, with no game behind them.** With as many cards as seats, facts change nothing. One card more is enough
+for a split that is no ring: Alloy has examples for three and four seats. So the seven cards of §3 are the fewest for
+six.
+
+**How it was done.** Alloy answers all but one of 61 questions by itself. For "fewer than twelve asks" it writes the
+question as one large formula, and CaDiCaL shows in 18 minutes that nothing satisfies it. For the third row of the
+table Alloy was too slow to search. [`languages/rust/splits`](../languages/rust/README.md) tries every way such a
+game can go, and Alloy confirms one of the games it finds, with hands of 4, 2, 1 and 1.
+
+**Checks.**
+
+- Alloy and `fish_research.common` judge the same 300 made-up positions, 24 of them split, and agree on all.
+- The games are played in the engine for miniatures (GT2) on every deal of their size, and leave the same groups.
+- The Rust search finds the 4 asks of the first row too, without having been told.
+- Six mistakes were planted in copies of the model: a deal left out, a miss that says nothing about the asker, deals
+  joined in one step only, one seat never compared, one's own team asked, and the fact that an asker holds a card of
+  the set dropped. All six are noticed.
 
 Aumann, R. J. (1976). Agreeing to disagree. *The Annals of Statistics* 4(6): 1236–1239.
