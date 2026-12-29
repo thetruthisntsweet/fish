@@ -273,6 +273,9 @@ the engine's ([common.md](common.md) §9, [languages/pddl](../languages/pddl/REA
 outside the test suite: `scripts/groups.py` compares 57 answers with the library and with a count of its own
 ([symmetry.md](symmetry.md) §8, [languages/gap](../languages/gap/README.md)).
 
+**LG3.** L1's scaling is also one line of APL, outside the test suite: `scripts/l1_apl.py` compares its tables with the
+Python's on 2,003 positions ([l1.md](l1.md) §9, [languages/apl](../languages/apl/README.md)).
+
 **LG12.** The best replies for the two largest miniatures come from Rust, checked outside the test suite:
 `scripts/fast_teams.py` compares them with Python's on every game solved before and on random ones, and proves each
 new value in Python alone ([languages/rust](../languages/rust/README.md)).

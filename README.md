@@ -111,7 +111,8 @@ corpus. Changes are listed in the [changelog](CHANGELOG.md).
 - [Baselines](docs/baselines.md): what the rules alone predict about hands, in exact
   fractions, and the null for which sets a random asker names
 - [L1](docs/l1.md): Layer 1 scaled to the hand sizes, why it is the maximum-entropy belief,
-  why the scaling stops, and what the hand sizes are worth against the floor
+  why the scaling stops, and what the hand sizes are worth against the floor,
+  with the scaling again in [one line of APL](languages/apl/README.md)
 - [DY1](docs/dy1.md): why six B1s need memory to finish, the two ways games stall, and the
   proof that a locked game with no memory never ends
 - [Framing](docs/framing.md): which game Fish is, what RQ3's cross-play gap measures, and
