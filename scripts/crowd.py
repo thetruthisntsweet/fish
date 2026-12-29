@@ -538,9 +538,11 @@ def terms(
         for game in mine:
             over = game.handed.get(player, (game.ended, ""))[0] - SLACK
             for tab in yours:
-                shown = [n["at"] for n in tab.notes if n["what"] == "shown"]
+                # A silent tab that another has replaced reads what it was sent before that, late.
+                notes = [n for n in tab.notes if n["at"] <= tab.gone]
+                shown = [n["at"] for n in notes if n["what"] == "shown"]
                 begun = next((at for at in shown if game.began <= at < over), math.inf)
-                for note in tab.notes:
+                for note in notes:
                     if note["what"] == "lobby" and begun < note["at"] < over:
                         found.add(f"player {who} was shown the lobby while playing {game.game}")
         for before, tab in itertools.pairwise(yours):

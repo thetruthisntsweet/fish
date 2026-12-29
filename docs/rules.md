@@ -53,22 +53,23 @@ multi-agent environment has no timers and asks every agent in every declaration 
 - **R.4.1** A call names one set and assigns each of its six cards to a specific member of the
   caller's team, the caller included.
 - **R.4.2** An event is an ask and its answer, a call and its result, or an after-call choice.
-  In the environment, a declaration window opens at the start of the game and after every
-  event, before the current player acts. On the website, a window opens only when a player
-  presses Call (R.8.3). Any player may call in any window, including out of turn and including
-  players with no cards (except as in R.6.2). After a call, the after-call choice (R.5) is made
-  first; the next declaration window opens once the new current player is set in the
-  environment. In the environment, if a window closes with no declaration, the current player
-  may ask or call; a call made this way proceeds directly to the 30-second assignment step
-  (untimed in the environment).
-- **R.4.3** Calling has two steps. During a window, a player declares a call and names the set,
-  without yet assigning cards. When the window closes, the declared call with the highest
-  priority (R.8.1) proceeds and all others are discarded. Discarded declarations are not shown
-  to any player but are recorded in the event log. The caller whose call proceeds then has 30
-  seconds to assign the six cards, during which the game is frozen. A caller who does not
-  finish in 30 seconds has made an incorrect call. On the website, the current player calls the
-  same way: pressing Call opens a window like any other, and a higher-priority declaration in
-  that window proceeds instead.
+  In the environment, a declaration window opens at the start of the game, after every ask and
+  after every after-call choice, before the current player acts. On the website, a window
+  opens only when a player presses Call (R.8.3). Any player may call in any window, including
+  out of turn and including players with no cards (except as in R.6.2). After a call, the
+  after-call choice (R.5) is made first; the next declaration window opens once the new
+  current player is set in the environment. In the environment, if a window closes with no
+  declaration, the current player may ask or call; a call made this way proceeds directly to
+  the 30-second assignment step (untimed in the environment).
+- **R.4.3** Calling has two steps. During a window, a player declares a call and names the
+  set, without yet assigning cards. When the window closes, the declared call with the highest
+  priority (R.8.1) proceeds and all others are discarded. A player declares at most once in a
+  window and cannot take it back. Discarded declarations are not shown to any player but are
+  recorded in the event log. The caller whose call proceeds then has 30 seconds to assign the
+  six cards, during which the game is frozen. A caller who does not finish in 30 seconds has
+  made an incorrect call. On the website, the current player calls the same way: pressing Call
+  opens a window like any other, and a higher-priority declaration in that window proceeds
+  instead.
 - **R.4.4** A call is correct if every card is held by the teammate it was assigned to. A
   correct call scores the set for the caller's team; an incorrect call scores it for the other
   team.
@@ -81,23 +82,29 @@ multi-agent environment has no timers and asks every agent in every declaration 
 ## R.5 After a call
 
 - **R.5.1** The team that scored the set chooses which of its players holding cards takes the
-  turn. Under R.6.2, no choice is made.
-- **R.5.2** If the caller's team is choosing, the caller makes the choice within 15 seconds. If
-  the other team is choosing, its members vote, and votes not cast within 15 seconds are
-  ignored. If the caller does not choose or no votes are cast, the game seed chooses among the
+  turn. The choice is made even if only one player can be chosen. Under R.6.2, no choice is
+  made.
+- **R.5.2** If the caller's team is choosing, the caller makes the choice within 15 seconds,
+  even if the caller has no cards. If the other team is choosing, its members vote. Each votes
+  once, for a player who can be chosen (R.5.1). The vote ends with the third vote, or after 15
+  seconds, and votes not cast by then are ignored. The player with the most votes takes the
+  turn. If the caller does not choose or no votes are cast, the game seed chooses among the
   scoring team's players holding cards. If the vote ties, it chooses among the tied seats. All
   members of the choosing team vote, including those with no cards. Only the outcome is shown
   to players; individual votes are recorded in the event log.
 
 ## R.6 Running out
 
-- **R.6.1** A player with no cards takes no turns and cannot be asked, but may still call.
-- **R.6.2** If one team holds no cards, asking ends. The team holding cards then calls the
-  remaining sets one at a time, until R.7 ends the game. Before each call, the caller is the
-  first member of that team in the R.8.1 priority order, and each such selection counts as a
-  declaration window for the window index. The caller names the set and has 30 seconds to
-  assign its six cards. Players on the team without cards may no longer call. During run-out,
-  Call presses are rejected and recorded in the event log; only the selected caller may call.
+- **R.6.1** A player with no cards takes no turns and cannot be asked, but may still call. Only
+  the selected caller of R.6.2 can have the turn without cards.
+- **R.6.2** If one team holds no cards, asking ends at once, with no declaration window first.
+  The team holding cards then calls the remaining sets one at a time, until R.7 ends the game.
+  Before each call, the caller is the first member of that team in the R.8.1 priority order,
+  and each such selection counts as a declaration window for the window index. The selected
+  caller has the turn, with or without cards: they have the 60 seconds of a turn (R.8.4) to
+  name the set, and then 30 seconds to assign its six cards. Players on the team without cards
+  may no longer call. During run-out, Call presses are rejected and recorded in the event log;
+  only the selected caller may call.
 
 ## R.7 End of game
 
@@ -115,20 +122,22 @@ multi-agent environment has no timers and asks every agent in every declaration 
   against seat 4: 1, 4, 2, 5, 0, 3. The website collects declared calls during the window and
   lets the first one in that order proceed when the window closes (R.4.3). A window's index is
   the number of declaration windows opened earlier in the same game, starting from 0. In the
-  environment, a window opens after every event; on the website, only when a player presses
-  Call (R.8.3), so the same game state can carry different indices on the two platforms.
-- **R.8.2** The engine ends any game that reaches 1,000 asks as unfinished. Unfinished games
-  are excluded from all analysis.
+  environment, windows open as in R.4.2; on the website, only when a player presses Call
+  (R.8.3), so the same game state can carry different indices on the two platforms.
+- **R.8.2** The engine ends any game that reaches 1,000 asks as unfinished. The 1,000th ask is
+  carried out, and the game ends at once, even if that ask took a team's last card. Unfinished
+  games are excluded from all analysis.
 - **R.8.3** The Call button is always live on the website. No window is held open unless
   someone presses it: the first press opens a 1-second declaration window, during which other
-  players may also declare, and R.8.1 then decides which call proceeds. An action submitted
-  while a window is open is discarded; the newly chosen current player acts once the
-  after-call choice is made. The player whose action was discarded is told so on screen and
-  acts again if the turn is still theirs. When a window opens, players see that a call has been
-  declared, but not who declared it or which set. When it closes, the caller whose call
-  proceeds and the set they named are shown to all players for the 30-second assignment.
-  Declarations discarded under R.8.1 are not shown (R.4.3). Call presses made during a call
-  assignment or an after-call choice are rejected and recorded in the event log.
+  players may also declare, and R.8.1 then decides which call proceeds. Nobody passes on the
+  website: a player who does not want to call does nothing. An action submitted while a window
+  is open is discarded; the newly chosen current player acts once the after-call choice is
+  made. The player whose action was discarded is told so on screen and acts again if the turn
+  is still theirs. When a window opens, players see that a call has been declared, but not who
+  declared it or which set. When it closes, the caller whose call proceeds and the set they
+  named are shown to all players for the 30-second assignment. Declarations discarded under
+  R.8.1 are not shown (R.4.3). Call presses made during a call assignment or an after-call
+  choice are rejected and recorded in the event log.
 - **R.8.4** The current player has 60 seconds to act. A player who disconnects has 30 seconds
   to reconnect and resume their seat; their turn timer keeps running. A player who does not
   act in time, or does not reconnect in time, is replaced by a B1 bot for the rest of the game.
@@ -171,10 +180,10 @@ multi-agent environment has no timers and asks every agent in every declaration 
 
 R.9 is one rule for citations; its points are not numbered.
 
-- **R.9** The turn should never fall to a player without cards. A successful ask only adds
-  cards to the asker, a failed ask passes the turn to someone who must have held cards to be
-  asked, and every call is followed by a choice among players holding cards (except under
-  R.6.2, or when the call ends the game).
+- **R.9** The turn should never fall to a player without cards, except in run-out (R.6.2). A
+  successful ask only adds cards to the asker, a failed ask passes the turn to someone who
+  must have held cards to be asked, and every call is followed by a choice among players
+  holding cards (except under R.6.2, or when the call ends the game).
 - Calls are bounded. At most nine calls occur. A player with cards always has a valid call
   available, so the current player can always act: if no legal ask exists, they must call.
 - Cards are conserved. Cards in hands plus cards in scored sets always total 54.
@@ -200,3 +209,7 @@ R.9 is one rule for citations; its points are not numbered.
 - v1.2, corrected 13 Dec 2026: R.2.5's wording now matches the consent screen, which asks
   about note-taking after each game rather than asking for an attestation. No rule of play
   changed, so the version stays and no game is affected (R.10.2; D139).
+- v1.2, clarified 28 Dec 2026: a second reader wrote the rules as a program from this page and
+  docs/determinism.md alone, and listed where it had to guess. R.4.2, R.4.3, R.5.1, R.5.2,
+  R.6.1, R.6.2, R.8.1, R.8.2, R.8.3 and R.9 now say what the game already did. No rule of play
+  changed, so the version stays and no game is affected (R.10.2; D177).

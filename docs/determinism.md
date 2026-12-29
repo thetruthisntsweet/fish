@@ -102,8 +102,8 @@ A shuffle of n items makes exactly n−1 calls to `below`.
 
 ## 5. Test vectors
 
-`packages/fish-rules/tests/vectors/rng_v1.json` holds 223 frozen values: 20 outputs for three
-seeds, the first output of every stream name at two indices, 20 `below` results for seven
+`packages/fish-rules/tests/vectors/rng_v1.json` holds 222 frozen values: 20 outputs for three
+seeds, the first output of six stream names at two indices (`cohort` has its own file, §2), 20 `below` results for seven
 values of n, and ten full shuffles of 0–53. 64-bit values are stored as decimal strings.
 A reimplementation is correct when it reproduces all of them.
 
@@ -169,6 +169,14 @@ Python tests and by `scripts/verify_rng_vectors.mjs`.
 **A game record is the seed plus the ordered list of actions** (`fish_rules.events`).
 Applying the actions to `new_game(seed)` reproduces every state and every record.
 
+**Windows are actions too.** A game starts with no window open. Each window's opening and closing
+is an action in the list, so a record replays without saying whether it was played in the
+environment or on the website. In the environment, `OpenWindow` comes at the start, after every ask
+and after every after-call choice (R.4.2). Then every seat answers with `Declare` or `Pass`, and
+`CloseWindow` follows the sixth answer. The seats are asked in ascending order, and the order makes
+no difference. On the website, a Call press that opens a window is `OpenWindow` and then the
+presser's `Declare`; `CloseWindow` comes when the second is over, and nobody passes.
+
 **Event numbers.** An *event* is an ask and its answer, a call and its result, or an
 after-call choice (R.4.2). Events are numbered 0, 1, 2, … in the order they happen. Nothing
 else advances the number: window openings, declarations, discarded declarations, votes,
@@ -190,11 +198,41 @@ Python tests and by `scripts/verify_rng_vectors.mjs`.
 
 **State hash.** Golden replays check `fish_rules.state.state_hash` after every action: the
 SHA-256 of the state's canonical encoding (fixed keys, plain values, compact JSON with sorted
-keys), named `fish-state-v1`. A hash is a test aid, not part of the game record, so the
+keys), named `fish-state-v1`. The keys are below. A hash is a test aid, not part of the game record, so the
 encoding may change, but only under a new name and with the golden replays regenerated.
+
+| Key | Value |
+|---|---|
+| `encoding` | `"fish-state-v1"` |
+| `seed` | the game's seed, as a decimal string |
+| `hands` | six lists, one per seat: card numbers, ascending |
+| `scored_by` | nine entries, one per set: the team that scored it, or `null` while in play |
+| `phase` | as in §10 |
+| `current` | the seat whose turn it is: the player a window or a call interrupted, and in run-out the selected caller. `null` from a call's result until the after-call choice is made, and once the game is over |
+| `windows_opened` | windows opened so far, run-out selections included |
+| `events`, `asks` | numbered events so far, and asks so far |
+| `window` | `{"index", "declared", "responded"}` while a window is open, else `null`: the set each seat declared or `null`, and whether each seat has answered |
+| `call` | `{"caller", "set", "source"}` while a call is being assigned, else `null`; `source` is `"window"`, `"turn"` or `"runout"` |
+| `choice` | `{"team", "candidates", "chooser", "votes", "call_event"}` during an after-call choice, else `null`; `votes` has one entry per member of the team, `null` until cast |
+| `outcome` | `"finished"` or `"unfinished"` once the game is over, else `null` |
 
 **Actions as data.** `fish_rules.codec` writes each action as `{"type": <name>, <field>:
 <int or list of ints>}`, named `fish-actions-v1`, and reads it back exactly.
+
+| Type | Fields | When |
+|---|---|---|
+| `Ask` | `seat`, `target`, `card` | on a turn |
+| `Call` | `seat`, `set_id` | on a turn in the environment, or by the selected caller in run-out |
+| `Declare` | `seat`, `set_id` | in a window |
+| `Pass` | `seat` | in a window, in the environment |
+| `Assign` | `seat`, `holders` | by the caller: the holders of the set's six cards, in order of card number |
+| `Choose` | `seat`, `chosen` | by the caller, after a call the caller's team scored |
+| `Vote` | `seat`, `chosen` | by each member of the other team, if it scored |
+| `OpenWindow`, `CloseWindow` | none | see above |
+| `AssignTimeout` | none | website: the 30 seconds to assign ran out |
+| `ChoiceTimeout` | none | website: the 15 seconds for a choice or a vote ran out |
+
+A turn that runs out is not an action. It changes who decides for the seat (R.8.4), not the game.
 
 **Game records.** `fish_rules.record.game_record` writes a game as plain data:
 `{"ruleset", "action_encoding", "seed", "outcome", "winner", "actions"}`, with the seed as a
@@ -249,7 +287,7 @@ renders it.
 | `hand_sizes` | six ints, one per seat |
 | `scored_by` | nine entries, one per set: the team that scored it, or `null` while in play |
 | `phase` | `"turn"`, `"window"`, `"assign"`, `"choose"`, `"vote"`, `"runout"` or `"over"` |
-| `current` | the seat whose turn it is, or `null` once the game is over |
+| `current` | the seat whose turn it is; `null` from a call's result until the after-call choice is made, and once the game is over (§8) |
 | `call` | `{"caller", "set_id"}` while a call is being assigned, else `null` |
 | `choice` | `{"team", "candidates", "chooser", "own_vote"}` during an after-call choice, else `null`; `chooser` is `null` when the team votes, `own_vote` is this seat's vote only |
 | `window` | `{"own_declaration", "responded"}` while a window is open, else `null`; this seat's answer only |
@@ -283,7 +321,7 @@ A one-hot block with no bit set means "none" or "not applicable".
 | 57–386 | `hand_sizes` | per seat slot, one-hot over 0–54 cards: bit 55 × slot + size |
 | 387–413 | `sets` | per set, one-hot: 3 × set + 0 in play, 1 scored by mine, 2 scored by theirs |
 | 414–420 | `phase` | one-hot: turn, window, assign, choose, vote, runout, over |
-| 421–426 | `current` | one-hot seat slot whose turn it is; none once the game is over |
+| 421–426 | `current` | one-hot seat slot whose turn it is; none during an after-call choice and once the game is over |
 | 427–432 | `call_caller` | while a call is assigned: the caller's seat slot |
 | 433–441 | `call_set` | and its set |
 | 442–443 | `choice_team` | during an after-call choice, one-hot: mine, theirs |
