@@ -123,7 +123,7 @@ corpus. Changes are listed in the [changelog](CHANGELOG.md).
 - [A4](docs/ring.md): the count of the deals as one coefficient of a polynomial, and Layer 1 checked
   without its solver
 - [Where each card can be, as rules](docs/rules-page.md): Layer 1 said again in a page of Clingo, and compared at
-  12,000 positions
+  12,000 positions; its method is proved [in Dafny](languages/dafny/README.md)
 - [Size](docs/size.md): how big Fish is beside poker, bridge and Hanabi, and why solving it needs a
   miniature
 - [Leakage](docs/leakage.md): what RQ2's leakage score measures, proved, and what it cannot show
@@ -133,7 +133,7 @@ corpus. Changes are listed in the [changelog](CHANGELOG.md).
   hidden or later can reach it
 - [Common knowledge](docs/common.md): when everyone knows more than the table has shown, and the smallest
   games in which it happens, [found with Alloy](languages/alloy/README.md), and the fewest asks,
-  [with a planner](languages/pddl/README.md)
+  [with a planner](languages/pddl/README.md); its theorem is proved [in Lean](languages/lean/README.md)
 - [Game length](docs/length.md): how long a game takes, predicted from the pilot's waits, and what a
   shorter timer would change
 - [The confirmatory procedure](docs/confirmatory.md): every formula and special case of the main tests, and

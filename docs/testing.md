@@ -280,6 +280,13 @@ outside the test suite: `scripts/groups.py` compares 57 answers with the library
 **LG3.** L1's scaling is also one line of APL, outside the test suite: `scripts/l1_apl.py` compares its tables with the
 Python's on 2,003 positions ([l1.md](l1.md) §9, [languages/apl](../languages/apl/README.md)).
 
+**LG7.** EL1's ring theorem is proved in Lean, outside the test suite: `scripts/ring_lean.py` has the proof checked, and
+its definitions run beside the Python ([common.md](common.md) §10, [languages/lean](../languages/lean/README.md)).
+
+**LG8.** Layer 1's method is proved in Dafny, also outside the test suite: `scripts/proved_layer1.py` has the proof
+checked and compares the proved program with `solve` ([deduction.md](deduction.md),
+[languages/dafny](../languages/dafny/README.md)).
+
 **LG12.** The best replies for the two largest miniatures come from Rust, checked outside the test suite:
 `scripts/fast_teams.py` compares them with Python's on every game solved before and on random ones, and proves each
 new value in Python alone ([languages/rust](../languages/rust/README.md)).
