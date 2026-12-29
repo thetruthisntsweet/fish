@@ -219,7 +219,7 @@ What the paper may say from this is decided in D172.
 | Miniature | First team | Second team | Both teams blind |
 | --- | --- | --- | --- |
 | D, 4 asks | 0.14 | 0 | 0 |
-| D, 5 asks | 0.19 | 0.05 | 0 |
+| D, 5 asks | 0.18 | 0.05 | 0 |
 | A, B and E, all limits asked about | 0 to 0.05 | 0 | 0 to 0.03 |
 
 - **It rises where the message is needed**, and is close to 0 where it is not.

@@ -2827,3 +2827,22 @@ Alternatives: single statements as the pieces (an ask says three things, and nob
 charging for "it has not moved since" (every reason would hold nearly every event); Z3's first answer (not always the
 smallest).
 Decided by the primary researcher.
+
+**D180 · 2026-12-29 · What a model of reasoning strangers says about signalling (LG16).**
+docs/strangers.md has the model, its proof, every table and the checks.
+1. **What was asked.** Two strangers in Fish's last set think about each other, a few levels deep, with nothing agreed. Can
+   the choice of an ask carry a message beyond what the ask says by the rules?
+2. **What the paper may say.** "In a model of players who reason about each other, a message can arise with no agreement: from
+   what everyone has seen, or from a small habit that points at the asker's own cards." With it goes that where only the hand
+   sizes are known there is none.
+3. **What it may not say.** That people do this, or that it holds for Fish as a whole. No size is quoted without its
+   settings, since the weight and the lean decide it.
+4. **Beside D172.** GT2 is about teams with a plan and stays as it was. In its miniature these strangers send nothing along
+   the line of play where the plan's message is needed.
+5. **RQ2** keeps its registered measure, tests and wording. This is one more reason why leakage by itself does not tell a
+   message from a mistake.
+Exploratory. No game by a person or a bot was used. It says something new about play, so Dr. Hany was asked before it was
+shown, and agreed on 29 December 2026.
+Alternatives: fitting the weight and the lean to people (that needs their games, and is not planned); leaving it out of the
+paper.
+Decided by the primary researcher.

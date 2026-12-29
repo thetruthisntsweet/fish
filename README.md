@@ -143,6 +143,8 @@ corpus. Changes are listed in the [changelog](CHANGELOG.md).
 - [Miniature Fish](docs/miniature.md): the same rules with fewer cards, small enough to solve, and
   what each one is worth, in exact fractions [with Julia](languages/julia/README.md), the two largest
   [with Rust](languages/rust/README.md)
+- [Reasoning strangers](docs/strangers.md): whether two players who only think about each other can send a
+  message with their asks, [in WebPPL](languages/webppl/README.md)
 - [Response time](docs/timing.md): which waits are public, and what timing can and cannot show
 - [Whole sets](docs/wholeset.md): the chance a model gives to all six cards of a set, and how
   calls are scored
@@ -184,6 +186,8 @@ corpus. Changes are listed in the [changelog](CHANGELOG.md).
   be answered, and when
 - [The corpus in SQL](docs/corpus-sql.md): the released file as four tables, for readers without Fish, and the
   datasheet's counts made twice ([DuckDB](languages/sql/README.md))
+- [Numbers from their files](docs/numbers.md): how a text gets each number from the results it was saved in, and stops
+  if one is missing ([Lua, in Pandoc](languages/lua/README.md))
 - [Minimum detectable effects](docs/mde.md): the smallest effect each primary metric can show,
   from the pilot, recorded before the study opened
 - [SS1](docs/ss1.md): whether a game is the right unit to resample when people play many

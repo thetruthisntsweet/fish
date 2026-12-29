@@ -1,0 +1,137 @@
+// Two strangers in Fish's last set, each thinking about the other (LG16; docs/strangers.md).
+//
+// Six cards, 0 to 5, among seats 0 to 5. Seats 0, 1 and 2 are a team, and so are 3, 4 and 5. A deal is
+// the seat of each card. `position` is written above this file by scripts/strangers.py:
+//
+//   sizes    each seat's cards before the asks everyone has seen
+//   seen     those asks: {asker, target, card, hit}
+//   asker    whose turn it is now
+//   weight   what telling a teammate one bit is worth, where a hit is worth 1
+//   lean     how strongly an asker leans to the better ask
+//   levels   the highest level to work out
+//   habit    'none', or what an asker of level 0 leans to: 'near' (cards next to its own in rank) or
+//            'low' (low cards); everyone knows of it
+//   strength how strongly
+
+var cards = [0, 1, 2, 3, 4, 5];
+var sameTeam = function(a, b) { return (a < 3) == (b < 3); };
+var handOf = function(deal, seat) { return filter(function(c) { return deal[c] == seat; }, cards); };
+
+// ------------------------------------------------------------------ what everyone has seen
+
+// Card by card, each to a seat in proportion to the room it has left: every deal equally likely.
+var dealOut = function(room) {
+  if (sum(room) == 0) { return []; }
+  var open = filter(function(s) { return room[s] > 0; }, _.range(room.length));
+  var seat = categorical({ps: map(function(s) { return room[s]; }, open), vs: open});
+  return [seat].concat(dealOut(mapIndexed(function(s, n) { return s == seat ? n - 1 : n; }, room)));
+};
+
+// An ask is legal if the asker holds another card and not this one, and the target holds a card.
+var legal = function(deal, asker, target, card) {
+  return !sameTeam(asker, target) && deal[card] != asker &&
+      handOf(deal, asker).length > 0 && handOf(deal, target).length > 0;
+};
+
+var after = function(deal, asks) {
+  if (asks.length == 0) { return deal; }
+  var a = first(asks);
+  condition(legal(deal, a.asker, a.target, a.card) && (deal[a.card] == a.target) == a.hit);
+  var moved = mapIndexed(function(c, s) { return a.hit && c == a.card ? a.asker : s; }, deal);
+  return after(moved, rest(asks));
+};
+
+var common = Infer({method: 'enumerate'}, function() {
+  return after(dealOut(position.sizes), position.seen);
+});
+
+// What a seat knows from its own hand as well.
+var known = dp.cache(function(seat, hand) {
+  return Infer({method: 'enumerate'}, function() {
+    var deal = sample(common);
+    condition(_.isEqual(handOf(deal, seat), hand));
+    return deal;
+  });
+});
+
+// ------------------------------------------------------------------ the levels
+
+var asker = position.asker;
+var held = function(seat) { return handOf(common.support()[0], seat).length; };
+var targets = filter(function(s) { return !sameTeam(s, asker) && held(s) > 0; }, [0, 1, 2, 3, 4, 5]);
+var mates = filter(function(s) { return sameTeam(s, asker) && s != asker; }, [0, 1, 2, 3, 4, 5]);
+var others = filter(function(s) { return !sameTeam(s, asker); }, [0, 1, 2, 3, 4, 5]);
+
+var pull = function(hand, card) {
+  var isNext = any(function(c) { return Math.abs(c - card) == 1; }, hand);
+  return position.habit == 'near' ? (isNext ? 1 : 0) : position.habit == 'low' ? (5 - card) / 5 : 0;
+};
+
+var asks = dp.cache(function(level, hand) {
+  return Infer({method: 'enumerate'}, function() {
+    var ask = {target: uniformDraw(targets), card: uniformDraw(_.difference(cards, hand))};
+    factor(level == 0 ? position.strength * pull(hand, ask.card) :
+        position.lean * worth(level, hand, ask));
+    return ask;
+  });
+});
+
+// The chance of a hit, and what the teammates one level down would learn.
+var worth = function(level, hand, ask) {
+  return expectation(known(asker, hand), function(deal) {
+    var hit = deal[ask.card] == ask.target ? 1 : 0;
+    var told = position.weight == 0 ? 0 :
+        listMean(map(function(mate) { return learned(level - 1, mate, deal, ask); }, mates));
+    return hit + position.weight * told;
+  });
+};
+
+// What a seat thinks after the ask and its answer, if it takes the asker to be of this level. Below
+// level 0 it takes the ask at its word: the asker lacks the card, and that is all.
+var heard = dp.cache(function(level, seat, hand, ask, hit) {
+  return Infer({method: 'enumerate'}, function() {
+    var deal = sample(known(seat, hand));
+    condition(deal[ask.card] != asker && (deal[ask.card] == ask.target) == hit);
+    factor(level < 0 ? 0 : asks(level, handOf(deal, asker)).score(ask));
+    return deal;
+  });
+});
+
+// How much surer of the true deal a seat is than before the ask, in bits.
+var learned = function(level, seat, deal, ask) {
+  var hand = handOf(deal, seat);
+  var now = heard(level, seat, hand, ask, deal[ask.card] == ask.target);
+  return (now.score(deal) - known(seat, hand).score(deal)) / Math.log(2);
+};
+
+// ------------------------------------------------------------------ what comes of it
+
+// The average over deals and over what an asker of this level does.
+var average = function(level, f) {
+  return expectation(common, function(deal) {
+    return expectation(asks(level, handOf(deal, asker)), function(ask) { return f(deal, ask); });
+  });
+};
+
+// The message: what a seat learns beyond what the same ask says at its word.
+var message = function(level, seats) {
+  return average(level, function(deal, ask) {
+    return listMean(map(function(seat) {
+      return learned(level, seat, deal, ask) - learned(-1, seat, deal, ask);
+    }, seats));
+  });
+};
+
+map(function(level) {
+  console.log(JSON.stringify({
+    level: level,
+    deals: common.support().length,
+    hits: average(level, function(deal, ask) { return deal[ask.card] == ask.target ? 1 : 0; }),
+    word: average(level, function(deal, ask) {
+      return listMean(map(function(seat) { return learned(-1, seat, deal, ask); }, mates));
+    }),
+    mates: message(level, mates),
+    others: message(level, others)
+  }));
+}, _.range(position.levels + 1));
+'done'
