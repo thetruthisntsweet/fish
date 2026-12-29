@@ -114,7 +114,8 @@ corpus. Changes are listed in the [changelog](CHANGELOG.md).
   why the scaling stops, and what the hand sizes are worth against the floor,
   with the scaling again in [one line of APL](languages/apl/README.md)
 - [DY1](docs/dy1.md): why six B1s need memory to finish, the two ways games stall, and the
-  proof that a locked game with no memory never ends
+  proof that a locked game with no memory never ends, with the lock as a chain
+  [in PRISM](languages/prism/README.md)
 - [Framing](docs/framing.md): which game Fish is, what RQ3's cross-play gap measures, and
   what a gain in bits per card can buy
 - [CC1](docs/cc1.md): why counting the deals exactly is feasible, with the state bounds proved
@@ -146,7 +147,8 @@ corpus. Changes are listed in the [changelog](CHANGELOG.md).
 - [Beliefs that fit together](docs/coherence.md): how far a model's card chances agree with the
   hand sizes and each other
 - [The placebo](docs/placebo.md): what random play gives away, H1c's pass mark, and the
-  random-asking reference
+  random-asking reference,
+  also told as a story [in ProbLog](languages/problog/README.md)
 - [Analysis configuration](docs/analysis-config.md): how B3's models are chosen, trained and
   scored, fixed before any test set is opened
 - [Information budget](docs/budget.md): how many bits of the deal are left after every event, and

@@ -2788,3 +2788,22 @@ R.10.1 asks for a new version when a rule changes. No legal action, outcome, tim
 changes, and the golden games replay, so this follows D139. Alternatives: v1.3, which would split games played
 under the same rules in the middle of collection; leaving the text, so that the next reader has to guess again.
 Decided by the primary researcher.
+
+**D178 · 2026-12-29 · DY1's chain left out running out of cards; the chain and its rate are corrected (LG5).**
+**The fault.** D155's chain says a locked game finishes only if enough locked sets are proved. A game also finishes when
+a team has no cards left: asking ends and the other team must call the rest, right or wrong (R.6.2). The rate counted
+those forced calls as proofs. It was found when LG5 asked who had won the locked games.
+**What changes** in docs/dy1.md §§1, 2, 4 and 5, `fish_research.dy1` and docs/dy1-summary.json:
+1. 309 of the 845 locked games that finished did so at the lock itself, with a team out of cards. At last-1 that is all
+   18, so proofs that come in bursts are not the reason (D155, point 3).
+2. The rate at which locked sets are proved is lower: 0.15 and not 1.7 (× 10⁻⁴) at last-1, 1,839 and not 4,186 with full
+   memory.
+3. The chain now ends a game when a team's sets are all proved, and is held up only to locks with both teams holding
+   cards. It predicts too many finishes from last-1 to last-16, where it had mostly predicted too few. The reason
+   is measured: the rate falls as a lock goes on, about a thousandfold at last-8.
+**What stands**: how often games finish, the two ways to stall, Claim A, the lengths of proofs (which never counted forced
+calls), that every game but one finishes from last-24, and the dip at last-2. No game was played again; the saved run was summarized
+again. Nothing registered uses the chain. D155 is left as it was written.
+Alternatives: only noting it on the page (its numbers would stay wrong); a chain whose rate falls with time (it would be
+fitted to these games, and nothing needs it).
+Decided by the primary researcher.

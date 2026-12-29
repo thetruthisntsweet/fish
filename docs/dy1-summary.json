@@ -19,6 +19,7 @@
       "successes_locked": 0,
       "lock_entries": 199,
       "calls_locked": 0,
+      "calls_forced": 0,
       "calls_unlocked": 1272,
       "wrong_calls": 0,
       "median_since_last_success": 41.0,
@@ -31,12 +32,52 @@
       "asks": 491893,
       "locked_games": 199,
       "locked_finished": 0,
+      "waiting_games": 199,
+      "waiting_finished": 0,
       "rate": 0.0,
       "locked_predicted": 0.0,
       "after_miss": [
         442617,
         2346,
         386
+      ],
+      "ages": [
+        {
+          "after": 0,
+          "upto": 0,
+          "proved": 0,
+          "chances": 1139
+        },
+        {
+          "after": 0,
+          "upto": 10,
+          "proved": 0,
+          "chances": 11390
+        },
+        {
+          "after": 10,
+          "upto": 30,
+          "proved": 0,
+          "chances": 22636
+        },
+        {
+          "after": 30,
+          "upto": 100,
+          "proved": 0,
+          "chances": 74958
+        },
+        {
+          "after": 100,
+          "upto": 300,
+          "proved": 0,
+          "chances": 162671
+        },
+        {
+          "after": 300,
+          "upto": 1000,
+          "proved": 0,
+          "chances": 85887
+        }
       ]
     },
     "last-1": {
@@ -55,6 +96,7 @@
       "successes_locked": 0,
       "lock_entries": 146,
       "calls_locked": 22,
+      "calls_forced": 20,
       "calls_unlocked": 2814,
       "wrong_calls": 13,
       "median_since_last_success": 77.0,
@@ -67,12 +109,52 @@
       "asks": 355336,
       "locked_games": 146,
       "locked_finished": 18,
-      "rate": 0.0001671541997492687,
-      "locked_predicted": 6.475487267613652,
+      "waiting_games": 128,
+      "waiting_finished": 0,
+      "rate": 1.5195836340842608e-05,
+      "locked_predicted": 0.8163845269246672,
       "after_miss": [
         302485,
         31338,
         8385
+      ],
+      "ages": [
+        {
+          "after": 0,
+          "upto": 0,
+          "proved": 0,
+          "chances": 433
+        },
+        {
+          "after": 0,
+          "upto": 10,
+          "proved": 2,
+          "chances": 4259
+        },
+        {
+          "after": 10,
+          "upto": 30,
+          "proved": 0,
+          "chances": 8321
+        },
+        {
+          "after": 30,
+          "upto": 100,
+          "proved": 0,
+          "chances": 26903
+        },
+        {
+          "after": 100,
+          "upto": 300,
+          "proved": 0,
+          "chances": 58787
+        },
+        {
+          "after": 300,
+          "upto": 1000,
+          "proved": 0,
+          "chances": 33345
+        }
       ]
     },
     "last-2": {
@@ -91,6 +173,7 @@
       "successes_locked": 0,
       "lock_entries": 235,
       "calls_locked": 27,
+      "calls_forced": 2,
       "calls_unlocked": 1933,
       "wrong_calls": 4,
       "median_since_last_success": 139.0,
@@ -103,12 +186,52 @@
       "asks": 451071,
       "locked_games": 235,
       "locked_finished": 3,
-      "rate": 5.935853212945436e-05,
-      "locked_predicted": 3.258803163239198,
+      "waiting_games": 233,
+      "waiting_finished": 1,
+      "rate": 5.4961603823568855e-05,
+      "locked_predicted": 4.099691800520061,
       "after_miss": [
         391895,
         18165,
         5132
+      ],
+      "ages": [
+        {
+          "after": 0,
+          "upto": 0,
+          "proved": 7,
+          "chances": 1145
+        },
+        {
+          "after": 0,
+          "upto": 10,
+          "proved": 4,
+          "chances": 11295
+        },
+        {
+          "after": 10,
+          "upto": 30,
+          "proved": 8,
+          "chances": 22284
+        },
+        {
+          "after": 30,
+          "upto": 100,
+          "proved": 6,
+          "chances": 73794
+        },
+        {
+          "after": 100,
+          "upto": 300,
+          "proved": 0,
+          "chances": 179814
+        },
+        {
+          "after": 300,
+          "upto": 1000,
+          "proved": 0,
+          "chances": 167676
+        }
       ]
     },
     "last-3": {
@@ -127,6 +250,7 @@
       "successes_locked": 0,
       "lock_entries": 280,
       "calls_locked": 47,
+      "calls_forced": 16,
       "calls_unlocked": 2457,
       "wrong_calls": 8,
       "median_since_last_success": 411.0,
@@ -139,12 +263,52 @@
       "asks": 401721,
       "locked_games": 280,
       "locked_finished": 14,
-      "rate": 9.299951125788765e-05,
-      "locked_predicted": 8.128645762718518,
+      "waiting_games": 268,
+      "waiting_finished": 2,
+      "rate": 6.13401031700961e-05,
+      "locked_predicted": 7.0844391909718585,
       "after_miss": [
         343334,
         12677,
         4216
+      ],
+      "ages": [
+        {
+          "after": 0,
+          "upto": 0,
+          "proved": 3,
+          "chances": 1169
+        },
+        {
+          "after": 0,
+          "upto": 10,
+          "proved": 10,
+          "chances": 11557
+        },
+        {
+          "after": 10,
+          "upto": 30,
+          "proved": 8,
+          "chances": 22651
+        },
+        {
+          "after": 30,
+          "upto": 100,
+          "proved": 6,
+          "chances": 75266
+        },
+        {
+          "after": 100,
+          "upto": 300,
+          "proved": 4,
+          "chances": 194423
+        },
+        {
+          "after": 300,
+          "upto": 1000,
+          "proved": 0,
+          "chances": 201482
+        }
       ]
     },
     "last-4": {
@@ -163,6 +327,7 @@
       "successes_locked": 0,
       "lock_entries": 300,
       "calls_locked": 66,
+      "calls_forced": 15,
       "calls_unlocked": 2293,
       "wrong_calls": 4,
       "median_since_last_success": 420.0,
@@ -175,12 +340,52 @@
       "asks": 407768,
       "locked_games": 300,
       "locked_finished": 10,
-      "rate": 0.00011351147755826492,
-      "locked_predicted": 8.51884040086931,
+      "waiting_games": 294,
+      "waiting_finished": 4,
+      "rate": 8.771341447684108e-05,
+      "locked_predicted": 9.707493732101925,
       "after_miss": [
         341081,
         9342,
         3275
+      ],
+      "ages": [
+        {
+          "after": 0,
+          "upto": 0,
+          "proved": 15,
+          "chances": 1386
+        },
+        {
+          "after": 0,
+          "upto": 10,
+          "proved": 8,
+          "chances": 13595
+        },
+        {
+          "after": 10,
+          "upto": 30,
+          "proved": 8,
+          "chances": 26727
+        },
+        {
+          "after": 30,
+          "upto": 100,
+          "proved": 14,
+          "chances": 87270
+        },
+        {
+          "after": 100,
+          "upto": 300,
+          "proved": 4,
+          "chances": 217982
+        },
+        {
+          "after": 300,
+          "upto": 1000,
+          "proved": 2,
+          "chances": 235865
+        }
       ]
     },
     "last-6": {
@@ -199,6 +404,7 @@
       "successes_locked": 0,
       "lock_entries": 303,
       "calls_locked": 87,
+      "calls_forced": 19,
       "calls_unlocked": 2560,
       "wrong_calls": 8,
       "median_since_last_success": 528.0,
@@ -211,12 +417,52 @@
       "asks": 377517,
       "locked_games": 303,
       "locked_finished": 21,
-      "rate": 0.00014824685316234393,
-      "locked_predicted": 15.438925984074055,
+      "waiting_games": 291,
+      "waiting_finished": 9,
+      "rate": 0.00011587110362114239,
+      "locked_predicted": 17.228571672211825,
       "after_miss": [
         302916,
         5883,
         2285
+      ],
+      "ages": [
+        {
+          "after": 0,
+          "upto": 0,
+          "proved": 22,
+          "chances": 1264
+        },
+        {
+          "after": 0,
+          "upto": 10,
+          "proved": 19,
+          "chances": 12115
+        },
+        {
+          "after": 10,
+          "upto": 30,
+          "proved": 5,
+          "chances": 23866
+        },
+        {
+          "after": 30,
+          "upto": 100,
+          "proved": 10,
+          "chances": 81466
+        },
+        {
+          "after": 100,
+          "upto": 300,
+          "proved": 10,
+          "chances": 211844
+        },
+        {
+          "after": 300,
+          "upto": 1000,
+          "proved": 2,
+          "chances": 257568
+        }
       ]
     },
     "last-8": {
@@ -235,6 +481,7 @@
       "successes_locked": 0,
       "lock_entries": 261,
       "calls_locked": 154,
+      "calls_forced": 32,
       "calls_unlocked": 2855,
       "wrong_calls": 14,
       "median_since_last_success": 584.0,
@@ -247,12 +494,52 @@
       "asks": 325012,
       "locked_games": 261,
       "locked_finished": 45,
-      "rate": 0.0003553848887576067,
-      "locked_predicted": 39.77580928709509,
+      "waiting_games": 249,
+      "waiting_finished": 33,
+      "rate": 0.0002815386781066755,
+      "locked_predicted": 47.74906026827031,
       "after_miss": [
         247024,
         4015,
         1754
+      ],
+      "ages": [
+        {
+          "after": 0,
+          "upto": 0,
+          "proved": 41,
+          "chances": 940
+        },
+        {
+          "after": 0,
+          "upto": 10,
+          "proved": 18,
+          "chances": 8535
+        },
+        {
+          "after": 10,
+          "upto": 30,
+          "proved": 17,
+          "chances": 16591
+        },
+        {
+          "after": 30,
+          "upto": 100,
+          "proved": 17,
+          "chances": 55621
+        },
+        {
+          "after": 100,
+          "upto": 300,
+          "proved": 20,
+          "chances": 143168
+        },
+        {
+          "after": 300,
+          "upto": 1000,
+          "proved": 9,
+          "chances": 209418
+        }
       ]
     },
     "last-12": {
@@ -271,6 +558,7 @@
       "successes_locked": 0,
       "lock_entries": 202,
       "calls_locked": 246,
+      "calls_forced": 75,
       "calls_unlocked": 3116,
       "wrong_calls": 26,
       "median_since_last_success": 657.5,
@@ -283,12 +571,52 @@
       "asks": 209442,
       "locked_games": 202,
       "locked_finished": 118,
-      "rate": 0.0011694182857088528,
-      "locked_predicted": 99.92732019621583,
+      "waiting_games": 171,
+      "waiting_finished": 87,
+      "rate": 0.0008128883205537148,
+      "locked_predicted": 96.48870335000575,
       "after_miss": [
         134358,
         2618,
         1234
+      ],
+      "ages": [
+        {
+          "after": 0,
+          "upto": 0,
+          "proved": 45,
+          "chances": 576
+        },
+        {
+          "after": 0,
+          "upto": 10,
+          "proved": 20,
+          "chances": 4892
+        },
+        {
+          "after": 10,
+          "upto": 30,
+          "proved": 32,
+          "chances": 8651
+        },
+        {
+          "after": 30,
+          "upto": 100,
+          "proved": 31,
+          "chances": 26496
+        },
+        {
+          "after": 100,
+          "upto": 300,
+          "proved": 28,
+          "chances": 65072
+        },
+        {
+          "after": 300,
+          "upto": 1000,
+          "proved": 15,
+          "chances": 105250
+        }
       ]
     },
     "last-16": {
@@ -307,6 +635,7 @@
       "successes_locked": 0,
       "lock_entries": 197,
       "calls_locked": 323,
+      "calls_forced": 105,
       "calls_unlocked": 3220,
       "wrong_calls": 41,
       "median_since_last_success": 759.0,
@@ -319,12 +648,52 @@
       "asks": 141875,
       "locked_games": 197,
       "locked_finished": 166,
-      "rate": 0.003231551144549384,
-      "locked_predicted": 176.56365229098398,
+      "waiting_games": 158,
+      "waiting_finished": 127,
+      "rate": 0.0021810469025132064,
+      "locked_predicted": 148.51891026074497,
       "after_miss": [
         75750,
         2054,
         1016
+      ],
+      "ages": [
+        {
+          "after": 0,
+          "upto": 0,
+          "proved": 61,
+          "chances": 504
+        },
+        {
+          "after": 0,
+          "upto": 10,
+          "proved": 37,
+          "chances": 3713
+        },
+        {
+          "after": 10,
+          "upto": 30,
+          "proved": 59,
+          "chances": 5508
+        },
+        {
+          "after": 30,
+          "upto": 100,
+          "proved": 38,
+          "chances": 12459
+        },
+        {
+          "after": 100,
+          "upto": 300,
+          "proved": 18,
+          "chances": 25852
+        },
+        {
+          "after": 300,
+          "upto": 1000,
+          "proved": 5,
+          "chances": 52420
+        }
       ]
     },
     "last-24": {
@@ -343,6 +712,7 @@
       "successes_locked": 0,
       "lock_entries": 175,
       "calls_locked": 283,
+      "calls_forced": 127,
       "calls_unlocked": 3470,
       "wrong_calls": 41,
       "median_since_last_success": 0.0,
@@ -355,12 +725,52 @@
       "asks": 87882,
       "locked_games": 175,
       "locked_finished": 175,
-      "rate": 0.02822942643391521,
-      "locked_predicted": 174.9971631933951,
+      "waiting_games": 110,
+      "waiting_finished": 110,
+      "rate": 0.015561097256857856,
+      "locked_predicted": 109.99999998260598,
       "after_miss": [
         32110,
         1600,
         848
+      ],
+      "ages": [
+        {
+          "after": 0,
+          "upto": 0,
+          "proved": 47,
+          "chances": 317
+        },
+        {
+          "after": 0,
+          "upto": 10,
+          "proved": 28,
+          "chances": 2025
+        },
+        {
+          "after": 10,
+          "upto": 30,
+          "proved": 47,
+          "chances": 2207
+        },
+        {
+          "after": 30,
+          "upto": 100,
+          "proved": 26,
+          "chances": 2539
+        },
+        {
+          "after": 100,
+          "upto": 300,
+          "proved": 6,
+          "chances": 1684
+        },
+        {
+          "after": 300,
+          "upto": 1000,
+          "proved": 2,
+          "chances": 1570
+        }
       ]
     },
     "last-32": {
@@ -379,6 +789,7 @@
       "successes_locked": 0,
       "lock_entries": 145,
       "calls_locked": 232,
+      "calls_forced": 107,
       "calls_unlocked": 3467,
       "wrong_calls": 42,
       "median_since_last_success": null,
@@ -391,12 +802,52 @@
       "asks": 75791,
       "locked_games": 145,
       "locked_finished": 145,
-      "rate": 0.07428754402817804,
-      "locked_predicted": 145.0,
+      "waiting_games": 93,
+      "waiting_finished": 93,
+      "rate": 0.04002561639449247,
+      "locked_predicted": 93.0,
       "after_miss": [
         24818,
         1513,
         788
+      ],
+      "ages": [
+        {
+          "after": 0,
+          "upto": 0,
+          "proved": 45,
+          "chances": 258
+        },
+        {
+          "after": 0,
+          "upto": 10,
+          "proved": 39,
+          "chances": 1303
+        },
+        {
+          "after": 10,
+          "upto": 30,
+          "proved": 30,
+          "chances": 1034
+        },
+        {
+          "after": 30,
+          "upto": 100,
+          "proved": 10,
+          "chances": 690
+        },
+        {
+          "after": 100,
+          "upto": 300,
+          "proved": 1,
+          "chances": 96
+        },
+        {
+          "after": 300,
+          "upto": 1000,
+          "proved": 0,
+          "chances": 0
+        }
       ]
     },
     "full": {
@@ -415,6 +866,7 @@
       "successes_locked": 0,
       "lock_entries": 130,
       "calls_locked": 198,
+      "calls_forced": 111,
       "calls_unlocked": 3536,
       "wrong_calls": 39,
       "median_since_last_success": null,
@@ -427,12 +879,52 @@
       "asks": 64377,
       "locked_games": 130,
       "locked_finished": 130,
-      "rate": 0.4186046511627907,
-      "locked_predicted": 130.0,
+      "waiting_games": 70,
+      "waiting_finished": 70,
+      "rate": 0.1839323467230444,
+      "locked_predicted": 70.0,
       "after_miss": [
         18979,
         1390,
         719
+      ],
+      "ages": [
+        {
+          "after": 0,
+          "upto": 0,
+          "proved": 42,
+          "chances": 183
+        },
+        {
+          "after": 0,
+          "upto": 10,
+          "proved": 39,
+          "chances": 394
+        },
+        {
+          "after": 10,
+          "upto": 30,
+          "proved": 6,
+          "chances": 79
+        },
+        {
+          "after": 30,
+          "upto": 100,
+          "proved": 0,
+          "chances": 0
+        },
+        {
+          "after": 100,
+          "upto": 300,
+          "proved": 0,
+          "chances": 0
+        },
+        {
+          "after": 300,
+          "upto": 1000,
+          "proved": 0,
+          "chances": 0
+        }
       ]
     }
   },

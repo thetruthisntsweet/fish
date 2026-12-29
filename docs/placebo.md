@@ -172,3 +172,65 @@ seat at every 25th event ([analysis-config.md](analysis-config.md) §7).
 - with none of the chances brought in, an even crowd stays even;
 - after many swaps every deal still fits, and every running total equals a fresh count;
 - the random askers ask evenly and call right.
+
+## 9. The reference from its definition, in ProbLog (LG23)
+
+§7's reference turns one idea into a formula: an ask picked evenly among the legal ones is likelier from a hand with
+few legal asks. ProbLog is a language where a program can hold chance. [languages/problog](../languages/problog/README.md)
+tells it the story only: the cards are dealt evenly, and whoever has the turn picks evenly among its legal asks. It
+works the chances out from what was seen. `scripts/random_asker.py` compares them with ours.
+
+**The smallest case.** Four players hold two cards each, of two sets of four. Seat 0 asks for a card of one set and
+misses. Are both its cards of that set? Counting deals says 1/5. If the ask was random it is 3/7: such a hand has 2 cards
+to ask for and a mixed hand has 6, so the ask was three times as likely from it. This was worked out by hand first, and
+ProbLog says the same.
+
+**Miniatures** ([miniature.md](miniature.md)). All 4,146 chances at 461 positions are the same fractions:
+
+| Miniature | Positions | Where asks say more than counting does |
+| --- | --- | --- |
+| B, every history of up to 4 asks | 288 | 0 |
+| C, random play of 1 to 6 asks | 129 | 74 |
+| D and E, the same | 44 | 0 |
+
+Only C tests the idea. In the others everybody is dealt one card. A player can ask only in the set of that card, so
+everybody can count its legal asks, and a random ask says nothing.
+
+**Whole games of Fish,** against `fish_research.walk`, the code that scores the reference on people's games: 20 late
+positions, 10 of careful bots that ask at random and 10 of B1s, after 120 to 295 events, with 2 to 6 deals that fit, and
+all where the reference differs from counting. The largest difference is 2 × 10⁻¹⁵, which is rounding.
+
+**The sampling.** With more than 3,000 fitting deals `walk` samples them. It was made to sample at 120 positions
+where the exact answer is known:
+
+| Deals that fit | Mean error of a chance, one crowd | Mean difference of the two crowds | Bits per card lost |
+| --- | --- | --- | --- |
+| 2 to 8 | 0.0004 to 0.0006 | 0.0006 to 0.0008 | 0.0005 to 0.0006 |
+| 50 to 500 | 0.0017 to 0.0024 | 0.0024 to 0.0040 | 0.0004 to 0.0006 |
+| 501 to 3,000 | 0.0020 to 0.0030 | 0.0027 to 0.0035 | 0.0005 to 0.0008 |
+
+So the crowds' difference is a fair sign of the error, and the loss is small beside RQ1's margin of 0.0140. The bits
+include the floor of 0.001 that is spread over the seats a card may be with. A single chance was off by up to 0.050.
+
+**How ProbLog was used.** It writes out every way things can have gone, and a few lines of ours add them up as
+fractions, which is right because no two of them can both have happened. Its own method for the whole sum was too slow
+for C (over four minutes for one position). On two smaller cases it gives the same answers.
+
+**Ten kinds of mistake were planted** on a copy, and eight were noticed:
+
+| Plant | What happened |
+| --- | --- |
+| ProbLog: a player may ask for a card it holds | 293 of 306 positions differ |
+| ProbLog: a hit does not move the card | it stops, since what was seen cannot have happened |
+| ProbLog: the legal asks are counted before the last hit | 3 of 306 differ |
+| ProbLog: an ask counts once for each reason it is legal | 10 of 306 differ, the case by hand among them. An early version had this |
+| ProbLog: an opponent without cards can be asked | **not noticed**, and nothing is wrong: who has cards is public, so it is the same for every deal |
+| our lines for the miniatures: one seat's asks left out | 7 of 306 differ |
+| `walk` and our lines: the number of opponents left out | **not noticed**, for the same reason |
+| `walk`: a hit does not add to the asker's cards of the set | off by up to 0.1 |
+| `walk`: sets that were called can still be asked in | off by up to 0.002 |
+| `walk`: one seat's asks left out | 3 to 10 of the 20 positions differ, for each seat |
+
+**Limits.** ProbLog reaches only small positions. In whole games it is told where the hidden cards may have been dealt,
+which is Layers 1 and 2's work. Beyond 3,000 deals there is no exact answer to hold the sampling to. And this checks
+the sum: whether people ask at random is another question.
