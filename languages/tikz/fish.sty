@@ -1,0 +1,31 @@
+% What the drawings share (LG20; docs/common.md, docs/miniature.md). No meaning is in colour alone.
+\ProvidesPackage{fish}
+\RequirePackage{amsmath}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta, calc, positioning}
+\renewcommand{\familydefault}{\sfdefault}
+
+\definecolor{teamshade}{gray}{0.82}
+\tikzset{
+  % a seat of the one team is white with one line round it, and of the other grey with two
+  seat/.style = {circle, draw, line width=0.7pt, minimum size=8.5mm, inner sep=0pt, font=\large},
+  one team/.style = {seat, fill=white},
+  other team/.style = {seat, fill=teamshade, double, double distance=0.7pt},
+  holds/.style = {line width=1.1pt},
+  might hold/.style = {line width=0.7pt, dashed, gray},
+  card/.style = {
+    rectangle, rounded corners=1pt, draw, fill=white, line width=0.6pt,
+    minimum width=8mm, minimum height=6mm, inner sep=1pt, font=\normalsize
+  },
+  went/.style = {-{Stealth[length=3mm]}, line width=0.9pt},
+  note/.style = {font=\normalsize, align=center},
+  box/.style = {
+    rectangle, rounded corners=2pt, draw, line width=0.6pt, fill=white, align=center,
+    inner sep=5pt, font=\normalsize
+  },
+  % where a branch ends: no frame of its own, on grey
+  end/.style = {rectangle, fill=teamshade, align=center, inner sep=5pt, font=\normalsize},
+  branch/.style = {-{Stealth[length=2.2mm]}, line width=0.6pt},
+  odds/.style = {fill=white, inner sep=2pt, font=\large},
+  title/.style = {font=\large\bfseries, align=center},
+}

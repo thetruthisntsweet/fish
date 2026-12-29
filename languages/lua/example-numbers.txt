@@ -1,0 +1,7 @@
+# name: file | which row | which field | how to write it
+folder: ../../docs
+
+ban_e3:     misses.json      | game=E and limit=3 and anyone=false      | cost_banned.2 | fraction 100
+first_any3: exact_teams.json | game=E, next call decides 3, anyone      | low           | fraction
+a_2:        mini-sizes.json  |                                          | A.3.histories | whole
+a_7:        mini-sizes.json  |                                          | A.8.histories | whole

@@ -1,0 +1,57 @@
+% Written by scripts/drawings.py ring. Do not edit.
+\begin{tikzpicture}
+  % The deal that was played
+  \node[one team] (a0) at (0.000, 2.900) {0};
+  \node[other team] (a3) at (2.511, 1.450) {3};
+  \node[one team] (a2) at (2.511, -1.450) {2};
+  \node[other team] (a5) at (0.000, -2.900) {5};
+  \node[one team] (a1) at (-2.511, -1.450) {1};
+  \node[other team] (a4) at (-2.511, 1.450) {4};
+  \node[card] (acard45) at ($(a0)!0.63!(a3)$) {Q$\,\spadesuit$};
+  \draw[holds] (a3) -- (acard45);
+  \draw[might hold] (a0) -- (acard45);
+  \node[card] (acard42) at ($(a3)!0.63!(a2)$) {9$\,\spadesuit$};
+  \draw[holds] (a2) -- (acard42);
+  \draw[might hold] (a3) -- (acard42);
+  \node[card] (acard47) at ($(a2)!0.63!(a5)$) {A$\,\spadesuit$};
+  \draw[holds] (a5) -- (acard47);
+  \draw[might hold] (a2) -- (acard47);
+  \node[card] (acard43) at ($(a5)!0.63!(a1)$) {10$\,\spadesuit$};
+  \draw[holds] (a1) -- (acard43);
+  \draw[might hold] (a5) -- (acard43);
+  \node[card] (acard44) at ($(a1)!0.63!(a4)$) {J$\,\spadesuit$};
+  \draw[holds] (a4) -- (acard44);
+  \draw[might hold] (a1) -- (acard44);
+  \node[card] (acard46) at ($(a4)!0.63!(a0)$) {K$\,\spadesuit$};
+  \draw[holds] (a0) -- (acard46);
+  \draw[might hold] (a4) -- (acard46);
+  \node[title] at (0.000, -3.950) {The deal that was played};
+  % The other deal that fits
+  \node[one team] (b0) at (8.000, 2.900) {0};
+  \node[other team] (b3) at (10.511, 1.450) {3};
+  \node[one team] (b2) at (10.511, -1.450) {2};
+  \node[other team] (b5) at (8.000, -2.900) {5};
+  \node[one team] (b1) at (5.489, -1.450) {1};
+  \node[other team] (b4) at (5.489, 1.450) {4};
+  \node[card] (bcard45) at ($(b0)!0.37!(b3)$) {Q$\,\spadesuit$};
+  \draw[holds] (b0) -- (bcard45);
+  \draw[might hold] (b3) -- (bcard45);
+  \node[card] (bcard42) at ($(b3)!0.37!(b2)$) {9$\,\spadesuit$};
+  \draw[holds] (b3) -- (bcard42);
+  \draw[might hold] (b2) -- (bcard42);
+  \node[card] (bcard47) at ($(b2)!0.37!(b5)$) {A$\,\spadesuit$};
+  \draw[holds] (b2) -- (bcard47);
+  \draw[might hold] (b5) -- (bcard47);
+  \node[card] (bcard43) at ($(b5)!0.37!(b1)$) {10$\,\spadesuit$};
+  \draw[holds] (b5) -- (bcard43);
+  \draw[might hold] (b1) -- (bcard43);
+  \node[card] (bcard44) at ($(b1)!0.37!(b4)$) {J$\,\spadesuit$};
+  \draw[holds] (b1) -- (bcard44);
+  \draw[might hold] (b4) -- (bcard44);
+  \node[card] (bcard46) at ($(b4)!0.37!(b0)$) {K$\,\spadesuit$};
+  \draw[holds] (b4) -- (bcard46);
+  \draw[might hold] (b0) -- (bcard46);
+  \node[title] at (8.000, -3.950) {The other deal that fits};
+  \draw[went] (8.000, 0) ++(30:0.95) arc[start angle=30, end angle=290, radius=0.95];
+  \node[note] at (8.000, 0) {each card\\one step};
+\end{tikzpicture}

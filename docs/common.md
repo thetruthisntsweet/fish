@@ -123,6 +123,15 @@ The seats form the ring 0–3–2–5–1–4–0, and two deals are left. Every
 every seat knows the whole deal, and knows that everybody does. The public view calls the two equally
 likely. Of all 720 ways to place the six cards, only these two show the table the same game.
 
+![Two rings of the six seats in the order 0, 3, 2, 5, 1, 4, with one card between each two neighbours. On the left, as
+dealt: 3 holds the queen, 2 the nine, 5 the ace, 1 the ten, 4 the jack and 0 the king. On the right every card is one step
+round: 0 holds the queen, 3 the nine, 2 the ace, 5 the ten, 1 the jack and 4 the king.](figures/ring.svg)
+
+*Each card is between the two seats that may hold it, with a solid line to the one that does. White seats are one team, grey
+ones the other. Both deals fit all twelve asks. Every seat holds another card in the second, so every player can tell the two
+apart, and the table cannot.* (Drawn from the saved game by `scripts/drawings.py`,
+[languages/tikz](../languages/tikz/README.md).)
+
 **Facts alone.** Seven sets have been called. The low spades and the high hearts are left, and after 27 asks four
 deals are left, in two groups of two. The six hearts lie on a ring of their own and five spades on a smaller
 one. Cards of both sets together would give a way round in smaller steps, but the facts say that every seat
