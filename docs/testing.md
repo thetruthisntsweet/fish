@@ -165,8 +165,10 @@ R3 on Layer 1's tables; `test_l1score.py` checks that the floor it scores agains
 card for card ([l1.md](l1.md)).
 
 **DY1.** `test_dy1.py` checks the lock on constructed positions and real B1 games, Claim A's
-lemma against Layer 1, that proof lengths are the fewest events, and the chain on games of the
-chain itself ([dy1.md](dy1.md)).
+lemma against Layer 1, that proof lengths are the fewest events, that calls forced by R.6.2 are not
+taken for proofs, and the chain on games of the chain itself ([dy1.md](dy1.md)). Outside the suite,
+`scripts/lock_chain.py` compares the chain's formula with the same chain in PRISM (LG5,
+[languages/prism](../languages/prism/README.md)).
 
 **B2.** `test_layer2.py` checks the count against closed forms, brute force, Layer 1 and the
 rules engine itself, `test_b2.py` the policy built on it, and `test_b2score.py` and
@@ -192,7 +194,9 @@ its loss by the amount proved, and measures what a table of card chances breaks
 
 **The placebo.** `test_randomplay.py` checks the perfect model of random play against the engine and
 against real B0s, and `test_walk.py` the sampler that carries it to long games, against exact answers
-([placebo.md](placebo.md)).
+([placebo.md](placebo.md)). Outside the suite, `scripts/random_asker.py` compares
+the random-asking reference with the same story told in ProbLog (LG23,
+[languages/problog](../languages/problog/README.md)).
 
 **Leakage.** `test_leakage.py` states what the leakage score measures as properties of small exact
 decisions and checks the scores of known ways of asking at real positions; `test_choice.py`

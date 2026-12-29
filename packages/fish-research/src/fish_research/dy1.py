@@ -38,9 +38,14 @@ fewest of the latest events from which a seat's Layer 1 still proves a set.
 
 **The lock as a chain** (``lock_rate``, ``predicted_finish``). Once locked, suppose each locked
 set is proved at the same rate per ask, independently of the others and of how long the game
-has been locked. ``lock_rate`` is that rate's estimate (calls made locked, over the asks made
-locked times the sets then open); ``predicted_finish`` is the chance, under that model, that
-some team proves the sets it still needs before 1,000 asks.
+has been locked. ``lock_rate`` is that rate's estimate (sets proved while locked, over the asks
+made locked times the sets then open). A locked game finishes when a team proves the sets it still
+needs, or when a team has none left: then it has no cards, asking ends, and the other team must
+call the rest, right or wrong (R.6.2). ``predicted_finish`` is the chance of either before 1,000
+asks. ``rates_by_age`` measures how the rate really changes with the asks since the lock.
+
+Calls that R.6.2 forces are not proofs. The first version counted them as proofs and left out
+that running out of cards ends a game (D178).
 """
 
 import math
@@ -57,11 +62,13 @@ from fish_rules.codec import action_from_data
 from fish_rules.deduce.solve import deduce
 from fish_rules.engine import apply
 from fish_rules.events import AskEvent, CallEvent, ChoiceEvent, Event
-from fish_rules.state import Outcome, State, new_game
+from fish_rules.state import CallSource, Outcome, State, new_game
 from fish_rules.view import PlayerView, project
 
 ASK_LIMIT: Final = 1_000
 """R.8.2: a game that reaches this many asks stops unfinished."""
+
+RUNOUT: Final = str(CallSource.RUNOUT)
 
 
 class SetState(StrEnum):
@@ -162,6 +169,11 @@ class Call:
     source: str
     correct: bool
 
+    @property
+    def proof(self) -> bool:
+        """Made in a lock and not forced by R.6.2, so B1 had proved it."""
+        return self.locked and self.source != RUNOUT
+
 
 @dataclass(frozen=True, slots=True)
 class LockStart:
@@ -171,6 +183,11 @@ class LockStart:
     after_asks: int
     need: tuple[int, int]
     held: tuple[int, int]
+
+    @property
+    def waiting(self) -> bool:
+        """Both teams hold cards. If one has none, the game ends without another ask (R.6.2)."""
+        return min(self.held) > 0
 
 
 @dataclass(frozen=True, slots=True)
@@ -268,12 +285,12 @@ def course(
 
 
 def lock_rate(courses: Sequence[Course]) -> float | None:
-    """The rate per open set per ask at which locked sets are proved: calls made locked over
+    """The rate per open set per ask at which locked sets are proved: proofs made locked over
     ``set_asks_locked``, pooled. None if no ask was made locked."""
     exposure = sum(c.set_asks_locked for c in courses)
     if not exposure:
         return None
-    return sum(call.locked for c in courses for call in c.calls) / exposure
+    return sum(call.proof for c in courses for call in c.calls) / exposure
 
 
 def _at_least(n: int, k: int, p: float) -> float:
@@ -283,16 +300,53 @@ def _at_least(n: int, k: int, p: float) -> float:
     return sum(math.comb(n, j) * p**j * (1 - p) ** (n - j) for j in range(k, n + 1))
 
 
-def predicted_finish(lock: LockStart, rate: float) -> float:
-    """Under the chain, the chance a game that locked as ``lock`` describes still finishes:
-    some team proves the sets it needs, each locked set proved by ask 1,000 with chance
-    1 - (1 - rate) ** (asks left), independently."""
-    left = ASK_LIMIT - lock.after_asks
+def predicted_finish(lock: LockStart, rate: float, asks: int | None = None) -> float:
+    """Under the chain, the chance a game that locked as ``lock`` describes finishes within
+    ``asks`` asks of the lock (all those left, if not given): some team proves the sets it needs, or
+    all it holds, each locked set being proved by then with chance 1 - (1 - rate) ** asks,
+    independently."""
+    left = ASK_LIMIT - lock.after_asks if asks is None else min(asks, ASK_LIMIT - lock.after_asks)
     p = 1 - (1 - rate) ** left
     miss = 1.0
     for need, held in zip(lock.need, lock.held, strict=True):
-        miss *= 1 - _at_least(held, need, p)
+        miss *= 1 - _at_least(held, min(need, held), p)
     return 1 - miss
+
+
+AGES: Final = (0, 10, 30, 100, 300, ASK_LIMIT)
+
+
+@dataclass(frozen=True, slots=True)
+class Age:
+    """Sets proved between ``after`` and ``upto`` asks into a lock, and the chances to: open sets at
+    the lock if ``upto`` is 0, and asks times the sets then open if not."""
+
+    after: int
+    upto: int
+    proved: int
+    chances: int
+
+
+def rates_by_age(courses: Sequence[Course]) -> tuple[Age, ...]:
+    """How often locked sets are proved, by how many asks the game has been locked. The first is
+    at the lock itself, before another ask. Only locks with both teams holding cards."""
+    proved, chances = [0] * len(AGES), [0] * len(AGES)
+    for c in courses:
+        if c.lock is None or not c.lock.waiting:
+            continue
+        ages = [call.after_asks - c.lock.after_asks for call in c.calls if call.proof]
+        chances[0] += sum(c.lock.held)
+        for i, upto in enumerate(AGES):
+            after = AGES[i - 1] if i else -1
+            proved[i] += sum(after < age <= upto for age in ages)
+            if i:
+                chances[i] += sum(
+                    sum(c.lock.held) - sum(age < ask for age in ages)
+                    for ask in range(after + 1, min(upto, c.asks_locked) + 1)
+                )
+    return tuple(
+        Age(AGES[i - 1] if i else 0, upto, proved[i], chances[i]) for i, upto in enumerate(AGES)
+    )
 
 
 def locked_proof_lengths(memory: MemorySetting, seed: int) -> list[int | None]:
@@ -309,7 +363,7 @@ def locked_proof_lengths(memory: MemorySetting, seed: int) -> list[int | None]:
         before, before_last = state, last
         state, records = apply(state, action_from_data(data))
         for r in records:
-            if isinstance(r, CallEvent) and str(r.source) != "runout" and locked(before):
+            if isinstance(r, CallEvent) and str(r.source) != RUNOUT and locked(before):
                 view = project(before, r.caller, before_last)
                 seen = events if keep is None else events[-keep:] if keep else []
                 out.append(proof_length(view, seen, r.set_id))
@@ -341,7 +395,9 @@ def wilson(successes: int, trials: int, z: float = 1.959963984540054) -> tuple[f
 class Summary:
     """One memory setting's games. ``unfinished_locked`` and ``unfinished_churning``: the
     unfinished games that ended locked and that did not. ``end_states``: over unfinished
-    games, how many open sets ended in each state."""
+    games, how many open sets ended in each state. ``calls_forced``: calls made locked that R.6.2
+    forced. ``waiting``: the locks with both teams holding cards. ``locked_predicted`` is over
+    these, since a lock with one team out of cards finishes at once. ``ages``: ``rates_by_age``."""
 
     games: int
     finished: int
@@ -355,6 +411,7 @@ class Summary:
     successes_locked: int
     lock_entries: int
     calls_locked: int
+    calls_forced: int
     calls_unlocked: int
     wrong_calls: int
     median_since_last_success: float | None
@@ -363,9 +420,12 @@ class Summary:
     asks: int
     locked_games: int
     locked_finished: int
+    waiting_games: int
+    waiting_finished: int
     rate: float | None
     locked_predicted: float | None
     after_miss: tuple[int, int, int]
+    ages: tuple[Age, ...]
 
 
 def summarize(courses: Sequence[Course]) -> Summary:
@@ -386,9 +446,10 @@ def summarize(courses: Sequence[Course]) -> Summary:
     calls = [call for c in courses for call in c.calls]
     rate = lock_rate(courses)
     locks = [c for c in courses if c.lock is not None]
+    waiting = [c for c in locks if c.lock is not None and c.lock.waiting]
     predicted = None
     if rate is not None:
-        predicted = sum(predicted_finish(c.lock, rate) for c in locks if c.lock is not None)
+        predicted = sum(predicted_finish(c.lock, rate) for c in waiting if c.lock is not None)
     follows = [sum(c.after_miss[i] for c in courses) for i in range(3)]
     return Summary(
         games=len(courses),
@@ -403,6 +464,7 @@ def summarize(courses: Sequence[Course]) -> Summary:
         successes_locked=sum(c.successes_locked for c in courses),
         lock_entries=sum(c.lock_entries for c in courses),
         calls_locked=sum(call.locked for call in calls),
+        calls_forced=sum(call.locked and not call.proof for call in calls),
         calls_unlocked=sum(not call.locked for call in calls),
         wrong_calls=sum(not call.correct for call in calls),
         median_since_last_success=median,
@@ -411,7 +473,10 @@ def summarize(courses: Sequence[Course]) -> Summary:
         asks=sum(c.asks for c in courses),
         locked_games=len(locks),
         locked_finished=sum(c.finished for c in locks),
+        waiting_games=len(waiting),
+        waiting_finished=sum(c.finished for c in waiting),
         rate=rate,
         locked_predicted=predicted,
         after_miss=(follows[0], follows[1], follows[2]),
+        ages=rates_by_age(courses),
     )

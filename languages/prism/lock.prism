@@ -1,0 +1,72 @@
+// The lock of docs/dy1.md §5 as a chain, in PRISM (LG5).
+//
+// A game has locked: every open set is held by one team and split between its players, so every ask
+// misses. At each ask each locked set is proved with the same chance, whatever happens to the others
+// and however long the game has been locked. The game is over when a team has the sets it needs.
+//
+// It is also over when all of a team's sets are proved. That team then has no cards, asking ends, and
+// the other team has to call the rest at once, right or wrong (R.6.2).
+
+dtmc
+
+const int need0; // how many more sets team 0 needs to win
+const int need1;
+const int held0; // how many locked sets team 0 holds
+const int held1;
+const double rate; // the chance that a locked set is proved at one ask
+
+// Sets 1 to held0 are team 0's and the next held1 are team 1's. Any after those are out of play.
+formula proved0 = (p1 & 1<=held0 ? 1 : 0) + (p2 & 2<=held0 ? 1 : 0) + (p3 & 3<=held0 ? 1 : 0)
+    + (p4 & 4<=held0 ? 1 : 0) + (p5 & 5<=held0 ? 1 : 0) + (p6 & 6<=held0 ? 1 : 0)
+    + (p7 & 7<=held0 ? 1 : 0) + (p8 & 8<=held0 ? 1 : 0) + (p9 & 9<=held0 ? 1 : 0);
+formula proved1 = (p1 & 1>held0 ? 1 : 0) + (p2 & 2>held0 ? 1 : 0) + (p3 & 3>held0 ? 1 : 0)
+    + (p4 & 4>held0 ? 1 : 0) + (p5 & 5>held0 ? 1 : 0) + (p6 & 6>held0 ? 1 : 0)
+    + (p7 & 7>held0 ? 1 : 0) + (p8 & 8>held0 ? 1 : 0) + (p9 & 9>held0 ? 1 : 0);
+formula won0 = proved0 >= need0;
+formula won1 = proved1 >= need1;
+formula out0 = proved0 >= held0; // team 0 has no cards left
+formula out1 = proved1 >= held1;
+formula over = won0 | won1 | out0 | out1;
+
+const int n1 = 1;
+const int n2 = 2;
+const int n3 = 3;
+const int n4 = 4;
+const int n5 = 5;
+const int n6 = 6;
+const int n7 = 7;
+const int n8 = 8;
+const int n9 = 9;
+
+// One step of the chain is one ask, and every module takes it together.
+//
+// The question whether the game is over is asked here only, and not in the sets below. A copy of a
+// module gets its formulas filled in first and its names changed after, so "over" in the copy for set
+// 2 would count set 2 twice and set 1 not at all.
+module game
+  [ask] !over -> true;
+  [] over -> true;
+endmodule
+
+module set1
+  p1 : bool init false;
+  [ask] !p1 & n1 <= held0 + held1 -> rate : (p1' = true) + 1 - rate : true;
+  [ask] (p1 | n1 > held0 + held1) -> true;
+endmodule
+
+module set2 = set1 [p1 = p2, n1 = n2] endmodule
+module set3 = set1 [p1 = p3, n1 = n3] endmodule
+module set4 = set1 [p1 = p4, n1 = n4] endmodule
+module set5 = set1 [p1 = p5, n1 = n5] endmodule
+module set6 = set1 [p1 = p6, n1 = n6] endmodule
+module set7 = set1 [p1 = p7, n1 = n7] endmodule
+module set8 = set1 [p1 = p8, n1 = n8] endmodule
+module set9 = set1 [p1 = p9, n1 = n9] endmodule
+
+label "over" = over;
+label "won0" = won0;
+label "won1" = won1;
+
+rewards "asks"
+  !over : 1;
+endrewards

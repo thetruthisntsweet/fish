@@ -42,6 +42,7 @@ from fish_research.dy1 import (
     proof_length,
     proves,
     proves_without_memory,
+    rates_by_age,
     set_states,
     summarize,
     wilson,
@@ -55,7 +56,8 @@ from fish_rules.playout import random_game
 from fish_rules.state import Phase, State, new_game
 from fish_rules.view import latest_event, project
 
-SCRIPT = Path(__file__).parents[3] / "scripts" / "dy1.py"
+ROOT = Path(__file__).parents[3]
+SCRIPT = ROOT / "scripts" / "dy1.py"
 SEEDS = (7_000_000, 7_000_001)
 
 
@@ -241,13 +243,22 @@ def test_the_script_does_not_depend_on_the_number_of_workers(
     assert "| last-8 | " in captured.out
     assert "| full | 2 of 2 |" in captured.out
     assert "full: 2 of 2 games" in captured.err
-    assert "| Games that locked |" in captured.out
+    assert "| Games that locked / finished |" in captured.out
+    assert "| At the lock |" in captured.out
     assert script.main([*common, "--no-full", "--workers", "2", "--json", str(two)]) == 0
     first = json.loads(one.read_text(encoding="utf-8"))
     second = json.loads(two.read_text(encoding="utf-8"))
     assert first["courses"]["last-8"] == second["courses"]["last-8"]
     assert first["summaries"]["last-8"] == second["summaries"]["last-8"]
     assert set(second["summaries"]) == {"last-8"}
+    # The saved games, summarized again without playing.
+    capsys.readouterr()
+    again = tmp_path / "again.json"
+    assert script.main(["--from", str(one), "--proofs", "3", "--summary", str(again)]) == 0
+    assert "| full | 2 of 2 |" in capsys.readouterr().out
+    kept = json.loads(again.read_text(encoding="utf-8"))
+    assert kept["summaries"] == first["summaries"]
+    assert (kept["games_per_setting"], kept["proof_games_per_setting"]) == (2, 3)
 
 
 def test_the_script_measures_proofs(capsys: pytest.CaptureFixture[str]) -> None:
@@ -383,15 +394,91 @@ def test_no_proof_from_nothing() -> None:
 
 def test_predicted_finish_closed_forms() -> None:
     lock = LockStart(after_asks=999, need=(1, 3), held=(1, 2))
-    assert math.isclose(predicted_finish(lock, 0.3), 0.3)  # one ask left, one set needed
+    # One ask left: team 0 needs its one set, or both of team 1's are proved and it is out of cards.
+    assert math.isclose(predicted_finish(lock, 0.3), 1 - 0.7 * (1 - 0.09))
     assert predicted_finish(lock, 0.0) == 0.0
-    assert predicted_finish(LockStart(0, (2, 2), (1, 1)), 1.0) == 0.0  # neither holds enough
+    # One set each and two needed: a team whose set is proved is out of cards (R.6.2).
+    assert math.isclose(predicted_finish(LockStart(999, (2, 2), (1, 1)), 0.3), 1 - 0.7**2)
     assert predicted_finish(LockStart(0, (0, 5), (0, 3)), 0.0) == 1.0  # nothing needed
+    ran_out = LockStart(0, (2, 1), (2, 0))
+    assert not ran_out.waiting
+    assert predicted_finish(ran_out, 0.0) == 1.0  # it ends without another ask
+    assert LockStart(0, (2, 2), (2, 1)).waiting
+    # Need two of two, or the other team's one: within one ask, and within none.
+    assert math.isclose(
+        predicted_finish(LockStart(0, (2, 2), (2, 1)), 0.3, 1), 1 - (1 - 0.09) * 0.7
+    )
+    assert predicted_finish(LockStart(0, (2, 2), (2, 1)), 0.3, 0) == 0.0
+    assert predicted_finish(lock, 0.3, 50) == predicted_finish(lock, 0.3)  # no more than are left
+
+
+def test_a_forced_call_is_not_a_proof() -> None:
+    """A lock that begins with one team out of cards: R.6.2 forces the calls, so they say nothing of
+    how fast sets are proved."""
+    waited = replace(
+        _course(True, 110, 10, ()),
+        calls=(
+            Call(100, True, 0, "window", True),
+            Call(110, True, 0, "window", True),
+            Call(110, True, 1, "runout", False),
+        ),
+        lock=LockStart(100, (3, 2), (2, 2)),
+        set_asks_locked=30,
+    )
+    at_once = replace(
+        _course(True, 100, 0, ()),
+        calls=(Call(100, True, 0, "runout", True), Call(100, True, 0, "runout", False)),
+        lock=LockStart(100, (2, 1), (2, 0)),
+        lock_entries=1,
+    )
+    assert lock_rate([waited, at_once]) == 2 / 30
+    s = summarize([waited, at_once])
+    assert (s.calls_locked, s.calls_forced) == (5, 3)
+    assert (s.locked_games, s.waiting_games, s.waiting_finished) == (2, 1, 1)
+    assert s.locked_predicted is not None
+    assert s.locked_predicted < 1 + 1e-9  # the lock that ended at once is not in it
+    # One of four sets at the lock; then one more, in ten asks with three sets open.
+    assert [(a.after, a.upto, a.proved, a.chances) for a in s.ages[:3]] == [
+        (0, 0, 1, 4), (0, 10, 1, 30), (10, 30, 0, 0),
+    ]  # fmt: skip
+
+
+def test_the_ages_share_out_every_proof_and_chance() -> None:
+    games = _simulate(0.01, 300, 2)
+    ages = rates_by_age(games)
+    assert sum(a.proved for a in ages) == sum(call.proof for g in games for call in g.calls)
+    assert sum(a.chances for a in ages[1:]) == sum(g.set_asks_locked for g in games)
+
+
+def test_the_kept_locks_are_the_published_ones() -> None:
+    """docs/dy1-locks.json, which scripts/lock_chain.py checks, against docs/dy1-summary.json; and
+    in every lock one team holds the sets it needs and the other does not (docs/dy1.md §9)."""
+    kept = json.loads((ROOT / "docs/dy1-locks.json").read_text(encoding="utf-8"))
+    published = json.loads((ROOT / "docs/dy1-summary.json").read_text(encoding="utf-8"))
+    assert kept.keys() == published["summaries"].keys()
+    for memory, m in kept.items():
+        s = published["summaries"][memory]
+        assert m["proved"] == s["calls_locked"] - s["calls_forced"]
+        assert math.isclose(m["proved"] / m["chances"], s["rate"])
+        locks = [
+            (LockStart(after, tuple(need), tuple(held)), finished)
+            for _, after, need, held, finished, _, _ in m["locks"]
+        ]
+        waiting = [(k, finished) for k, finished in locks if k.waiting]
+        assert len(locks) == s["locked_games"]
+        assert len(waiting) == s["waiting_games"]
+        assert sum(finished for _, finished in waiting) == s["waiting_finished"]
+        assert all(finished for k, finished in locks if not k.waiting)
+        predicted = sum(predicted_finish(k, s["rate"]) for k, _ in waiting)
+        assert math.isclose(predicted, s["locked_predicted"], abs_tol=1e-9)
+        for k, _ in locks:
+            assert sum(h >= n for n, h in zip(k.need, k.held, strict=True)) == 1
 
 
 def _simulate(rate: float, games: int, seed: int) -> list[Course]:
     """Games of the chain itself: locked at a random ask, each open set proved per ask with
-    chance ``rate``, until some team has its sets or 1,000 asks."""
+    chance ``rate``, until some team has its sets or none
+    left, or 1,000 asks."""
     rng = random.Random(seed)
     out: list[Course] = []
     for _ in range(games):
@@ -413,7 +500,7 @@ def _simulate(rate: float, games: int, seed: int) -> list[Course]:
                         held[team] -= 1
                         proved[team] += 1
                         calls.append(Call(asks, True, team, "window", True))
-                if proved[team] >= need[team]:
+                if proved[team] >= need[team] or not held[team]:
                     finished = True
                     break
         out.append(

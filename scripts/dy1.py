@@ -29,7 +29,15 @@ from functools import partial
 from pathlib import Path
 
 from fish_agents.memory import FULL, NONE, MemorySetting
-from fish_research.dy1 import Course, Summary, locked_proof_lengths, play_course, summarize
+from fish_research.dy1 import (
+    Call,
+    Course,
+    LockStart,
+    Summary,
+    locked_proof_lengths,
+    play_course,
+    summarize,
+)
 
 FIRST_SEED = 7_000_000
 KS = (1, 2, 3, 4, 6, 8, 12, 16, 24, 32)
@@ -80,8 +88,9 @@ def table(rows: Sequence[tuple[str, Summary]]) -> list[str]:
 
 def chain_table(rows: Sequence[tuple[str, Summary]]) -> list[str]:
     lines = [
-        "| B1 memory | Asks that hit | After a miss: same card / its hits | Games that locked | "
-        "Of them finished | Predicted by the chain | Rate per locked set per ask |",
+        "| B1 memory | Asks that hit | After a miss: same card / its hits | Games that locked / "
+        "finished | With both teams holding cards / finished | Predicted by the chain | "
+        "Rate per locked set per ask |",
         "|---" * 7 + "|",
     ]
     for name, s in rows:
@@ -90,10 +99,42 @@ def chain_table(rows: Sequence[tuple[str, Summary]]) -> list[str]:
         rate = "-" if s.rate is None else f"{s.rate:.2e}"
         lines.append(
             f"| {name} | {s.hits / s.asks:.3f} | {same / after:.3f} / "
-            f"{(same_hit / same if same else 0):.3f} | {s.locked_games} | {s.locked_finished} | "
-            f"{predicted} | {rate} |"
+            f"{(same_hit / same if same else 0):.3f} | {s.locked_games} / {s.locked_finished} | "
+            f"{s.waiting_games} / {s.waiting_finished} | {predicted} | {rate} |"
         )
     return lines
+
+
+def ages_table(rows: Sequence[tuple[str, Summary]]) -> list[str]:
+    """Sets proved per ten thousand chances, by how long the game has been locked."""
+    ages = rows[0][1].ages
+    heads = ["At the lock", *(f"{a.after + 1} to {a.upto} asks" for a in ages[1:])]
+    lines = ["| B1 memory | " + " | ".join(heads) + " |", "|---" * (len(heads) + 1) + "|"]
+    for name, s in rows:
+        rates = [f"{1e4 * a.proved / a.chances:,.1f}" if a.chances else "-" for a in s.ages]
+        lines.append(f"| {name} | " + " | ".join(rates) + " |")
+    return lines
+
+
+def read_courses(path: Path) -> tuple[dict[str, list[Course]], dict[str, list[int]]]:
+    """The games' courses and the proof lengths of a file this script wrote with ``--json``."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    out: dict[str, list[Course]] = {}
+    for name, games in data["courses"].items():
+        out[name] = [
+            Course(**game | {
+                "calls": tuple(Call(**call) for call in game["calls"]),
+                "end_states": tuple((s, v) for s, v in game["end_states"]),
+                "lock": game["lock"] and LockStart(
+                    game["lock"]["after_asks"],
+                    tuple(game["lock"]["need"]),
+                    tuple(game["lock"]["held"]),
+                ),
+                "after_miss": tuple(game["after_miss"]),
+            })
+            for game in games
+        ]  # fmt: skip
+    return out, data["proof_lengths"]
 
 
 def proofs(ks: Sequence[int | None], games: int, first: int, workers: int) -> dict[str, list[int]]:
@@ -121,12 +162,25 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--proofs", type=int, default=0, help="games per setting for proofs")
     parser.add_argument("--proof-k", type=int, nargs="*", default=[8, 12, 16, 24])
     parser.add_argument("--json", type=Path)
+    parser.add_argument(
+        "--from",
+        dest="saved",
+        type=Path,
+        help="summarize a file written with --json, without playing",
+    )
+    parser.add_argument("--summary", type=Path, help="write the summaries and proof lengths here")
     args = parser.parse_args(argv)
-    settings: list[MemorySetting] = [] if args.no_none or not args.games else [NONE]
-    settings += [MemorySetting.last_k(k) for k in args.k] if args.games else []
-    settings += [] if args.no_full or not args.games else [FULL]
     rows: list[tuple[str, Summary]] = []
     courses: dict[str, list[Course]] = {}
+    lengths: dict[str, list[int]] = {}
+    settings: list[MemorySetting] = []
+    if args.saved:
+        courses, lengths = read_courses(args.saved)
+        rows = [(name, summarize(games)) for name, games in courses.items()]
+    elif args.games:
+        settings = [] if args.no_none else [NONE]
+        settings += [MemorySetting.last_k(k) for k in args.k]
+        settings += [] if args.no_full else [FULL]
     for memory in settings:
         games = run(memory, args.games, args.first_seed, args.workers)
         courses[str(memory)] = games
@@ -135,8 +189,9 @@ def main(argv: list[str] | None = None) -> int:
         print("\n".join(table(rows)))
         print()
         print("\n".join(chain_table(rows)))
-    lengths: dict[str, list[int]] = {}
-    if args.proofs:
+        print()
+        print("\n".join(ages_table(rows)))
+    if args.proofs and not args.saved:
         lengths = proofs([*args.proof_k, None], args.proofs, args.first_seed, args.workers)
         print()
         print("| B1 memory | Calls made locked | Fewest latest events that prove it: median, max |")
@@ -144,6 +199,15 @@ def main(argv: list[str] | None = None) -> int:
         for name, found in lengths.items():
             summary = f"{found[len(found) // 2]}, {found[-1]}" if found else "-"
             print(f"| {name} | {len(found)} | {summary} |")
+    if args.summary:
+        kept = {
+            "first_seed": min(c.seed for games in courses.values() for c in games),
+            "games_per_setting": max(len(games) for games in courses.values()),
+            "proof_games_per_setting": args.proofs,
+            "summaries": {name: asdict(s) for name, s in rows},
+            "proof_lengths": lengths,
+        }
+        args.summary.write_text(json.dumps(kept, indent=2) + "\n", encoding="utf-8")
     if args.json:
         out = {
             "first_seed": args.first_seed,
