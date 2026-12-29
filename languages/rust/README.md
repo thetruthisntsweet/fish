@@ -10,6 +10,17 @@ Everything else is still Python: the game, the linear programs, and when to stop
 | `reply/src/solve.rs` | what a team can win from every history, and a plan that wins it |
 | `reply/src/main.rs` | answers one question after another until it is closed |
 
+**Also here:** `splits`, for LG10. It tries every way a small game of asks can go, and stops at the first position in
+which the public view is not common knowledge and the cards form no ring ([docs/common.md](../../docs/common.md) §8).
+It is written from the rules, apart from the Alloy and the Python:
+
+```bash
+cargo build --release --manifest-path languages/rust/splits/Cargo.toml
+languages/rust/splits/target/release/splits 4 2 4 9 even  # seats, sets, cards in a set, most asks
+```
+
+The rest of this page is about `reply`.
+
 [`scripts/fast_teams.py`](../../scripts/fast_teams.py) is the Python side.
 
 ## The proof does not rest on the Rust

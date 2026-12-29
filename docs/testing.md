@@ -261,6 +261,10 @@ whole ([miniature.md](miniature.md)). `test_teams.py` checks the exact solver fo
 whose joint plans can all be listed, and values worked out by hand. `test_misses.py` checks what best play
 needs in them: certain misses, asks chosen without looking at the hand, and leakage.
 
+**LG10.** The smallest games in which the public view is not common knowledge come from Alloy, checked outside the test
+suite: `scripts/smallest_split.py` asks it 58 questions with known answers, plays the games it finds in Python, and
+has both judge the same made-up positions ([common.md](common.md) §8, [languages/alloy](../languages/alloy/README.md)).
+
 **LG12.** The best replies for the two largest miniatures come from Rust, checked outside the test suite:
 `scripts/fast_teams.py` compares them with Python's on every game solved before and on random ones, and proves each
 new value in Python alone ([languages/rust](../languages/rust/README.md)).
