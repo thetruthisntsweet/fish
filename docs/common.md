@@ -12,6 +12,7 @@ everyone knows, everyone knows that everyone knows, and so on without end (EL1, 
   found, but about 60% of the positions were looked at for one kind of split only (§5).
 - **The smallest games that do** are in §8 (LG10), and **the fewest asks** in §9 (LG25): twelve are enough in two
   different ways, and nothing shorter is known.
+- **The theorem is proved by machine**, in Lean (LG7, §10).
 - **No result changes.** B1, B2, B3 and RQ1 use what one seat knows, and RQ2 measures against the public view by
   definition. The paper says "public view" and not "common knowledge".
 
@@ -75,6 +76,9 @@ Every seat has as many arrows in as out, so the arrows contain a loop that visit
 
 So every card in doubt has two possible seats, next to each other on the ring, and c_0, …, c_{k−1} give every
 pair a card. ∎
+
+**Lean has checked every step** (LG7, §10). The first half needs three seats because a card then belongs to one pair
+of neighbours only. With one or two seats the theorem holds too, for another reason.
 
 ## 3. What "held at least one of these" facts change
 
@@ -307,3 +311,49 @@ split", which is about every deal there might have been. It is asked for one sha
   both.
 
 Aumann, R. J. (1976). Agreeing to disagree. *The Annals of Statistics* 4(6): 1236–1239.
+
+## 10. The theorem in Lean (LG7)
+
+[Lean](https://lean-lang.org) is a language for proofs. The computer checks every step, and nothing can be left to the
+reader. [languages/lean](../languages/lean/README.md) has the theorem of §2 and its proof, and `scripts/ring_lean.py` has
+Lean check them.
+
+**It is proved,** for any number of cards and of seats, resting only on Lean's own three axioms and with no step skipped.
+
+- **The written proof was right.** Lean follows it in the same order, both halves and all four steps. One reason
+  had not been said: with three seats or more a card belongs to one pair of neighbours only, which the first half
+  uses all the way through.
+- **Three seats are not needed.** With two seats a card in doubt is enough to split the deals, since either hand
+  gives away the other. Then the ring goes there and back. With one seat no card is in doubt.
+
+**Is it the right sentence?** Lean can check a proof but not what was meant. So the definitions were also run. Programs
+that list the deals of a small position are proved to answer what the definitions say, and their answers are the same
+as `fish_research.common`'s at 24,562 positions:
+
+| Seats | Positions | Of them split |
+| --- | --- | --- |
+| 3, every position of up to 5 cards in doubt | 1,343 | 28 |
+| 4, every position of up to 4, and random ones of up to 7 cards | 22,822 | 100 |
+| 5, random ones | 397 | 25 |
+
+**Eight mistakes were planted** in the definitions, on a copy. Lean refused the proof for all eight. Seven were also
+tried on 4,243 small positions:
+
+| Plant | Small positions that differ |
+| --- | --- |
+| a ring where two neighbours need have no card between them | 3,928 |
+| a ring whose cards may be with other seats too | 52 |
+| a ring that may come to a seat twice | 1,040 |
+| the hand sizes left out of what fits | 4,243 |
+| one step: a seat holds as many cards, not the same ones | 34 |
+| one step: every seat holds the same cards, not some seat | 1,604 |
+| a ring that goes two places on at a time | 28 |
+| steps through deals that do not fit | not tried |
+
+A proof that no longer goes through is not a proof that the sentence is false. The small positions show that for the
+seven.
+
+**The warm-up** is [dy1.md](dy1.md) §9's claim that when a game locks, exactly one team holds the sets it needs.
+
+**Limits.** This proves the theorem and not the Python, which its tests and Alloy (§8) check. It is without "held at least
+one of these" facts, as the theorem is. How many groups a ring makes, and of what size (§2), is not in it.
