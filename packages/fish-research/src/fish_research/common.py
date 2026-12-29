@@ -23,7 +23,7 @@ from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, replace
 from math import comb, factorial, prod
 
-from fish_rules.cards import CARDS, SEATS, Card, Hand, Seat, set_of
+from fish_rules.cards import CARDS, SEATS, Card, Hand, Seat, SetId, set_cards, set_of
 from fish_rules.deduce.history import Constraints, HistoryError, SeatMask, seats_in
 from fish_rules.deduce.solve import solve
 
@@ -324,6 +324,41 @@ def group_sizes(c: Constraints, possible: Sequence[SeatMask], limit: int) -> lis
             ways *= factorial(len(kind.cards)) // prod(map(factorial, share))
         sizes[find(i)] = sizes.get(find(i), 0) + ways
     return sorted(sizes.values(), reverse=True)
+
+
+def counted_set(c: Constraints, possible: Sequence[SeatMask], set_id: SetId) -> list[int] | None:
+    """If what is known fixes how many of a set's cards each seat holds: the groups that set's cards
+    alone fall into, largest first. None if it does not fix that, or the set was gone at the anchor.
+
+    More than one group splits the whole position, whatever is open elsewhere: a seat with the same
+    hand in two deals has the same cards of this set in both, so no step leads from one group to
+    another. A fact is always about one set, and with the counts fixed the set's cards do not touch
+    the other cards' places, so every placing that fits the set is part of some fitting deal.
+
+    The count takes a seat's known cards of the set, and one more if a fact about it is still open.
+    So no seat has more than one that is not known, and what its facts say of that card is already
+    in ``possible``."""
+    cards = set_cards(set_id)
+    if not all(possible[card] for card in cards):
+        return None
+    counts = [0] * len(c.sizes)
+    for card in cards:
+        if possible[card].bit_count() == 1:
+            counts[seats_in(possible[card])[0]] += 1
+    for seat in {
+        need.seat
+        for need in c.at_least_one
+        if set_of(need.cards[0]) == set_id
+        and all(possible[card] != 1 << need.seat for card in need.cards)
+    }:
+        counts[seat] += 1
+    if sum(counts) != len(cards):
+        return None
+    only = tuple(possible[card] if card in cards else 0 for card in CARDS)
+    alone = replace(c, allowed=only, sizes=tuple(counts), at_least_one=())
+    found = groups(alone, only, factorial(len(cards)), range(len(counts)))
+    assert found is not None
+    return [len(part) for part in found.parts]
 
 
 def linked(c: Constraints, one: Sequence[Hand], other: Sequence[Hand]) -> bool:

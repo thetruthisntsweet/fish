@@ -128,7 +128,9 @@ corpus. Changes are listed in the [changelog](CHANGELOG.md).
   hand sizes and whole deals are each worth
 - [What B3 sees](docs/features.md): every input the learned model may use, and why nothing
   hidden or later can reach it
-- [Common knowledge](docs/common.md): when everyone knows more than the table has shown
+- [Common knowledge](docs/common.md): when everyone knows more than the table has shown, and the smallest
+  games in which it happens, [found with Alloy](languages/alloy/README.md), and the fewest asks,
+  [with a planner](languages/pddl/README.md)
 - [Game length](docs/length.md): how long a game takes, predicted from the pilot's waits, and what a
   shorter timer would change
 - [The confirmatory procedure](docs/confirmatory.md): every formula and special case of the main tests, and
