@@ -10,6 +10,38 @@ Some rules apply only on the project's website (timers, the Call button, bots); 
 multi-agent environment has no timers and asks every agent in every declaration window
 (R.8.6, R.8.9).
 
+## The stages of a game
+
+A game is always at one of seven stages. The picture shows every way from one to the next, with
+the rule behind it. Dashed arrows happen only in the environment. It is drawn from games the
+engine played, and a test compares it with the engine (`scripts/stages.py`). It is a map of the
+rules below and adds none.
+
+![The seven stages of a game and the arrows between them; the table below says the same in words](stages.svg)
+
+| From | To | What happens | Rules | Where |
+| --- | --- | --- | --- | --- |
+| deal | turn | first player drawn | R.1.4 | both |
+| turn | turn | ask | R.3.3 | both |
+| turn | window | window opens | R.4.2, R.8.3 | both |
+| turn | assignment | call on a turn | R.4.2 | environment |
+| turn | run-out | ask takes a team's last card | R.6.2 | both |
+| turn | over | 1,000th ask | R.8.2 | both |
+| window | window | a player answers | R.4.3, R.8.9 | both |
+| window | turn | closes, nobody declared | R.4.2 | environment |
+| window | assignment | closes, first in priority calls | R.4.3, R.8.1 | both |
+| assignment | choice | caller's team scores | R.5.2 | both |
+| assignment | vote | other team scores | R.5.2 | both |
+| assignment | run-out | a team has no cards left | R.6.2 | both |
+| assignment | over | a fifth set | R.7.2 | both |
+| choice | turn | caller chooses | R.5.2 | both |
+| vote | vote | a vote, not the last | R.5.2 | both |
+| vote | turn | vote ends | R.5.2 | both |
+| run-out | assignment | selected caller names a set | R.6.2 | both |
+
+A turn that runs out on the website is not on the map: a bot takes over the seat (R.8.4), and
+the game stays where it was.
+
 ## R.1 Components and setup
 
 - **R.1.1** Six players sit in seats 0 to 5, clockwise. Seats 0, 1 and 2 form one team, and

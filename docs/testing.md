@@ -251,6 +251,10 @@ takes its database away. Then it holds what is stored, and what each player was 
 the test suite. `scripts/second_reader.py` plays golden, random and stored games in both, and compares every position
 and everything each seat may do ([second-reader.md](second-reader.md), [languages/haskell](../languages/haskell/README.md)).
 
+**LG22.** `test_stages.py` plays games that take every arrow of the map of stages in [rules.md](rules.md), and stops if
+the engine takes another, or if the picture or its table differs from what the games did. `scripts/stages.py count` does
+the same with thousands of games, and `draw` writes the picture, which needs Graphviz.
+
 **GT2.** `test_mini.py` plays Fish for any number of seats and cards beside the real engine, through whole
 random games and through the last set at 4–4, and compares the sizes of the miniatures with every game listed
 whole ([miniature.md](miniature.md)). `test_teams.py` checks the exact solver for two teams against Kuhn poker, games

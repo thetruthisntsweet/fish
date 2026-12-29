@@ -1,0 +1,35 @@
+// Written by scripts/stages.py from games the engine played. Do not edit.
+digraph stages {
+  graph [nodesep=0.3, ranksep=0.45, bgcolor=white];
+  node [shape=box, style=rounded, fontname="Helvetica-Bold", fontsize=16];
+  edge [fontname="Helvetica", fontsize=14, arrowsize=0.8];
+  deal [shape=plaintext, fontname="Helvetica"];
+  over [peripheries=2];
+  {rank=sink; over;}
+  {rank=same; vote; choose; runout;}
+  deal [label="deal"];
+  turn [label="TURN"];
+  window [label="WINDOW"];
+  assign [label="ASSIGNMENT"];
+  choose [label="CHOICE"];
+  vote [label="VOTE"];
+  runout [label="RUN-OUT"];
+  over [label="OVER"];
+  deal -> turn [label=" first player \n drawn \n R.1.4 "];
+  turn -> turn [label=" ask \n R.3.3 ", tailport=ne, headport=e];
+  turn -> window [label=" window opens \n R.4.2, R.8.3 "];
+  turn -> assign [label=" call on a \n turn \n R.4.2 ", tailport=s, style=dashed];
+  turn -> runout [label=" ask takes a \n team's last \n card \n R.6.2 ", tailport=w];
+  turn -> over [label=" 1,000th ask \n R.8.2 ", tailport=w];
+  window -> window [label=" a player \n answers \n R.4.3, R.8.9 "];
+  window -> turn [label=" closes, \n nobody \n declared \n R.4.2 ", headport=sw, style=dashed];
+  window -> assign [label=" closes, first \n in priority \n calls \n R.4.3, R.8.1 "];
+  assign -> choose [label=" caller's team \n scores \n R.5.2 "];
+  assign -> vote [label=" other team \n scores \n R.5.2 "];
+  assign -> runout [label=" a team has no \n cards left \n R.6.2 "];
+  assign -> over [label=" a fifth set \n R.7.2 ", weight=5];
+  choose -> turn [label=" caller \n chooses \n R.5.2 ", headport=se];
+  vote -> vote [label=" a vote, not \n the last \n R.5.2 "];
+  vote -> turn [label=" vote ends \n R.5.2 ", headport=se];
+  runout -> assign [label=" selected \n caller names \n a set \n R.6.2 "];
+}
