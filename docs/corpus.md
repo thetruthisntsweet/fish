@@ -250,6 +250,31 @@ reads it back, so no writer can produce a record that does not read.
 |---|---|---|
 | seed, actions, causes, versions; seat controllers, memory settings, handovers; matchmaking, cohort table, completion; each person's cohort flag, note answer and seat consent flags (the text's version and the three confirmations); action times and server log rows as microseconds since game start | the game date, to the month | email and contact data; internal player and game ids; wall-clock times; IP addresses, user agents; consent texts and attestation times |
 
+**Names in the file.** Every field, as it is written in a record. `[]` stands for the entries of a list. The file holds
+nothing else, and `languages/sql/fields.sql` lists what is there.
+
+| Field | Is |
+|---|---|
+| `corpus`, `ruleset`, `action_encoding` | the versions of this format, the rules and the actions |
+| `seed` | the deal seed, as text: it can be larger than many programs' whole numbers |
+| `outcome`, `winner` | how the rules ended the game: `finished` with team 0 or 1, or `unfinished` with none |
+| `game.id`, `game.month` | `g-000001` and so on in this release, and the month it was played, `2026-12` |
+| `game.completion`, `game.matchmaking`, `game.cohort_table` | §3 |
+| `game.server_commit`, `game.protocol_version`, `game.bot_delays` | §3 |
+| `seats` | six entries, seat 0 first: who sat down (§4) |
+| `seats[].person`, `seats[].cohort`, `seats[].note` | the pseudonym, whether held out, and the note answer: `yes`, `no`, `declined` or `unanswered`. Empty for a bot |
+| `seats[].agent`, `seats[].memory`, `seats[].k` | the bot's version, empty for a person; the memory setting, and its k if it is `last-k` |
+| `seats[].consent.version`, `seats[].consent.us_resident_adult`, `seats[].consent.agrees`, `seats[].consent.no_outside_communication` | the seat's consent flags (§2.2) |
+| `actions` | the actions in order, with `actions[].type`, `actions[].seat`, `actions[].target`, `actions[].card`, `actions[].set_id`, `actions[].chosen` and `actions[].holders` as each needs (determinism.md §8). Cards are numbers (determinism.md §6) |
+| `causes` | for each action, `causes[].seat` or `causes[].timer` (§5.1) |
+| `times` | for each action, when it was received and when the update was sent (§5.1) |
+| `log` | the server log rows (§5.2), each with `log[].type`, `log[].seat`, `log[].after` (actions applied so far) and `log[].at_us` |
+| `log[].rtt_us` | in an `rtt` row: the round trip |
+| `log[].input`, `log[].reason` | in a `rejected` row: what came, as it came, and why it was refused. `log[].reason` is also why a `handover` happened |
+| `log[].delay_us`, `log[].dropped` | in a `bot_delay` row |
+| `log[].state` | in a `connection` row |
+| `log[].agent`, `log[].memory`, `log[].k` | in a `handover` row: the bot that took the seat |
+
 - **Players** appear under a pseudonym drawn at random for each release, the same for every
   game of that release and unrelated to any internal identifier, so per-player analyses
   (T1.1 §5.1, the most-frequent-players check) still work.

@@ -19,7 +19,8 @@ the frozen export; a few are decisions still to be made, listed in §8.
 Numbers marked *freeze* are computed from the frozen export, never counted by hand:
 `fish_server.corpus_export` gives the games and the reasons games were left out, and
 `fish_rules.corpus.analysis_flags` and `response_times` give everything per game. T4.5
-writes a script that prints them all; the datasheet quotes its output.
+writes a script that prints them all; the datasheet quotes its output. The same counts are made a second time in SQL,
+from the file alone ([corpus-sql.md](corpus-sql.md)).
 
 ## 1. Motivation
 
@@ -43,7 +44,7 @@ writes a script that prints them all; the datasheet quotes its output.
 | Are there recommended splits? | Yes. The held-out cohort's games are the cohort test set; games mixing cohort and other players are in no split; all other games are split 70/15/15 into train, validation and test by a hash of each game's deal seed with a published partition seed, so anyone can recompute the split (docs/corpus.md §6, `fish-partition-v1`; D145). | now |
 | Errors, noise or redundancies? | Response times include network delay; round-trip samples are provided to allow for it. Server timestamps are on one monotonic clock per game. No game appears twice. Every stored game was checked weekly during collection (`fish_server.integrity`: whole logs that replay, consent flags, cohort tables, one seed per game), and each week's copy was compared with the last. Faults found, and the games excluded for them with the decision that excluded each, are listed from docs/runbooks/collection.md §6 and docs/decisions.md. | now; the list at freeze |
 | Self-contained, or does it rely on external resources? | Self-contained, but replaying a game to recover hands and states needs the rules engine, `fish-rules` (Apache-2.0), at the ruleset version recorded in each game. | now |
-| Confidential data? | None: no free text is collected (there is no chat), and contact data never leaves the server. | now |
+| Confidential data? | None. There is no chat and nowhere on the website to type text, and contact data never leaves the server. One field could hold text all the same: a message that the server could not read is kept as it came, up to 1,000 characters. No page of the website sends one. The frozen export is searched for them before the release ([corpus-sql.md](corpus-sql.md) §4). | now; the search at freeze |
 | Offensive or distressing content? | None: games contain only card-game actions. | now |
 | Does it identify subpopulations? | Only the held-out cohort, a random 15% of sign-ups. No demographics are collected. Each person confirms only that they live in the United States and are a legal adult where they live (18 or older; 19 in Alabama and Nebraska; 21 in Mississippi), and that confirmation is released as a flag on each of their seats (`us_resident_adult`, always true), with no age or state. | now |
 | Can individuals be identified? | Not from the data: persons appear under per-release random pseudonyms, dates are kept to the month, and no names, emails, ids, wall-clock times or network identifiers are released. Someone who knows a player's games and month could in principle recognise them; the datasheet says so. | now |

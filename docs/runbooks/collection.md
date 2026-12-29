@@ -139,3 +139,8 @@ python -m fish_server.left_out --json /tmp/left-out.json
 Its "in the corpus" total must equal the export's `exported:`. On the laptop, on the frozen
 export: `uv run python scripts/participation.py FROZEN.jsonl.gz --json docs/participation.json`.
 Keep both files' counts for the paper and the data sheet.
+
+Then the counts a second time, in SQL (LG18, [corpus-sql.md](../corpus-sql.md)):
+`uv run --with duckdb==2.0.1 python scripts/corpus_sql.py compare FROZEN.jsonl.gz`, and `count` in place of
+`compare` for the numbers. `unread_input` has to be empty. If it is not, somebody has written to the server by hand, and what
+they typed has to be read before anything is released.

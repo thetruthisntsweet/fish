@@ -291,6 +291,10 @@ checked and compares the proved program with `solve` ([deduction.md](deduction.m
 does that, and `find` tests that no reason is longer than it has to be ([reasons.md](reasons.md),
 [languages/smt](../languages/smt/README.md)).
 
+**LG18.** The datasheet's counts are made a second time in SQL, also outside the test suite: `scripts/corpus_sql.py compare`
+holds them to the Python's, and `plants` tries ten mistakes ([corpus-sql.md](corpus-sql.md),
+[languages/sql](../languages/sql/README.md)).
+
 **LG12.** The best replies for the two largest miniatures come from Rust, checked outside the test suite:
 `scripts/fast_teams.py` compares them with Python's on every game solved before and on random ones, and proves each
 new value in Python alone ([languages/rust](../languages/rust/README.md)).
