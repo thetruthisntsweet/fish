@@ -19,6 +19,10 @@ cargo build --release --manifest-path languages/rust/splits/Cargo.toml
 languages/rust/splits/target/release/splits 4 2 4 9 even  # seats, sets, cards in a set, most asks
 ```
 
+**And** `endings`, for LG25. It looks for ends of games, two sets left, that split after few asks, and for legal runs
+of asks to them. `scripts/shortest_split.py endings` runs it and plays each run in the real engine
+([docs/common.md](../../docs/common.md) §9). Build it as above.
+
 The rest of this page is about `reply`.
 
 [`scripts/fast_teams.py`](../../scripts/fast_teams.py) is the Python side.

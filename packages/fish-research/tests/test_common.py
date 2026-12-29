@@ -9,7 +9,8 @@
 - **The faster ways**: the groups' sizes without listing every deal, and links found one pair at a
   time, against the full lists.
 - **One set by itself**: the groups its cards fall into, against every deal of the whole position;
-  and a game of full-size Fish that splits from the deal, with no set called.
+  a game of full-size Fish that splits from the deal, with no set called; and one that splits in as
+  few asks with two sets left.
 - **Two legal games** whose deals split, one by a ring and one by facts alone, with every deal that
   could have shown the same game found by playing it through the engine.
 - **What facts do**: one that splits deals no ring splits, one that leaves a ring whole, and the one
@@ -45,7 +46,17 @@ from fish_rules.codec import action_from_data
 from fish_rules.deduce.games import knowledge
 from fish_rules.deduce.history import AtLeastOne, Constraints, seat_mask, seats_in
 from fish_rules.engine import IllegalActionError, apply
-from fish_rules.events import Action, Ask, Record, Visibility
+from fish_rules.events import (
+    Action,
+    Ask,
+    Assign,
+    CloseWindow,
+    Declare,
+    OpenWindow,
+    Record,
+    Visibility,
+    Vote,
+)
 from fish_rules.state import new_game
 
 type Masks = tuple[int, ...]
@@ -398,6 +409,42 @@ def test_full_size_fish_can_split_from_the_deal() -> None:
     assert ring(after.anchor) is None  # not in the theorem's sense: 48 other cards are in doubt
     assert all(after.anchor[card] == 0b111111 for card in CARDS if set_of(card) != 1)
     assert counted_set(after.constraints, after.anchor, 0) is None
+
+
+def test_the_last_two_sets_can_split_in_twelve_asks() -> None:
+    """With two sets left, each of their twelve cards is asked for once: eight miss, four are found.
+    That leaves a ring of cards of both sets, though neither was dealt one card to each seat."""
+    holders = [int(s) for s in "311240014540"]  # of cards 0 to 11
+    others = iter(range(12, 54))
+    hands = [[card for card, s in enumerate(holders) if s == seat] for seat in SEATS]
+    for hand in hands:
+        hand += itertools.islice(others, 9 - len(hand))
+    dealt = replace(new_game(0), hands=tuple(tuple(hand) for hand in hands))
+    state, actions = dealt, list[Action]()
+
+    def act(*some: Action) -> None:
+        nonlocal state
+        for action in some:
+            state, _ = apply(state, action)
+            actions.append(action)
+
+    for n, set_id in enumerate(range(2, 9)):  # each called wrongly, by the team that does not score
+        caller, voters = ((0, (3, 4, 5)), (3, (0, 1, 2)))[n % 2]
+        act(OpenWindow(), Declare(caller, set_id), CloseWindow())
+        true = [state.holder(card) for card in range(6 * set_id, 6 * set_id + 6)]
+        act(Assign(caller, (caller,) * 5 + (caller + (true == [caller] * 6),)))
+        act(*(Vote(seat, voters[2] if n == 6 else voters[0]) for seat in voters))
+    asks = "5-1-8 1-4-0 4-0-11 4-2-1 2-4-2 4-0-7 0-4-4 0-4-10 0-4-9 4-1-6 1-3-3 3-0-5"
+    act(*(Ask(*map(int, move.split("-"))) for move in asks.split()))  # who, whom, which card
+    *_, before, after = knowledge(dealt, actions, None)
+    whole = group_sizes(before.constraints, before.anchor, ALL)
+    assert whole is not None
+    assert len(whole) == 1
+    assert group_sizes(after.constraints, after.anchor, ALL) == [2, 2]
+    found = ring(after.anchor)
+    assert found is not None
+    assert {set_of(card) for card in in_doubt(after.anchor)} == {0, 1}
+    assert all(len(set(half)) < len(SEATS) for half in (holders[:6], holders[6:]))
 
 
 def hands_of(c: Constraints, found: Masks, placing: Sequence[int]) -> tuple[Hand, ...]:

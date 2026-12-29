@@ -10,7 +10,8 @@ everyone knows, everyone knows that everyone knows, and so on without end (EL1, 
   cards in doubt form a ring round all six seats (§2). Those facts allow others (§3).
 - **Legal games can get there** (§4), in twelve asks from the deal, with no set called. In 160 bot games none was
   found, but about 60% of the positions were looked at for one kind of split only (§5).
-- **The smallest games that do** are in §8 (LG10).
+- **The smallest games that do** are in §8 (LG10), and **the fewest asks** in §9 (LG25): twelve are enough in two
+  different ways, and nothing shorter is known.
 - **No result changes.** B1, B2, B3 and RQ1 use what one seat knows, and RQ2 measures against the public view by
   definition. The paper says "public view" and not "common knowledge".
 
@@ -241,5 +242,68 @@ game can go, and Alloy confirms one of the games it finds, with hands of 4, 2, 1
 - Six mistakes were planted in copies of the model: a deal left out, a miss that says nothing about the asker, deals
   joined in one step only, one seat never compared, one's own team asked, and the fact that an asker holds a card of
   the set dropped. All six are noticed.
+
+## 9. The fewest asks (LG25)
+
+How soon can full-size Fish split, if all six players work towards it and see every hand? Two ways are known. Both
+take twelve asks. That nothing takes fewer is proved for the first way only.
+
+**Early, in one set.** This is the game from the deal of §4. It needs a set of which every hand is dealt one card, and
+17.2% of deals have one (seeds 0 to 19,999). Then twelve asks always do, whoever begins, and no fewer do it this way.
+
+- *No fewer.* Each of the six cards has to be ruled out for four seats. A miss does so for two, and is about one
+  card. A planner, Fast Downward, finds a plan of twelve for seed 0 and proves it the shortest.
+- *Always.* Those deals differ in names only: the seats of a team, the two teams, and the six cards. So the one plan
+  was carried over by name to 100 deals with each of the six seats to begin. All 600 are legal in the real engine
+  and split at the twelfth ask, and not before.
+
+**Early, there is no other way.** Say some seat may hold no card of a set. From any deal, move its cards of the set
+one at a time to where they are in a deal in which it has none. Whoever takes such a card gives back one that nobody
+has asked about. No fact is broken, since that seat was never shown to hold a card of the set. Each step leaves four
+hands alone, so all the deals are joined, as far as this set goes. While cards can be given back like that one set
+does not bear on another, so if no set splits, nothing does. So every seat must be sure to hold a card of some one
+set, and it has six. This is for a table with enough cards about that nobody has asked for. It does not hold at the
+end of a game.
+
+**Late, in two sets.** Seven sets are called first, which takes no asks, and twelve cards are left. **Each of them
+is asked for once.** In one such game eight miss and four are found. Every card that was missed is ruled out for two
+seats only, but few cards are left, so the hand sizes and the facts do the rest: each of the eight has two seats
+left, and the pairs are a ring of cards of both sets. `test_common.py` plays it.
+
+| Cards still in doubt at the end | Misses and hits | Legal games found |
+| --- | --- | --- |
+| 4 and 4 | 8 and 4 | 8 |
+| 5 and 4 | 9 and 3 | 32 |
+| 6 and 4 | 10 and 2 | 1 |
+| 6 and 5 | 11 and 1 | 2 |
+| 6 and 6, one set dealt one card each | 12 and 0 | 8 |
+
+These were built backwards, from two deals that are to stay apart, and each was then played in the real engine. The
+last row is the early way again, at the end of a game: six cards asked for twice. In the other rows no set is dealt
+one card each.
+
+**Can eleven do?** Not known. Counting does not rule it out: there are positions at the end of a game that need only
+9 misses and 2 hits, or 10 and 1. But the turn goes to whoever was asked, and an asker needs a card of the set. Of
+the 64 such positions found, none has a legal run of eleven asks to it. That was a random search, over the last two
+sets only. So twelve is the fewest known.
+
+**For a given deal** without a set dealt one each, a planner was asked for any way to a late split. It found one for
+8 of the first 10 such deals (all but seeds 3 and 10), after 24 to 40 asks. Those are the first it found, not the
+shortest.
+
+**How it was done.** [`languages/pddl`](../languages/pddl/README.md) says the moves as a planner reads them, and
+[`languages/rust/endings`](../languages/rust/README.md) looks for the late games. A planner cannot be asked for "a
+split", which is about every deal there might have been. It is asked for one shape that is known to split.
+
+**Checks.**
+
+- Every plan and every game above is played in the real engine, and `fish_research.common` finds the split.
+- In 40 random games the asks that the PDDL allows, and what it says they show, are the engine's after every ask.
+- Seven mistakes were planted, six in the moves or the deal and one in the late goal: a miss that rules out one seat
+  only, a turn that does not pass, an ask without a card of the set, an ask of one's own team, a hit that leaves the
+  card, two cards that changed places, and asks that need not be possible in the second deal. All are noticed.
+- The first try at a late goal was wrong. It asked for a ring, and the engine saw no split: one of the asks could
+  not have been made in the ring's other deal, so that deal was already out. Now every ask has to be possible in
+  both.
 
 Aumann, R. J. (1976). Agreeing to disagree. *The Annals of Statistics* 4(6): 1236–1239.

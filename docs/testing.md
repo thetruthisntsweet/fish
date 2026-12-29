@@ -265,6 +265,14 @@ needs in them: certain misses, asks chosen without looking at the hand, and leak
 suite: `scripts/smallest_split.py` asks it 58 questions with known answers, plays the games it finds in Python, and
 has both judge the same made-up positions ([common.md](common.md) §8, [languages/alloy](../languages/alloy/README.md)).
 
+**LG25.** The fewest asks after which full-size Fish can split come from a planner and a search, also outside the test
+suite: `scripts/shortest_split.py` plays everything they find in the real engine, and `rules` holds the planner's moves to
+the engine's ([common.md](common.md) §9, [languages/pddl](../languages/pddl/README.md)).
+
+**LG4.** The two groups of [symmetry.md](symmetry.md) and the number of truly different deals are checked by GAP, also
+outside the test suite: `scripts/groups.py` compares 57 answers with the library and with a count of its own
+([symmetry.md](symmetry.md) §8, [languages/gap](../languages/gap/README.md)).
+
 **LG12.** The best replies for the two largest miniatures come from Rust, checked outside the test suite:
 `scripts/fast_teams.py` compares them with Python's on every game solved before and on random ones, and proves each
 new value in Python alone ([languages/rust](../languages/rust/README.md)).
