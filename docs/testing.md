@@ -295,6 +295,17 @@ does that, and `find` tests that no reason is longer than it has to be ([reasons
 holds them to the Python's, and `plants` tries ten mistakes ([corpus-sql.md](corpus-sql.md),
 [languages/sql](../languages/sql/README.md)).
 
+**LG19.** Pandoc can fill a text's numbers in from their results files. `scripts/fill_numbers.py trial` does that for
+miniature.md's tables and compares, and `plants` tries thirteen mistakes ([numbers.md](numbers.md),
+[languages/lua](../languages/lua/README.md)).
+
+**LG16.** The model of reasoning strangers is written twice, in WebPPL and on tables in Python, outside the test suite:
+`scripts/strangers.py check` compares them, and holds what everyone has seen to the engine and to Layers 1 and 2
+([strangers.md](strangers.md), [languages/webppl](../languages/webppl/README.md)).
+
+**LG20.** The two drawings are written by `scripts/drawings.py`, which holds them to the engine and to the solver's values
+first and refuses to draw what does not fit ([languages/tikz](../languages/tikz/README.md)).
+
 **LG12.** The best replies for the two largest miniatures come from Rust, checked outside the test suite:
 `scripts/fast_teams.py` compares them with Python's on every game solved before and on random ones, and proves each
 new value in Python alone ([languages/rust](../languages/rust/README.md)).

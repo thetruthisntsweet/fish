@@ -208,6 +208,22 @@ lot, must say who holds each card. The three that were won are public. The asker
 teammate who holds one of the last three cannot tell the asker's from the other teammate's, unless the choice
 of asks told it. With a rule agreed beforehand it does, and both teammates know every card.
 
+**One such rule fits in a sentence:** ask for the three cards after your own, going round. Whoever hears three asks in a row
+knows the card before them. Played from all 720 deals it is worth exactly 1/90.
+
+**Why asking blind loses exactly half.** A blind team goes down a fixed list, and the rules make it pass over the asker's own
+card. If that card is one of the first three on the list, which is so half the time, everyone sees the gap and knows the card.
+So even a team that never looks at its hand sends the message half the time. That is worth 1/180.
+
+![Two trees side by side, for a team with a rule and a team that asks blind. Both begin with three hits, a chance of 1/60, and
+then the player who has to call is drawn. With chance 1/3 it is the asker, who has to guess: worth 0. With chance 2/3 it is a
+teammate. With the rule the teammate knows every card: worth 1, so 1/90 in all. Asking blind, the teammate saw a skip half the
+time, worth 1, and otherwise guesses, worth 0, so 1/180 in all.](figures/message.svg)
+
+*A right call is worth 1 and a wrong one −1, so a guess between two hands is worth 0.* (Drawn by `scripts/drawings.py`, which
+plays both teams from every deal and refuses to draw unless the branches come to the solver's values,
+[languages/tikz](../languages/tikz/README.md).)
+
 So **deliberate signalling can be part of best play in a miniature with Fish's rules**, but here it is carried
 by which real question is asked, not by a question known to fail. This was not one of the results planned for: it
 came out of the comparison with blind teams.
@@ -219,7 +235,7 @@ What the paper may say from this is decided in D172.
 | Miniature | First team | Second team | Both teams blind |
 | --- | --- | --- | --- |
 | D, 4 asks | 0.14 | 0 | 0 |
-| D, 5 asks | 0.19 | 0.05 | 0 |
+| D, 5 asks | 0.18 | 0.05 | 0 |
 | A, B and E, all limits asked about | 0 to 0.05 | 0 | 0 to 0.03 |
 
 - **It rises where the message is needed**, and is close to 0 where it is not.

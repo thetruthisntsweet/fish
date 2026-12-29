@@ -1,0 +1,29 @@
+% Written by scripts/drawings.py message. Do not edit.
+\begin{tikzpicture}
+  \node[box, thick] (told) at (-4.2, 0) {\textbf{A team with a rule}\\ask for the three cards after your own};
+  \node[box] (toldall) at (-4.2, -2.7) {it holds the whole set};
+  \draw[branch] (told) -- node[odds] {three hits: $\tfrac{1}{5}$ $\times$ $\tfrac{1}{4}$ $\times$ $\tfrac{1}{3}$ = $\tfrac{1}{60}$} (toldall);
+  \node[box] (toldasker) at (-6.1, -5.2) {the asker\\has to call};
+  \node[box] (toldmate) at (-2.3000000000000003, -5.2) {a teammate\\has to call};
+  \draw[branch] (toldall) -- node[odds] {$\tfrac{1}{3}$} (toldasker);
+  \draw[branch] (toldall) -- node[odds] {$\tfrac{2}{3}$} (toldmate);
+  \node[end] (toldzero) at (-6.1, -7.9) {a guess:\\worth 0};
+  \draw[branch] (toldasker) -- (toldzero);
+  \node[box, thick] (silent) at (4.2, 0) {\textbf{A team that asks blind}\\ask down a list, skipping your own card};
+  \node[box] (silentall) at (4.2, -2.7) {it holds the whole set};
+  \draw[branch] (silent) -- node[odds] {three hits: $\tfrac{1}{5}$ $\times$ $\tfrac{1}{4}$ $\times$ $\tfrac{1}{3}$ = $\tfrac{1}{60}$} (silentall);
+  \node[box] (silentasker) at (2.3000000000000003, -5.2) {the asker\\has to call};
+  \node[box] (silentmate) at (6.1, -5.2) {a teammate\\has to call};
+  \draw[branch] (silentall) -- node[odds] {$\tfrac{1}{3}$} (silentasker);
+  \draw[branch] (silentall) -- node[odds] {$\tfrac{2}{3}$} (silentmate);
+  \node[end] (silentzero) at (2.3000000000000003, -7.9) {a guess:\\worth 0};
+  \draw[branch] (silentasker) -- (silentzero);
+  \node[end] (knows) at (-2.3000000000000003, -7.9) {knows every\\card: worth 1};
+  \draw[branch] (toldmate) -- (knows);
+  \node[end] (skip) at (5.05, -7.9) {saw a skip:\\worth 1};
+  \node[end] (not) at (7.2, -7.9) {a guess:\\worth 0};
+  \draw[branch] (silentmate) -- node[odds] {$\tfrac{1}{2}$} (skip);
+  \draw[branch] (silentmate) -- node[odds] {$\tfrac{1}{2}$} (not);
+  \node[title] at (-4.2, -9.5) {$\tfrac{1}{60}$ $\times$ $\tfrac{2}{3}$ = $\tfrac{1}{90}$};
+  \node[title] at (4.2, -9.5) {$\tfrac{1}{60}$ $\times$ $\tfrac{2}{3}$ $\times$ $\tfrac{1}{2}$ = $\tfrac{1}{180}$};
+\end{tikzpicture}
