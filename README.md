@@ -182,6 +182,8 @@ corpus. Changes are listed in the [changelog](CHANGELOG.md).
   is released
 - [Datasheet plan](docs/datasheet-plan.md): how each question of the corpus datasheet will
   be answered, and when
+- [The corpus in SQL](docs/corpus-sql.md): the released file as four tables, for readers without Fish, and the
+  datasheet's counts made twice ([DuckDB](languages/sql/README.md))
 - [Minimum detectable effects](docs/mde.md): the smallest effect each primary metric can show,
   from the pilot, recorded before the study opened
 - [SS1](docs/ss1.md): whether a game is the right unit to resample when people play many
