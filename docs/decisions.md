@@ -2807,3 +2807,23 @@ again. Nothing registered uses the chain. D155 is left as it was written.
 Alternatives: only noting it on the page (its numbers would stay wrong); a chain whose rate falls with time (it would be
 fitted to these games, and nothing needs it).
 Decided by the primary researcher.
+
+**D179 · 2026-12-29 · What counts as the reason for a certain miss, fixed before any person's game is looked at this way
+(LG21).**
+A reason is the smallest set of past events that, with the screen and the asker's own hand, rules out that the ask could
+hit ([reasons.md](reasons.md)).
+1. The pieces are whole events, since age belongs to events.
+2. A card is taken to stay where it is unless it was seen to move, at no cost. So a reason is the least that has to be
+   remembered.
+3. Of several equally small reasons, the one whose oldest event is the most recent, then the next oldest, and so on. The
+   shortest memory that would have been enough is kept beside it.
+4. Asks where every legal ask was a certain miss are counted and left out.
+5. The number to look at is the share whose reason is one event. Tried on two players whose mistakes are known, it is
+   69% for one that forgets and 0% for one that never puts two events together. A single ask with a longer reason can
+   be either, so nothing is said about single asks.
+Exploratory. The registered memory test stays as it is, with its two groups. For people it waits for T4.5, uses the
+training split, and is shown once Dr. Hany has agreed.
+Alternatives: single statements as the pieces (an ask says three things, and nobody remembers one without the others);
+charging for "it has not moved since" (every reason would hold nearly every event); Z3's first answer (not always the
+smallest).
+Decided by the primary researcher.

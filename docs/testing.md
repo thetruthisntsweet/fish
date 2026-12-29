@@ -287,6 +287,10 @@ its definitions run beside the Python ([common.md](common.md) §10, [languages/l
 checked and compares the proved program with `solve` ([deduction.md](deduction.md),
 [languages/dafny](../languages/dafny/README.md)).
 
+**LG21.** Z3 judges every ask of some bot games beside Layer 1, also outside the test suite: `scripts/reasons.py check`
+does that, and `find` tests that no reason is longer than it has to be ([reasons.md](reasons.md),
+[languages/smt](../languages/smt/README.md)).
+
 **LG12.** The best replies for the two largest miniatures come from Rust, checked outside the test suite:
 `scripts/fast_teams.py` compares them with Python's on every game solved before and on random ones, and proves each
 new value in Python alone ([languages/rust](../languages/rust/README.md)).
