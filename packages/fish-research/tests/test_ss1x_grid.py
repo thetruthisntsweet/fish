@@ -4,6 +4,7 @@ the reference rule judge as docs/ss1x.md states."""
 
 import hashlib
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -11,6 +12,7 @@ import pytest
 from fish_research.confirmatory.family import FAMILY, Hypothesis
 from fish_research.ss1.corpus import generate
 from fish_research.ss1.settings import Settings
+from fish_research.ss1.truth import population_truths
 from fish_research.ss1x.criteria import (
     COVERAGE,
     Failure,
@@ -21,8 +23,13 @@ from fish_research.ss1x.criteria import (
 )
 from fish_research.ss1x.grid import (
     CELLS,
+    INFORMATIVE_DRIFT,
+    STRESS_CELL,
     Calibration,
+    base_settings,
     calibrate_cell,
+    centred_informative,
+    drift,
     grid,
     read_calibration,
     root,
@@ -66,6 +73,62 @@ def test_effects_reach_the_cohort_s_truths() -> None:
     assert cohort.truth_rq2 == pytest.approx(0.03)
     assert cohort.truth_h2c == pytest.approx(-0.02)
     assert cohort.ratio_rq1 == pytest.approx(0.01)
+
+
+def test_every_setting_s_truths_are_its_effects_or_it_says_not() -> None:
+    """The check the first informative null got past (D182)."""
+    for s in grid(CALIBRATION):
+        truths = population_truths(s.settings, root("drift/1"))["cohort"]
+        assert s.settings.b2_leak is not None
+        found = {"H1a": truths[0], "H2a": truths[1], "H2c": truths[1] - s.settings.b2_leak}
+        off = max(abs(found[h] - s.effects[h]) for h in FAMILY)
+        assert (off < 1e-12) == s.centred, s.name
+        if not s.centred:
+            assert off > 0.004
+
+
+def test_the_centred_informative_settings_are_centred() -> None:
+    null, alternative = centred_informative(CALIBRATION)
+    assert null.true_nulls == FAMILY
+    assert alternative.true_nulls == ()
+    for s in (null, alternative):
+        assert s.settings.informative == 0.3
+        assert s.settings.b2_leak is not None
+        truths = population_truths(s.settings, root("drift/1"))["cohort"]
+        found = {"H1a": truths[0], "H2a": truths[1], "H2c": truths[1] - s.settings.b2_leak}
+        # one root is within about four of its own standard errors
+        assert found["H1a"] == pytest.approx(s.effects["H1a"], abs=7e-4)
+        assert found["H2a"] == pytest.approx(s.effects["H2a"], abs=3e-4)
+        assert found["H2c"] == pytest.approx(s.effects["H2c"], abs=3e-4)
+
+
+def test_the_recorded_drift() -> None:
+    settings = settings_for(base_settings(STRESS_CELL, informative=0.3), dict.fromkeys(FAMILY, 0.0))
+    few = drift(settings, pools=4)
+    assert few["H1a"] == pytest.approx(INFORMATIVE_DRIFT["H1a"], abs=3.5e-4)
+    assert few["H2a"] == pytest.approx(INFORMATIVE_DRIFT["H2a"], abs=1.5e-4)
+    assert few["H2c"] == few["H2a"]
+    plain = drift(settings_for(base_settings(STRESS_CELL), dict.fromkeys(FAMILY, 0.0)), pools=1)
+    assert plain == dict.fromkeys(FAMILY, 0.0)
+
+
+def test_a_negative_effect_is_null_for_a_one_sided_test() -> None:
+    by_name = {s.name: s for s in grid(CALIBRATION)}
+    below = by_name["shape 1.0, rho 0.1: theta -0.5 delta"]
+    assert below.true_nulls == FAMILY
+    assert below.zero_effects == ("H2a", "H2c")
+    above = by_name["shape 1.0, rho 0.1: theta +0.5 delta"]
+    assert above.true_nulls == above.zero_effects == ("H2a", "H2c")
+    negative = [s for s in by_name.values() if min(s.effects.values()) < 0]
+    assert len(negative) == 60
+    assert all(s.kind == "equivalence" and s.true_nulls == FAMILY for s in negative)
+    two_sided = replace(below, effects={"H1a": 0.0, "H2a": 0.0, "H2c": -0.01})
+    assert two_sided.true_nulls == ("H1a", "H2a")
+
+
+def test_the_limits_keep_the_checks_they_were_derived_over() -> None:
+    settings = [s for s in grid(CALIBRATION) if s.kind in ("expected", "equivalence")]
+    assert sum(len(s.zero_effects) + 1 for s in settings if s.zero_effects) == 930
 
 
 def test_seeds_are_derived_from_the_batch_names() -> None:

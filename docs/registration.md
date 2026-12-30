@@ -33,8 +33,16 @@ To check a downloaded copy:
 shasum -a 256 fish-registration.pdf fish-registration-attachments.zip
 ```
 
+## Changes since the deposit
+
+| Amendment | Date | What changed |
+| --- | --- | --- |
+| A24 (D182) | 29 December 2026 | A limitation in Research Questions §5.4 was wrong and is withdrawn: under informative participation the family-wise error is 0.038 and not about 0.20. No hypothesis, measure, test or margin changes |
+
+The next is A25.
+
 ## When the plan changes
 
 The registration cannot be edited. A change to a registered analysis is recorded in the decision log, gets the next
-amendment number (A24), and is added on OSF as an update, before any test set it affects is opened. D143's freeze still
+amendment number, and is added on OSF as an update, before any test set it affects is opened. D143's freeze still
 decides which changes are allowed. After the S11 analysis, a change is reported as a deviation.

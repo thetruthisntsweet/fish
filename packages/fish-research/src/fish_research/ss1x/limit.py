@@ -87,11 +87,11 @@ def null_indicators(
     columns: list[np.ndarray] = []
     names: list[str] = []
     for index, setting in enumerate(settings):
-        if setting.kind not in ("expected", "equivalence") or not setting.true_nulls:
+        if setting.kind not in ("expected", "equivalence") or not setting.zero_effects:
             continue
         data = load_arrays(out, batch, index)
         p = np.where(data["testable"][:, j, :] > 0, data["p"][:, j, :], 1.0)
-        nulls = [FAMILY.index(h) for h in setting.true_nulls]
+        nulls = [FAMILY.index(h) for h in setting.zero_effects]
         transformed = p.copy()
         for m in nulls:
             transformed[:, m] = _ranks(p[:, m], rng)
