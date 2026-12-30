@@ -1,7 +1,7 @@
 """A simulated corpus, its test sets, and the shares each observation carries.
 
 ``generate(settings, root, k)`` builds corpus ``k`` of a setting from the root seed. Its
-random draws come from seven streams, one per part (``settings.PARTICIPATION`` to
+random draws come from separate streams, one per part (``settings.PARTICIPATION`` to
 ``settings.TRUTH``), each ``np.random.default_rng(np.random.SeedSequence(root,
 spawn_key=(k, part)))``. A setting that changes one part, such as the cohort's shift, leaves
 the draws of the others unchanged, so corpus ``k`` is paired across settings that share the
@@ -26,7 +26,8 @@ proportional to the size |w_c| a_c. The game-level observation takes the rest of
 card-decisions N_g: its gain has mean r_pop · (N_g - Σ_j n_true(g, j)), so each game's total
 has mean r_pop · N_g whatever the shares (item 2). RQ2's observation is its actions A = Σ a_c
 and their leakage L = A · (leak + v'_g) + u'_j · A_t + e', A_t its actions of the trait's
-kinds.
+kinds. With ``Settings.influence`` c, both u_j and u'_j gain c times what the others at the table
+add (``model.others``), from a stream of its own.
 
 **The shares** (item 2). Each category's exposure x̂_c, its mean gain per event, and r_val,
 the gain per card-decision, are estimated on the validation split, never set to their true
@@ -45,8 +46,11 @@ from fish_research.ss1.model import (
     Ints,
     Players,
     cohort_scales,
+    draw_pairs,
+    draw_teams,
     draw_traits,
     lean,
+    others,
     previous_seat,
     scales,
     seat,
@@ -56,6 +60,7 @@ from fish_research.ss1.settings import (
     DECISIONS,
     EVENT_MIX,
     GAME_EFFECTS,
+    INFLUENCE,
     MATCHMAKING,
     NOISE,
     PARTICIPATION,
@@ -289,7 +294,14 @@ def generate(
     # Event mix: each player's lean, then each observation's events.
     eta = rng[EVENT_MIX].standard_normal(n_players)
     rates = lean(settings, eta, z)
-    players = Players(z=z, weights=weights, cohort=cohort, u=u, u2=u2, rates=rates)
+    pairs = None
+    if settings.influence and settings.influence_kind == "pairs":
+        own = cohort_scales(settings) or scale
+        sd1 = np.where(cohort, own.trait_rq1, scale.trait_rq1)
+        sd2 = np.where(cohort, own.trait_rq2, scale.trait_rq2)
+        pairs = (draw_pairs(n_players, sd1, rng[INFLUENCE]),
+                 draw_pairs(n_players, sd2, rng[INFLUENCE]))  # fmt: skip
+    players = Players(z=z, weights=weights, cohort=cohort, u=u, u2=u2, rates=rates, pairs=pairs)
     obs_player = tables.ravel()
     counts = rng[EVENT_MIX].poisson(rates[obs_player]).astype(np.float64)
 
@@ -308,6 +320,12 @@ def generate(
     r_pop_obs = np.where(in_cohort, settings.cohort_mu(), settings.mu)
     size = counts * np.abs(settings.gain_weights())[None, :]
     trait = u[obs_player] + settings.carry * u[previous_seat(tables).ravel()]
+    trait2 = u2[obs_player]
+    if settings.influence:
+        teams = draw_teams(total_games, rng[INFLUENCE])
+        kind, (one, two) = settings.influence_kind, pairs or (None, None)
+        trait = trait + settings.influence * others(kind, u, tables, teams, one).ravel()
+        trait2 = trait2 + settings.influence * others(kind, u2, tables, teams, two).ravel()
     by_category = (
         settings.mu * weight * counts
         + (trait[:, None] * settings.trait_mask[None, :] + v[obs_game][:, None]) * size
@@ -335,7 +353,7 @@ def generate(
     leak_rate = np.where(in_cohort, settings.cohort_leak_rate(), settings.leak)
     obs_leak = (
         actions * (leak_rate + v2[obs_game])
-        + u2[obs_player] * trait_actions
+        + trait2 * trait_actions
         + scale.noise_rq2 * np.sqrt(actions) * noise_leak
     )
     obs_b2 = None
