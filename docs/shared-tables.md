@@ -1,0 +1,115 @@
+# Shared tables: when a player's habits show in other people's scores
+
+The held-out group is about 30 people who keep meeting each other. Suppose one person's habits change what everyone at
+their table gives away. Then two games that share that person are alike, in the scores of the others too. The main tests
+([confirmatory.md](confirmatory.md)) group scores by the player who acted and by the game, so they cannot see it. An
+external statistician pointed this out on 29 December 2026 (his scripts: [reviews](../reviews/2026-12-29-statistics/README.md)).
+
+**So far:** the registered tests work when there is no such influence, and stop working soon after there is some. How
+much there is when people play Fish is not known. Nothing here uses a human game.
+
+The plan, the rule for choosing a repair and what each result would mean are in the planning document (SS1 Shared Tables
+Plan). This page has its subtask 2: how badly the registered tests do.
+
+## 1. What is simulated
+
+SS1's corpora ([ss1.md](ss1.md)), with one thing added. A player's score carries their own habit, and also a
+**coefficient** times what the others at the table add:
+
+| Kind | What is added |
+| --- | --- |
+| table | the average habit of the other five |
+| teammates | of the two teammates |
+| opponents | of the three opponents |
+| opposite | the teammates' average less the opponents' |
+| pairs | the average of something that each two players share only with each other |
+
+At coefficient 0.5, the others' average habit counts half as much as a player's own. The habits average 0 over people, so
+**every true effect is exactly 0** and every claim a test makes is false. Teams are drawn at random: the simulator's
+seats run from the most active player to the least, so teams by seat would put the busiest three together.
+
+756 settings: 20, 29 and 45 players; participation shapes 0.5, 1.0 and 1.5; player shares (ρ) 0.02, 0.05, 0.1 and 0.2;
+each kind at 0.1, 0.25, 0.5 and 1, and none. 150 games and 2,000 simulated groups each.
+
+## 2. What the registered tests do
+
+The worst over the twelve combinations of shape and ρ, for influence from the whole table:
+
+| Players | | None | 0.1 | 0.25 | 0.5 | 1 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 20 | false positives, worst test | 0.059 | 0.076 | 0.106 | 0.172 | 0.306 |
+| | any false claim, after Holm | 0.054 | 0.065 | 0.106 | 0.171 | 0.323 |
+| | 95% intervals that cover | 0.944 | 0.926 | 0.893 | 0.828 | 0.684 |
+| 29 | false positives, worst test | 0.061 | 0.073 | 0.105 | 0.167 | 0.305 |
+| | any false claim, after Holm | 0.052 | 0.067 | 0.104 | 0.171 | 0.324 |
+| | 95% intervals that cover | 0.941 | 0.927 | 0.895 | 0.834 | 0.686 |
+| 45 | false positives, worst test | 0.065 | 0.080 | 0.115 | 0.177 | 0.310 |
+| | any false claim, after Holm | 0.055 | 0.061 | 0.097 | 0.166 | 0.320 |
+| | 95% intervals that cover | 0.935 | 0.920 | 0.885 | 0.823 | 0.690 |
+
+By test, the middle of the 24 designs with 29 or 45 players:
+
+| | None | 0.1 | 0.25 | 0.5 | 1 |
+| --- | --- | --- | --- | --- | --- |
+| H1a | 0.050 | 0.059 | 0.074 | 0.098 | 0.153 |
+| H2a | 0.058 | 0.068 | 0.085 | 0.120 | 0.184 |
+| H2c (two-sided) | 0.050 | 0.065 | 0.097 | 0.156 | 0.280 |
+
+- **It starts early.** At 0.1 some designs already cover less than 93% of the time, and at 0.25 all 24 do.
+- **Who does the influencing makes no difference.** Teammates only and opponents only give the whole table's figures, to
+  within 0.006.
+- **Two kinds do next to nothing:** opposite signs, and pairs. (Pairs reach 0.071 with 20 players at 1.)
+- **More people do not help.** 20, 29 and 45 players do about equally badly.
+- **It is the standard error.** At 0.5 the estimates spread 1.3 to 1.5 times as far as the tests think they do (the
+  middle design of each test). The fallback for a negative variance was never used.
+
+## 3. Why
+
+Add up a table's scores when every player acts equally much. Each person's habit is in the sum once for themself, and then
+in the scores of those they influence, for the coefficient in all. So a person moves the total by 1 + c times their habit,
+and the true variance from habits grows by (1 + c)². That is so whether the influence falls on two teammates, three
+opponents or all five. With opposite signs it cancels to nothing.
+
+The tests keep the products of two scores by the same person or from the same game. They miss a person's own score in
+one game times someone else's, moved by them, in another. More games do not cure that, and neither do more people. A test
+in the suite shows both facts exactly, in fractions, on three games among seven people.
+
+## 4. Two reservations
+
+- **2,000 groups are enough to see this and not to pass a test.** An error of 0.05 is measured to about ±0.01. With no
+  influence the worst figures here, 0.059 to 0.065, are within what noise and 36 designs give, and the settings share their
+  random draws, so they err together. H2a's middle figure of 0.058 is one to watch in the larger batches.
+- **What was expected and what came.** Written down before: the registered way fails from about 0.25 at 29 players. It
+  falls short of the plan's coverage of 0.93 at 0.1.
+
+## 5. The reviewer's simulation and this one
+
+His script draws its own rosters and scores and passes them to this repository's estimator. The same design through this
+repository's own model code, 3,000 groups each:
+
+| Coefficient | False positives, his | here | Coverage, his | here |
+| --- | --- | --- | --- | --- |
+| 0 | 0.055 | 0.052 | 0.946 | 0.945 |
+| 0.5 | 0.116 | 0.116 | 0.858 | 0.850 |
+| 1 | 0.169 | 0.167 | 0.761 | 0.750 |
+
+His is one set of rosters used throughout with even play, and this draws them anew.
+
+## 6. What it means for the study
+
+Nothing changes in how the tests are computed. What changes is **when they may support a conclusion** (D183): only for as
+much influence as they have been shown to stand, measured on the training games before any test set is opened, and with at
+least 29 people. Otherwise the estimates are reported as not confirmed. Other ways of getting the standard error
+come next.
+
+## 7. Running it
+
+```bash
+uv run python scripts/shared_tables.py --out ~/FishSS1x --time      # how long it will take
+caffeinate -dims uv run python scripts/shared_tables.py --out ~/FishSS1x
+```
+
+About two hours on an M5. [shared-tables.json](shared-tables.json) has every setting's figures, rounded to four places.
+`tests/test_ss1x_tables.py` in fish-research has the checks: what the others add against its words; true effects of 0; the
+exact variances; and, planted in a copy, a player who counts as influencing themself, teams swapped, teams by seat, a null
+moved off 0, the leakage left out, an average over the wrong number and pairs counted once. Each was caught.

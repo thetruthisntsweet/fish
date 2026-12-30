@@ -39,7 +39,9 @@ shasum -a 256 fish-registration.pdf fish-registration-attachments.zip
 | --- | --- | --- |
 | A24 (D182) | 29 December 2026 | A limitation in Research Questions §5.4 was wrong and is withdrawn: under informative participation the family-wise error is 0.038 and not about 0.20. No hypothesis, measure, test or margin changes |
 
-The next is A25.
+| A25 (D183) | 30 December 2026 | A main test supports a confirmatory conclusion only for as much influence between players as it has been shown to stand, and with at least 29 people in the held-out group; otherwise its result is reported as not confirmed. The tests themselves do not change |
+
+The next is A26. Neither is on OSF yet.
 
 ## When the plan changes
 

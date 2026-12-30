@@ -38,7 +38,7 @@ target-version = "py314"
 src = ["packages/*/src", "packages/*/tests"]
 # Prototypes are dated scratch code kept as the record behind cited figures (D133); they are
 # run by hand, never linted, type-checked or tested.
-extend-exclude = ["packages/*/prototypes"]
+extend-exclude = ["packages/*/prototypes", "reviews"]  # reviews: a reviewer's own files, kept as sent
 
 [tool.ruff.lint]
 select = [
