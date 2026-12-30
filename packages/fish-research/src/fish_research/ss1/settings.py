@@ -56,9 +56,13 @@ NOISE: Final = 5
 TRUTH: Final = 6
 RESAMPLING: Final = 7
 B2: Final = 8
-PARTS: Final = 9
+INFLUENCE: Final = 9
+PARTS: Final = 10
 """The random streams of one corpus, in a fixed order (SS1 Simulation Plan, item 4). A new part
 goes at the end, so earlier runs can be reproduced."""
+
+type Influence = Literal["table", "teammates", "opponents", "opposite", "pairs"]
+"""Whose habits a player's scores also carry (SS1 Shared Tables Plan, 3; ``model.others``)."""
 
 type TestSetName = Literal["cohort", "in_population", "thousand"]
 
@@ -104,6 +108,12 @@ class Settings:
     carry: float = 0.0
     """The share of the previous seat's trait each RQ1 observation also carries: gains that
     depend on two players' traits (item 5)."""
+
+    influence: float = 0.0
+    """How much of the others' traits every observation also carries, RQ1's and RQ2's, next to the
+    player's own: the coefficient of the SS1 Shared Tables Plan. 0 leaves a corpus as before."""
+    influence_kind: Influence = "table"
+    """Who the others are."""
 
     # Games.
     game_share: float = 0.2

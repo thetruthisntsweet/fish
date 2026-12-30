@@ -31,8 +31,11 @@ from fish_research.ss1.model import (
     Ints,
     Players,
     cohort_scales,
+    draw_pairs,
+    draw_teams,
     draw_traits,
     lean,
+    others,
     previous_seat,
     scales,
     seat,
@@ -48,17 +51,32 @@ REPLAYS: Final = 50
 
 
 def expected_terms(
-    settings: Settings, u: Floats, u2: Floats, rates: Floats, tables: Ints
+    settings: Settings,
+    u: Floats,
+    u2: Floats,
+    rates: Floats,
+    tables: Ints,
+    teams: Ints | None = None,
+    pairs: tuple[Floats, Floats] | None = None,
 ) -> tuple[float, float, float]:
     """For ``tables`` of players with traits ``u``, ``u2`` and expected events ``rates``: the
-    summed RQ1 trait term, the expected actions, and the summed RQ2 trait term."""
+    summed RQ1 trait term, the expected actions, and the summed RQ2 trait term. With
+    ``Settings.influence`` it needs the tables' ``teams``, and the ``pairs`` for that kind."""
     mask = settings.trait_mask
     trait_size = rates @ (np.abs(settings.gain_weights()) * mask)
     seats = tables.ravel()
     before = previous_seat(tables).ravel()
-    gain = (u[seats] + settings.carry * u[before]) * trait_size[seats]
+    trait = u[seats] + settings.carry * u[before]
+    trait2 = u2[seats]
+    if settings.influence:
+        if teams is None:
+            raise ValueError("influence needs the tables' teams")
+        kind, (one, two) = settings.influence_kind, pairs or (None, None)
+        trait = trait + settings.influence * others(kind, u, tables, teams, one).ravel()
+        trait2 = trait2 + settings.influence * others(kind, u2, tables, teams, two).ravel()
+    gain = trait * trait_size[seats]
     actions = rates.sum(axis=1)[seats]
-    leak = u2[seats] * (rates @ mask)[seats]
+    leak = trait2 * (rates @ mask)[seats]
     return float(gain.sum()), float(actions.sum()), float(leak.sum())
 
 
@@ -104,7 +122,14 @@ def population_truths(settings: Settings, root: int) -> dict[TestSetName, tuple[
             u, u2 = draw_traits(settings, z, rng, scale, is_cohort, cohort_scales(settings))
             rates = lean(settings, rng.standard_normal(size), z)
             tables = seat(np.exp(settings.participation * z), games, rng)
-            totals += expected_terms(settings, u, u2, rates, tables)
+            teams, pairs = None, None
+            if settings.influence:
+                teams = draw_teams(games, rng)
+                if settings.influence_kind == "pairs":
+                    ones = np.ones(size)
+                    pairs = (draw_pairs(size, scale.trait_rq1 * ones, rng),
+                             draw_pairs(size, scale.trait_rq2 * ones, rng))  # fmt: skip
+            totals += expected_terms(settings, u, u2, rates, tables, teams, pairs)
         gain, actions, leak = (float(t) for t in totals)
         leak_pop = settings.cohort_leak_rate() if name == "cohort" else settings.leak
         truths[name] = _ratios(settings, r_pop, repeats * games, (gain, actions, leak), leak_pop)
@@ -123,5 +148,8 @@ def in_population_truth(
     else:
         pool = np.flatnonzero(~players.cohort)
         tables = pool[seat(players.weights[pool], REPLAYS * games, rng)]
-    terms = expected_terms(settings, players.u, players.u2, players.rates, tables)
+    teams = draw_teams(len(tables), rng) if settings.influence else None
+    terms = expected_terms(
+        settings, players.u, players.u2, players.rates, tables, teams, players.pairs
+    )
     return _ratios(settings, settings.mu, len(tables), terms)

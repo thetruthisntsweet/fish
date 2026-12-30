@@ -6,7 +6,7 @@ from dataclasses import dataclass
 import numpy as np
 from numpy.typing import NDArray
 
-from fish_research.ss1.settings import KIND_OF, RATES, SEATS, Settings
+from fish_research.ss1.settings import KIND_OF, RATES, SEATS, Influence, Settings
 
 type Floats = NDArray[np.float64]
 type Ints = NDArray[np.int64]
@@ -81,6 +81,8 @@ class Players:
     """RQ2 trait, in leakage per action of the trait's kinds."""
     rates: Floats
     """Expected events per game in each category, shape (players, 9)."""
+    pairs: tuple[Floats, Floats] | None = None
+    """What each two players share of their own, for RQ1 and for RQ2 (``draw_pairs``)."""
 
 
 def lean(settings: Settings, eta: Floats, z: Floats) -> Floats:
@@ -139,3 +141,52 @@ def seat(weights: Floats, games: int, rng: np.random.Generator) -> Ints:
 def previous_seat(tables: Ints) -> Ints:
     """Each seat's previous seat at its table, the last seat's being the first's."""
     return np.roll(tables, 1, axis=1)
+
+
+# ---------------------------------------------------------------- what others at a table add
+
+
+def draw_teams(games: int, rng: np.random.Generator) -> Ints:
+    """Each seat's team, 0 or 1, three seats each, shape (games, 6), drawn evenly. The order of a
+    table's seats here is the order in which they were drawn, the most active first, so teams by
+    seat would put the busiest three together."""
+    order = np.argsort(rng.random((games, SEATS)), axis=1)
+    return (order >= SEATS // 2).astype(np.int64)
+
+
+def draw_pairs(players: int, sd: Floats, rng: np.random.Generator) -> Floats:
+    """A symmetric table of what each two players share of their own, with a zero diagonal. The
+    entry of i and j has standard deviation √(sd_i · sd_j), so a pair's size is a trait's."""
+    upper = np.triu(rng.standard_normal((players, players)), 1)
+    root = np.sqrt(sd)
+    return (upper + upper.T) * root[:, None] * root[None, :]
+
+
+def others(
+    kind: Influence, values: Floats, tables: Ints, teams: Ints, pairs: Floats | None
+) -> Floats:
+    """What the others at the table add to each seat, before the coefficient, shape (games, 6).
+    Never the player's own trait:
+
+    - ``table``: the mean trait of the other five;
+    - ``teammates``: of the other two of the team; ``opponents``: of the three opponents;
+    - ``opposite``: the teammates' mean less the opponents';
+    - ``pairs``: the mean of what the player shares with each of the other five.
+    """
+    if kind == "pairs":
+        if pairs is None:
+            raise ValueError("the pairs have not been drawn")
+        return pairs[tables[:, :, None], tables[:, None, :]].sum(axis=2) / (SEATS - 1)
+    at = values[tables]
+    whole = at.sum(axis=1, keepdims=True)
+    if kind == "table":
+        return (whole - at) / (SEATS - 1)
+    second = (at * teams).sum(axis=1, keepdims=True)
+    team = np.where(teams == 1, second, whole - second)
+    half = SEATS // 2
+    mates, against = (team - at) / (half - 1), (whole - team) / half
+    if kind == "teammates":
+        return mates
+    if kind == "opponents":
+        return against
+    return mates - against
