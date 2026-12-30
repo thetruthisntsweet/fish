@@ -250,3 +250,5 @@ Then fix forward instead: a fix merged to main, then a new tag.
 | Mon 14 Dec | Checked (§2) | 603384a | Sanjeev |
 | Mon 28 Dec | Deployed `site-2026.12.28`: the two faults of D175. The first game it affects is the first with this commit as its `server_commit` | e1d90e2 | Sanjeev |
 | Mon 28 Dec | Checked (§2) | e1d90e2 | Sanjeev |
+| Tue 29 Dec | Deployed `site-2026.12.29`: the fault of D176. The first game it affects is the first with this commit as its `server_commit` | 6c641f0 | Sanjeev |
+| Tue 29 Dec | Checked (§2) | 6c641f0 | Sanjeev |
