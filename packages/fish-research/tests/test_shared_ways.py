@@ -117,6 +117,34 @@ def test_what_each_way_gets_right_on_average(extra: int) -> None:
 
 
 @pytest.mark.parametrize("extra", [0, 1])
+def test_each_cluster_of_table_members_is_right_on_its_own(extra: int) -> None:
+    """For independent scores each player's part is, on average, the variance of all the scores
+    of the games they sat in, and each game's part its own."""
+    t = small(extra)
+    whole, layout = Dense(t), sh.Layout(t)
+    noise = whole.m @ whole.kernels[4] @ whole.m.T
+    form = layout.forms["members"]
+    u = form.u.reshape(t.d.size, -1)
+    for player in range(PLAYERS):
+        theirs = np.abs(t.d)[(t.roster == player).any(axis=1)].sum()
+        assert u[:, player] @ noise @ u[:, player] == pytest.approx(theirs)
+    for g in range(GAMES):
+        one = whole.game[:, g]
+        assert -form.blocks[g, 0, 0] * (one @ noise @ one) == pytest.approx(
+            5 * np.abs(t.d[g]).sum()
+        )
+
+
+def test_someone_at_every_table_leaves_no_cluster_to_measure() -> None:
+    """What is left is 0 but for rounding, which falls either way from one example to another."""
+    for seed in range(12):
+        t = small(0, seed)
+        roster = np.where(t.roster == 0, 99, t.roster)
+        roster[:, 0] = 0
+        assert set(sh.Layout(replace(t, roster=roster)).forms) == {"model"}
+
+
+@pytest.mark.parametrize("extra", [0, 1])
 def test_leaving_out_is_leaving_out(extra: int) -> None:
     """Each player's games dropped in turn, and each game, in exact fractions."""
     t = small(extra, seed=4)

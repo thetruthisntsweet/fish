@@ -129,6 +129,22 @@ to know who sat in each game.
 once with a chance of 95%. The SS1 extension's 0.05725 covered fewer. It is committed before any other way is run in a
 batch.
 
+**The trial led to two faults (D184).** The members way fell back on the registered result in up to every group of a
+setting. It was scaled by a single factor meant to make it right for independent scores. With about 30 people whose
+clusters overlap this much, that factor is negative, and it turned every variance round. Each cluster now has its own
+factor, as in the registered test. And if one person sat in every game, the leave-out way divided by a rounding error
+in place of 0. Now the registered result stands in. The trial's figures before the repairs (1,000 groups, which decide
+nothing; the members way is left out, as its figures were mostly the registered test's or wrong):
+
+| Way | Worst error at 0 | 0.1 | 0.25 | 0.5 | 1 | Power at 0, set to 5% | All three at once | Most stand-ins |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| registered | 0.063 | 0.070 | 0.103 | 0.167 | 0.312 | 0.763 | 0.465 | 0 |
+| leave-out | 0.032 | 0.034 | 0.041 | 0.040 | 0.039 | 0.614 | 0.059 | 0.106 |
+| model | 0.034 | 0.039 | 0.039 | 0.044 | 0.062 | 0.624 | 0.063 | 0.393 |
+
+A stand-in is a group in which a way's variance came out at or below 0 and the registered result was used. It counts in
+that way's errors like any other group. "All three at once" is the chance of confirming H1a, H2a and H2c together.
+
 **Two shortcuts, both exact.** The same group is used for all 21 cases, since influence is only added to the scores. And
 adding the same effect to every score moves the estimate and leaves the standard error alone. So power needs no groups of
 its own. Nor does false equivalence: a true effect at the margin's edge can be called negligible no more often than H1a's
