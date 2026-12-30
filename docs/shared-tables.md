@@ -102,14 +102,46 @@ much influence as they have been shown to stand, measured on the training games 
 least 29 people. Otherwise the estimates are reported as not confirmed. Other ways of getting the standard error
 come next.
 
-## 7. Running it
+## 7. Three other ways, and how one is chosen
+
+`confirmatory/shared.py` has three other ways of getting the standard error. The estimate stays the same. All three need
+to know who sat in each game.
+
+| Way | What it does |
+| --- | --- |
+| members | groups all of a game's scores under each of its six players, whoever acted |
+| leave-out | drops each player's games in turn and sees how far the estimate moves |
+| model | estimates how much of the scores' variation comes from the player acting, from the others, from the game and from noise, and adds up what those imply |
+
+**The order is fixed** (plan, section 5, as amended on 30 December 2026), and the script enforces it:
+
+1. **limit**: 4,000 groups in each of 504 settings (24 designs with 29 or 45 players, 21 cases of influence), the
+   registered way only. The largest error rate a sound test would show by chance comes from these, by D148's method. It is
+   committed before any other way is run.
+2. **try**: 1,000 groups, every way, to find faults. It decides nothing.
+3. **selection**: 8,000 fresh groups, every way. The rule picks one way or keeps the registered one.
+4. **validation**: 8,000 fresh groups for the way picked and the registered one. There is no further round.
+
+`ss1x/ways.py` has the rule as code, written before any other way was run on a simulated group whose errors were counted.
+
+**Two shortcuts, both exact.** The same group is used for all 21 cases, since influence is only added to the scores. And
+adding the same effect to every score moves the estimate and leaves the standard error alone. So power needs no groups of
+its own. Nor does false equivalence: a true effect at the margin's edge can be called negligible no more often than H1a's
+test errs in the tail on that side. Both tails are judged, in every setting. That is stricter than simulating a margin.
+
+## 8. Running it
 
 ```bash
-uv run python scripts/shared_tables.py --out ~/FishSS1x --time      # how long it will take
+uv run python scripts/shared_tables.py --out ~/FishSS1x --time      # section 2: how long it will take
 caffeinate -dims uv run python scripts/shared_tables.py --out ~/FishSS1x
+uv run python scripts/shared_tables_ways.py limit --out ~/FishSS1x --time      # section 7, one batch at a time
+caffeinate -dims uv run python scripts/shared_tables_ways.py limit --out ~/FishSS1x
 ```
 
-About two hours on an M5. [shared-tables.json](shared-tables.json) has every setting's figures, rounded to four places.
-`tests/test_ss1x_tables.py` in fish-research has the checks: what the others add against its words; true effects of 0; the
-exact variances; and, planted in a copy, a player who counts as influencing themself, teams swapped, teams by seat, a null
-moved off 0, the leakage left out, an average over the wrong number and pairs counted once. Each was caught.
+Section 2 takes about two hours on an M5. [shared-tables.json](shared-tables.json) has every setting's figures, rounded
+to four places. `tests/test_ss1x_tables.py` in fish-research has the checks: what the others add against its words; true
+effects of 0; the exact variances; and, planted in a copy, a player who counts as influencing themself, teams swapped,
+teams by seat, a null moved off 0, the leakage left out, an average over the wrong number and pairs counted once. Each was
+caught. `tests/test_shared_ways.py` checks the three ways against whole matrices written from the model's words, the
+model's variance for being exactly right on average, leaving out against exact fractions, influence added afterwards
+against influence simulated, and the choosing rule by hand.
