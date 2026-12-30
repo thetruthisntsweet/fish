@@ -1,0 +1,40 @@
+# The registration
+
+The research and analysis plan is registered on OSF: **[osf.io/xldfr](https://osf.io/xldfr)**, deposited on
+29 December 2026 and public (D181). Dr. Hany approved it that day.
+
+## What it is, and what it is not
+
+It fixes the research questions, hypotheses, primary measures, data splits, confirmatory tests and equivalence rule
+before any test set is opened.
+
+**It is not a preregistration.** Eligible games began on 13 December 2026, 16 days before the deposit. The paper says
+"registered after collection began and before any test set was opened", and never "preregistered". The registration's
+§1 says what had been accessed by then: counts, exports, copy checks and integrity replays. No model had been fitted to
+a corpus game and no research measure computed on one. Its §7 lists 23 amendments made since 13 December, A1 to A23.
+
+## What was deposited
+
+| File | SHA-256 |
+| --- | --- |
+| `fish-registration.pdf`, the registration | `d7020c48fcda88362f4dcfbc8f5ea6c3bedaf71a38acf3825508fcb23f20c523` |
+| `fish-registration-attachments.zip`, its sources | `0bef885d984e58a583ee9a559e979e96227f92e01af73351e4ca00a913312d07` |
+
+The zip holds the protocol (Research Questions) as it stood on 29 December, two earlier versions of it (18 October, as
+approved at M1, and 16 December), the ruleset, the research plan, the methodology audit, and documents from this
+repository at commit `290dc4d`. Its `MANIFEST.md` lists every document with its hash.
+
+Private details were left out of the public copies: the research plan's ethics appendix, the names of the invited
+groups, the contact email address, and one private person's full name. Each place is marked.
+
+To check a downloaded copy:
+
+```bash
+shasum -a 256 fish-registration.pdf fish-registration-attachments.zip
+```
+
+## When the plan changes
+
+The registration cannot be edited. A change to a registered analysis is recorded in the decision log, gets the next
+amendment number (A24), and is added on OSF as an update, before any test set it affects is opened. D143's freeze still
+decides which changes are allowed. After the S11 analysis, a change is reported as a deviation.

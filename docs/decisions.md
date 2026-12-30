@@ -2846,3 +2846,15 @@ shown, and agreed on 29 December 2026.
 Alternatives: fitting the weight and the lean to people (that needs their games, and is not planned); leaving it out of the
 paper.
 Decided by the primary researcher.
+
+**D181 · 2026-12-29 · The research and analysis plan is registered on OSF: osf.io/xldfr.**
+Deposited and public on 29 December 2026, after collection began and before any test set is opened, so it is never
+called a preregistration ([registration.md](registration.md) has the files' hashes and what had been accessed).
+1. **The protocol is attached, not copied into the registration**, so that there is one text. The version approved at M1
+   was recovered from the planning document's history and is attached beside it.
+2. **Private details are left out of the public copies**, and each place is marked.
+3. **Later amendments, from A24**, are added on OSF as updates before a test set they affect is opened.
+
+Alternatives: an embargo (the repository is public already); waiting for the open specifications (each week more games
+would come in before the plan was on record; what is open is listed in the registration's §5).
+Dr. Hany approved the registration and its public deposit on 29 December 2026.

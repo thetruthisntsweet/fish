@@ -97,6 +97,8 @@ corpus. Changes are listed in the [changelog](CHANGELOG.md).
 
 ## Documentation
 
+- [The registration](docs/registration.md): the analysis plan on OSF ([osf.io/xldfr](https://osf.io/xldfr)), and how a change
+  to it is recorded
 - [Rules](docs/rules.md): Canonical Ruleset v1.2, the rules the engine implements
 - [Environment](docs/environment.md): the multi-agent interface, its actions, rewards and seeding
 - [Agents](docs/agents.md): the agent interface, B0, B1 and B2, the website bots' waits, and the
