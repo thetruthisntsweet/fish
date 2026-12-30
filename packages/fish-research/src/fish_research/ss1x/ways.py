@@ -162,7 +162,7 @@ def replicate(design: tuple[int, float, float], base: int, k: int, ways: tuple[W
                     b2 = test.obs_b2 if question == "h2c" else None
                     y = test.obs_leak if b2 is None else test.obs_leak - b2
                     t = Tables(y.reshape(-1, SEATS), test.obs_actions.reshape(-1, SEATS), roster)
-                    actions = layout = actions or Layout(t)
+                    actions = layout = actions or Layout(t, many=True)
                 found = layout.tests(t, h, registered, ways)
             for w, way in enumerate(ways):
                 r = found[way]

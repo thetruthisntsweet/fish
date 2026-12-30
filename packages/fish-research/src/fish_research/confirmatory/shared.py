@@ -277,11 +277,26 @@ def _quadratic(p: _Pieces, way: Way, equations: Floats, adds: Floats) -> Form:
     raise ValueError(f"{way!r} is not one of the ways worked out here")
 
 
+def _between(form: Form) -> Floats:
+    """For a form that treats all of a game's scores alike: its matrix over games, G with
+    e'Qe = R'GR, R the games' residual totals."""
+    found = form.u[:, 0, :] @ form.c @ form.u[:, 0, :].T
+    return found + np.diag(form.blocks[:, 0, 0])
+
+
+def _summed(w: Form) -> Floats:
+    """The covariance of the games' totals under the covariance ``w`` of the scores."""
+    u = w.u.sum(axis=1)
+    return u @ w.c @ u.T + np.diag(w.blocks.sum(axis=(1, 2)))
+
+
 class Layout:
     """Everything the ways need that depends on who sat where and the denominators alone, so that
-    several metrics on the same seats (H2a and H2c in SS1) share it."""
+    several metrics on the same seats (H2a and H2c in SS1) share it. With ``many`` the model's
+    tr(QWQW) is worked out once for all sizes, as the quadratic form it is in the five of them:
+    more work for a few metrics and much less for many."""
 
-    def __init__(self, t: Tables) -> None:
+    def __init__(self, t: Tables, *, many: bool = False) -> None:
         self.d, self.roster = t.d, t.roster
         self.pieces = p = _pieces(t)
         self.equations, self.adds = _equations(p)
@@ -294,6 +309,38 @@ class Layout:
                     continue
                 if np.isfinite(form.u).all() and np.isfinite(form.blocks).all():
                     self.forms[way] = form
+        self.between = {
+            way: _between(self.forms[way]) for way in ("members", "leave-out") if way in self.forms
+        }
+        self.square = self._squares() if many and "model" in self.forms else None
+
+    def _squares(self) -> Floats:
+        """H with tr(QWQW) = size'H size for the model's Q."""
+        q, p = self.forms["model"], self.pieces
+        # Each part at a size that adds as much as the others, so that no sum drowns a term.
+        unit = np.diag(1.0 / self.adds)
+
+        def of(size: Floats) -> float:
+            return trace_squared(q, _centred(p, _of_sizes(p, size)))
+
+        alone = np.array([of(unit[i]) for i in range(5)])
+        h = np.diag(alone)
+        for i in range(5):
+            for j in range(i):
+                h[i, j] = h[j, i] = (of(unit[i] + unit[j]) - alone[i] - alone[j]) / 2
+        return h * np.outer(self.adds, self.adds)
+
+    def _traces(self, way: Way, size: Floats, w: Form, games: Floats) -> tuple[float, float]:
+        """tr(QW) and tr(QWQW) for ``way``, W the residuals' covariance at ``size``, ``games``
+        that of the games' totals."""
+        if way in self.between:
+            both = self.between[way] @ games
+            return float(np.trace(both)), float((both * both.T).sum())
+        # The model's variance is unbiased, so its expectation is what the sizes add.
+        first = float(self.adds @ size)
+        if self.square is not None:
+            return first, float(size @ self.square @ size)
+        return first, trace_squared(self.forms[way], w)
 
     def tests(
         self, t: Tables, h: Hypothesis, registered: Result, ways: tuple[Way, ...] = WAYS
@@ -306,7 +353,7 @@ class Layout:
         if not np.array_equal(t.roster, self.roster):
             raise ValueError("these scores have other rosters")
         found: dict[Way, Result] = {}
-        p, w, e = self.pieces, None, _residuals(t)
+        p, worked, e = self.pieces, None, _residuals(t)
         for way in ways:
             form = self.forms.get(way)
             if way == "registered" or not registered.testable:
@@ -315,12 +362,13 @@ class Layout:
             if form is None or "model" not in self.forms:
                 found[way] = _stand_in(registered)
                 continue
-            if w is None:
-                size = np.linalg.solve(self.equations, _left(p, e))
-                w = _centred(p, _of_sizes(p, possible(size)))
+            if worked is None:
+                size = possible(np.linalg.solve(self.equations, _left(p, e)))
+                w = _centred(p, _of_sizes(p, size))
+                worked = size, w, _summed(w)
             v = value(form, e) / p.total**2
-            square = trace_squared(form, w)
-            df = trace(form, w) ** 2 / square if square > 0 else float("nan")
+            first, square = self._traces(way, *worked)
+            df = first**2 / square if square > 0 else float("nan")
             if np.isfinite(v) and v > 0 and np.isfinite(df) and df > 0:
                 found[way] = _result(registered, h, float(np.sqrt(v)), float(df))
             else:
