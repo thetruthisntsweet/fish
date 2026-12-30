@@ -124,6 +124,11 @@ to know who sat in each game.
 
 `ss1x/ways.py` has the rule as code, written before any other way was run on a simulated group whose errors were counted.
 
+**The limit is 0.0588** ([shared-tables-limit.json](shared-tables-limit.json), 30 December 2026): 470 false positives in
+8,000 groups. It covers 2,520 checks, five in each of the 504 settings. A sound test would keep to it in all of them at
+once with a chance of 95%. The SS1 extension's 0.05725 covered fewer. It is committed before any other way is run in a
+batch.
+
 **Two shortcuts, both exact.** The same group is used for all 21 cases, since influence is only added to the scores. And
 adding the same effect to every score moves the estimate and leaves the standard error alone. So power needs no groups of
 its own. Nor does false equivalence: a true effect at the margin's edge can be called negligible no more often than H1a's

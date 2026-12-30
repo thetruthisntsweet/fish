@@ -93,6 +93,11 @@ def test_the_short_formulas_are_the_whole_matrices(extra: int) -> None:
         assert sh.trace_squared(q, centred) == pytest.approx(
             np.trace(dense @ w @ dense @ w), rel=1e-8
         )
+        # And by the shorter routes that the tests take.
+        for found in (layout, sh.Layout(t, many=True)):
+            first, second = found._traces(way, size, centred, sh._summed(centred))
+            assert first == pytest.approx(np.trace(dense @ w), rel=1e-8)
+            assert second == pytest.approx(np.trace(dense @ w @ dense @ w), rel=1e-8)
 
 
 @pytest.mark.parametrize("extra", [0, 1])
