@@ -17,9 +17,9 @@ repos:
     rev: v6.0.0
     hooks:
       - id: trailing-whitespace
-        exclude: ^(schemas/|client/src/generated/)
+        exclude: ^(schemas/|client/src/generated/|reviews/.*\.py$)
       - id: end-of-file-fixer
-        exclude: ^(schemas/|client/src/generated/)
+        exclude: ^(schemas/|client/src/generated/|reviews/.*\.py$)
       - id: check-yaml
       - id: check-toml
       - id: check-json
@@ -51,7 +51,7 @@ repos:
         entry: uv run pyright
         language: system
         types_or: [python, pyi]
-        exclude: ^packages/[^/]+/prototypes/ # run by hand, never type-checked (D133)
+        exclude: ^(packages/[^/]+/prototypes|reviews)/ # run by hand, never type-checked (D133)
         require_serial: true
       - id: import-boundaries
         name: package boundaries (import-linter)

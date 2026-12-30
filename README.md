@@ -198,6 +198,8 @@ corpus. Changes are listed in the [changelog](CHANGELOG.md).
   games, and what the paper reports because of it ([full results](docs/ss1-summary.md))
 - [SS1's extension](docs/ss1x.md): the whole confirmatory procedure tested on simulated
   corpora, and the one it settled on
+- [Shared tables](docs/shared-tables.md): what happens to the main tests when a player's habits show in
+  other people's scores, found by an [external review](reviews/2026-12-29-statistics/README.md)
 - [Decision log](docs/decisions.md): what was chosen, and why
 - [Setup](docs/setup.md): working on the code: a working copy, everyday commands,
   troubleshooting

@@ -2874,3 +2874,21 @@ their table. The SS1 Shared Tables Plan measures that.
 Alternatives: replacing the two settings in the grid (the batches would no longer reproduce); running the whole
 extension again (nothing that decided it has changed).
 No human game was used. Decided by the primary researcher.
+
+**D183 · 2026-12-30 · A main test supports a conclusion only where it has been shown to work (registration amendment A25).**
+An external review showed that the confirmatory tests err too often when players affect the scores of the others at their
+table: any false claim in up to 17% of simulated groups at a coefficient of 0.5 ([shared-tables.md](shared-tables.md)). Other
+ways of getting the standard error are being tried. This decides what holds if none works, or if the influence between
+people is stronger than the tests can stand.
+1. **The proven range.** A test may support a confirmatory conclusion only for as much influence as it passed at in
+   both the selection and the validation batch of the SS1 Shared Tables Plan. The influence is measured on the training
+   games, before any test set is opened, and the upper end of its 95% interval has to be inside the range.
+2. **At least 29 people** must have scores in the held-out group's test set, the smallest number judged.
+3. **Otherwise** the estimates and intervals are reported as not confirmed, never as no effect.
+Ground under D143: a new threat to validity, with evidence. The tests, hypotheses, measures and margin do not change.
+The cost: RQ1 and RQ2 may end without a confirmatory answer.
+**Open:** how a test outside its range enters Holm's correction. The plan has p = 1, as D143 does for a test that cannot
+be run. Dr. Hany has not yet been asked about that part.
+Alternatives: letting the registered test support conclusions because it was registered (its error is known to be wrong
+there); dropping the tests (they work where the influence is small).
+Agreed by Dr. Hany on 30 December 2026, before the grid's results were opened. No human game was used.
