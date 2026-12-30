@@ -2858,3 +2858,19 @@ called a preregistration ([registration.md](registration.md) has the files' hash
 Alternatives: an embargo (the repository is public already); waiting for the open specifications (each week more games
 would come in before the plan was on record; what is open is listed in the registration's §5).
 Dr. Hany approved the registration and its public deposit on 29 December 2026.
+
+**D182 · 2026-12-29 · Two mistakes in the SS1 extension are corrected; the procedure stays (SS1 Shared Tables Plan).**
+Found by a review of the statistics on 29 December 2026 and confirmed with the extension's own code
+([ss1x.md](ss1x.md) §10).
+1. **The informative-participation null had true effects above 0**, so its family-wise error of about 0.20 counted
+   real effects as false ones. Centred, on the same simulated groups, it is 0.038. That limitation, as D151 and
+   Research Questions §5.4 give it, is withdrawn. Research Questions is corrected as registration amendment A24.
+2. **Negative effects of H1a count as null.** The 60 settings with one were judged again from the stored
+   results of every batch: no worst family-wise error moves by more than 0.00025 and none goes over its limit.
+**What stays:** option 3, its limit, its pooled excess of 0.0034 and validation batch 3's failure. The recorded
+settings stay in the grid, so every batch reproduces.
+**Not settled here:** the same review showed that the test's error grows when players affect the scores of the others at
+their table. The SS1 Shared Tables Plan measures that.
+Alternatives: replacing the two settings in the grid (the batches would no longer reproduce); running the whole
+extension again (nothing that decided it has changed).
+No human game was used. Decided by the primary researcher.

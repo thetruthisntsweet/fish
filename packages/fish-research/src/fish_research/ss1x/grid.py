@@ -15,7 +15,8 @@ delta* the cell's population margin, with H2a and H2c true nulls.
 
 **Stress, 8, reported only**: at rho 0.1, shape 1.0 (except the first), the complete null and the
 all-alternative configuration, for each of participation shape 2.5, informative
-participation (kappa 0.3), carryover (0.2) and a cohort with twice the training split's rho.
+participation (kappa 0.3), carryover (0.2) and a cohort with twice the training split's rho. The
+informative pair's truths are not its effects; ``centred_informative`` puts them right (D182).
 
 **Effects.** H1a's is the cohort's gain per card-decision (``cohort_shift = theta/mu - 1``), H2a's
 the cohort's leakage per action (``cohort_leak``), H2c's the cohort's leakage less B2's
@@ -45,6 +46,7 @@ from fish_research.confirmatory.procedure import from_ss1
 from fish_research.confirmatory.twoway import one_sided, two_sided
 from fish_research.ss1.corpus import generate
 from fish_research.ss1.settings import Settings
+from fish_research.ss1.truth import population_truths
 
 type Batch = Literal[
     "calibration",
@@ -76,6 +78,13 @@ STRESS: Final[dict[str, dict[str, float]]] = {
     "cohort rho x2": {"cohort_rho": 0.2},
 }
 STRESS_CELL: Final = (1.0, 0.1)
+DRIFT_ROOTS: Final = 40
+INFORMATIVE_DRIFT: Final[dict[Hypothesis, float]] = {
+    "H1a": 0.007728, "H2a": 0.004148, "H2c": 0.004148,
+}  # fmt: skip
+"""``drift`` of the informative complete null, over 40 roots (standard errors 0.00003 and 0.00001;
+one root alone is off by 0.0002)."""
+ONE_SIDED: Final[tuple[Hypothesis, ...]] = ("H1a", "H2a")
 
 
 POOLED: Final[dict[str, int]] = {
@@ -125,8 +134,24 @@ class Setting:
     delta: float
     """The cell's delta*, for judging false equivalence declarations."""
 
+    centred: bool = True
+    """Whether the cohort's truths are ``effects``. The two informative settings of the grid are
+    not: a trait that goes with activity moves the truths off them (D182, ``drift``)."""
+
     @property
     def true_nulls(self) -> tuple[Hypothesis, ...]:
+        """The hypotheses whose null holds: H1a and H2a are one-sided, so an effect below 0 is
+        null too (D182). None is claimed for a setting that is not centred."""
+        if not self.centred:
+            return ()
+        return tuple(
+            h for h in FAMILY if self.effects[h] == 0 or (h in ONE_SIDED and self.effects[h] < 0)
+        )
+
+    @property
+    def zero_effects(self) -> tuple[Hypothesis, ...]:
+        """The hypotheses given an effect of exactly 0. The limits of D148 and D150 were derived
+        over their checks before the batches ran (``limit``), so they keep this list."""
         return tuple(h for h in FAMILY if self.effects[h] == 0)
 
 
@@ -225,4 +250,34 @@ def grid(calibration: dict[tuple[float, float], Calibration]) -> Iterator[Settin
             (_effects(c.mde, FAMILY, 1.0), "all false at 1x"),
         ):
             yield Setting(f"stress {label}: {what}", "stress", cell, effects,
-                          settings_for(base, effects), False, c.delta)  # fmt: skip
+                          settings_for(base, effects), False, c.delta,
+                          centred="informative" not in extra)  # fmt: skip
+
+
+def drift(settings: Settings, pools: int = DRIFT_ROOTS) -> dict[Hypothesis, float]:
+    """How far the cohort's truths lie from the effects ``settings`` was given. It is 0 unless a
+    trait goes with activity: then the people who play most weigh most, and their traits do not
+    average 0. The mean of ``ss1.truth.population_truths`` over ``pools`` roots of their own."""
+    truths = [population_truths(settings, root(f"drift/{i + 1}"))["cohort"] for i in range(pools)]
+    rq1 = sum(t[0] for t in truths) / pools
+    rq2 = sum(t[1] for t in truths) / pools
+    leak = rq2 - settings.cohort_leak_rate()
+    return {"H1a": rq1 - settings.cohort_mu(), "H2a": leak, "H2c": leak}
+
+
+def centred_informative(calibration: dict[tuple[float, float], Calibration]) -> list[Setting]:
+    """The two informative settings with their truths put back on their effects (D182). They are
+    not in ``grid``, whose order and seeds the recorded batches use."""
+    c = calibration[STRESS_CELL]
+    base = base_settings(STRESS_CELL, **STRESS["informative 0.3"])
+    found: list[Setting] = []
+    for effects, what in (
+        (NULL, "complete null"),
+        (_effects(c.mde, FAMILY, 1.0), "all false at 1x"),
+    ):
+        moved: dict[Hypothesis, float] = {h: effects[h] - INFORMATIVE_DRIFT[h] for h in FAMILY}
+        # B2 has no trait, so its leakage stays the people's true leakage less H2c's effect.
+        settings = settings_for(base, moved)
+        found.append(Setting(f"stress informative 0.3, centred: {what}", "stress", STRESS_CELL,
+                             effects, settings, False, c.delta))  # fmt: skip
+    return found

@@ -27,7 +27,8 @@ justifies it (D143).
   H2c true nulls.
 - **Stress, 8, reported only**: at ρ 0.1 and shape 1.0, the complete null and the
   all-alternative, for participation shape 2.5, informative participation (κ 0.3), carryover
-  (0.2) and a cohort with twice the training split's ρ (0.2).
+  (0.2) and a cohort with twice the training split's ρ (0.2). *(The informative pair's true
+  effects are not the ones given here: §10.)*
 
 **Effects.** H1a's is the cohort's gain per card-decision, H2a's the cohort's leakage per
 action, H2c's the cohort's leakage less B2's. Each cell's MDEs (2.49 × the mean two-way standard
@@ -172,7 +173,8 @@ the M5; every chunk present, judged again from the raw files). Each cell's worst
   Its power is about one point higher.
 - **Stress settings** (reported, not judged): at shape 2.5, family-wise error is 0.092 with t,
   0.053 with option 1 and 0.057 with option 2. With informative participation 0.3, no variant
-  controls it (0.22 to 0.25): that setting breaks the design, not the variance.
+  controls it (0.22 to 0.25): that setting breaks the design, not the variance. *(Wrong: its
+  "null" had true effects above 0. §10 corrects this figure here and in §7.1, §8.1 and §8.2.)*
 - **This root ran high.** Corpora are paired across every cell, so rejections are correlated
   between cells (about 0.7), and a root's luck is shared by the whole grid. This root rejects
   more often than the selection root in 38 of 45 complete-null comparisons (baseline t for H2c
@@ -430,3 +432,51 @@ largest of 45 rates at 20,000 replications would reach about 0.0534 by chance al
 3's residual excess is small and may be zero.
 
 The SS1 extension is closed. The procedure changes no further (D150).
+
+## 10. Two mistakes, found by a review after the extension closed (D182)
+
+A review of the statistics on 29 December 2026 found both. Neither changes the procedure of §9, its limit or
+its pooled excess, which come from the complete nulls of the fifteen cells.
+
+**1. The informative "complete null" was not one.** In that setting a player's trait goes with how often they
+play (κ 0.3). The statistic weighs people by how much they play, so their traits do not average 0 in it. The
+true effects were 0.0077 bits per card for H1a and 0.0041 bits per action for H2a and H2c. Those are about two
+fifths of the effects the test finds with 80% power. A test that finds a real effect is not in error.
+
+Run again on the simulated groups of selection batch 3 (8,000 replications, option 3):
+
+| | As recorded | Centred, so that every true effect is 0 |
+|---|---|---|
+| True effects: H1a, H2a, H2c | 0.0077, 0.0041, 0.0041 | 0, 0, 0 |
+| Rejected: H1a, H2a, H2c | 0.220, 0.233, 0.149 | 0.046, 0.040, 0.051 |
+| Any of the three supported | 0.196 | **0.038** |
+| Coverage of the 95% intervals | 0.944, 0.949, 0.950 | 0.945, 0.949, 0.950 |
+
+- **The test holds under this much informative participation.** What §6.1, §7.1, §8.1 and §8.2 give as its
+  family-wise error there (0.196 to 0.25) is mostly power.
+- **Coverage had said so.** It was always counted against the true effects, and it was 94% to 95%.
+- **Another matter stays as it was:** who plays most moves the estimate itself. The statistic describes games as
+  they were played, and not an average person (docs/selection.md). Stronger links between trait and play
+  still make the interval cover too little ([ss1.md](ss1.md) §3).
+- With every effect at 1× its MDE, all three hypotheses are supported in 0.446 of 4,000 replications.
+
+The grid keeps the two settings, so that the batches reproduce, and marks them as not centred.
+`centred_informative` holds the right ones. A test now works out every setting's true effects and compares them
+with the ones it claims, which is the check this mistake got past.
+
+**2. Negative effects were left out of the one-sided nulls.** H1a and H2a claim an effect above 0, so an effect
+below 0 is null too. 60 of the 353 settings have one, all of H1a and all in the equivalence part, and their
+family-wise error counted H2a and H2c alone. `true_nulls` now counts H1a there. The limits were derived before
+the batches ran, over the 930 checks of the first list, and keep it (`zero_effects`).
+
+The stored results of every batch were judged again from the raw files, all 60 settings under every variant that ran:
+
+| Batch, option 3 | H1a rejected, at most | Worst family-wise error in the 60, before and after | Newly over the limit |
+|---|---|---|---|
+| exploratory batch 2 | 0.0020 | 0.0345, 0.0345 | 0 |
+| selection batch 3 | 0.0021 | 0.0328, 0.0329 | 0 |
+| validation batch 3 | 0.0024 | 0.0325, 0.0326 | 0 |
+
+The other batches and variants move as little: by at most 0.00025, with nothing newly over a limit. A test for a gain
+hardly ever finds one when the true effect is a loss. So each batch's outcome stands. For options 1, 2 and 3 the
+worst values per cell in the JSON files stand too: every cell's worst is above anything in these 60 settings.

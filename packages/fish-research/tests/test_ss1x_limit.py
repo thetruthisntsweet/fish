@@ -94,8 +94,8 @@ def test_the_committed_limit(settings) -> None:
     assert committed.replications == 8_000
     assert committed.level == 0.95
     assert committed.checks == sum(
-        len(s.true_nulls) + 1 for s in settings
-        if s.kind in ("expected", "equivalence") and s.true_nulls
+        len(s.zero_effects) + 1 for s in settings
+        if s.kind in ("expected", "equivalence") and s.zero_effects
     )  # fmt: skip
     se = (0.05 * 0.95 / 8_000) ** 0.5
     assert committed.limit == pytest.approx(0.05 + committed.z * se)
@@ -172,7 +172,7 @@ def test_option_3_is_confirmed_by_its_own_batches(settings, tmp_path, monkeypatc
 
 def test_the_limit_can_be_calibrated_on_option_3(settings, tmp_path, monkeypatch) -> None:
     monkeypatch.setattr(runner, "CHUNK", 4)
-    chosen = [s for s in settings if s.kind == "expected" and s.true_nulls][:2]
+    chosen = [s for s in settings if s.kind == "expected" and s.zero_effects][:2]
     runner.run(chosen, "explore-2", {"expected": 4}, tmp_path, workers=1)
     one, names = lim.null_indicators(chosen, tmp_path, "explore-2", "option 1")
     three, _ = lim.null_indicators(chosen, tmp_path, "explore-2", "option 3")
