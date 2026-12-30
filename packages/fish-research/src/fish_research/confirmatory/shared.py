@@ -1,0 +1,346 @@
+"""Other ways of getting a main test's standard error, for players who affect the scores of the
+others at their table (SS1 Shared Tables Plan, 4; D183). None is part of the procedure.
+
+``twoway`` relates two scores if they share the player who acted or the game. If a player's habits
+also show in the scores of the people they sit with, two games that share that player are related
+in all their scores. The three ways here allow for that. Each needs the **rosters**: who sat in
+each game, whether or not they have a score.
+
+**One form.** The estimate is r = Σy / D, D = Σd, with residuals e = y - r·d = M·ε, where
+M = I - d·1'/D. Every way's variance is a quadratic form, V = e'Qe / D²:
+
+- ``"members"``. A player's cluster is every score of every game they sat in. With R_g a game's
+  residual total and S_p the sum of R_g over player p's games, ΣS_p² - 5·ΣR_g² counts each game with
+  itself once (it is in six players' clusters, so five are taken off) and each two games once for
+  every player they share. It is scaled to be unbiased if scores were independent, as CR2 is.
+  Two games that share several players are counted several times, so it leans to the large side.
+- ``"leave-out"``. The jackknife of the same clusters: Σ_p (r₋p - r)² - 5·Σ_g (r₋g - r)², r₋p the
+  estimate without any game player p sat in, r₋g without game g. As r₋p - r = -S_p / (D - D_p), it
+  is the form above with each cluster weighed up for its share of the whole.
+- ``"model"``. Scores have a random part for the player who acted (u), one for what each player
+  adds to the others (w, a fifth of it from each of the other five), which may go together, one for
+  the game and noise:
+
+      Ω = s_u·AA' + s_uw·(AB' + BA') + s_w·BB' + s_g·(dd' within games) + s_e·diag|d|,
+
+  A the scores' own players times d, B the others at the table times d / 5. The five sizes solve the
+  five equations E[e'K e] = e'K e, K running over the five matrices, and V = 1'Ω1 / D². It is
+  unbiased whenever the scores have that form, whatever the sizes, with no small-sample factor.
+
+**Degrees of freedom.** Satterthwaite's for each form, tr(QW)² / tr(QWQW), W = MΩM' with the
+model's sizes as estimated, made possible ones first (no negative variance, no correlation beyond
+±1). So the three share a working model, as Imbens and Kolesár's estimated one serves ``twoway``.
+
+**If V is not above 0** or cannot be worked out, the registered way's result stands in, and the
+result says so. Verdicts, sides and intervals are as in ``twoway``.
+"""
+
+from dataclasses import dataclass
+from typing import Final, Literal, get_args
+
+import numpy as np
+from scipy import stats
+
+from fish_research.confirmatory.family import SIDES, Hypothesis
+from fish_research.confirmatory.observations import Floats, Ints
+from fish_research.confirmatory.twoway import Result
+
+type Way = Literal["registered", "members", "leave-out", "model"]
+WAYS: Final[tuple[Way, ...]] = get_args(Way.__value__)
+SEATS: Final = 6
+OTHERS: Final = SEATS - 1
+
+
+@dataclass(frozen=True, slots=True)
+class Tables:
+    """One metric's scores laid out by table. Column 6, if there is one, is the game-level
+    observation, which no player carries. A seat without a score is 0 over 0."""
+
+    y: Floats
+    """Totals, shape (games, 6 or 7)."""
+    d: Floats
+    """Denominators, the same shape."""
+    roster: Ints
+    """The six players of each game, shape (games, 6), numbered from 0."""
+
+    def __post_init__(self) -> None:
+        games = len(self.roster)
+        if self.roster.shape != (games, SEATS) or self.y.shape != self.d.shape:
+            raise ValueError("a roster has six seats, and y and d have one shape")
+        if self.y.shape not in ((games, SEATS), (games, SEATS + 1)):
+            raise ValueError("a game has six seats and at most one game-level observation")
+        if not (np.isfinite(self.y).all() and np.isfinite(self.d).all()):
+            raise ValueError("scores must be finite")
+        if (np.diff(np.sort(self.roster, axis=1), axis=1) == 0).any():
+            raise ValueError("a player sits once at a table")
+
+
+@dataclass(frozen=True, slots=True)
+class Form:
+    """A symmetric matrix over all scores: ``u @ c @ u'`` plus one block per game. ``u`` has
+    shape (games, seats, columns), ``blocks`` (games, seats, seats)."""
+
+    u: Floats
+    c: Floats
+    blocks: Floats
+
+
+def _flat(u: Floats) -> Floats:
+    return u.reshape(-1, u.shape[-1])
+
+
+def value(form: Form, e: Floats) -> float:
+    """e'Qe."""
+    along = _flat(form.u).T @ e.ravel()
+    within = np.einsum("gi,gij,gj->", e, form.blocks, e)
+    return float(along @ form.c @ along + within)
+
+
+def trace(q: Form, w: Form) -> float:
+    """tr(QW)."""
+    cross = _flat(q.u).T @ _flat(w.u)
+    total = float(((q.c @ cross) * (cross @ w.c)).sum())
+    total += float(((q.u @ q.c) * (w.blocks @ q.u)).sum())
+    total += float(((w.u @ w.c) * (q.blocks @ w.u)).sum())
+    return total + float((q.blocks * w.blocks).sum())
+
+
+def trace_squared(q: Form, w: Form) -> float:
+    """tr(QWQW), through QW = L·R' + (a block per game)."""
+    both = q.blocks @ w.blocks
+    cross = _flat(q.u).T @ _flat(w.u)
+    left = np.concatenate([q.u @ q.c, (q.blocks @ w.u) @ w.c], axis=2)
+    right = np.concatenate([w.u @ (w.c @ cross.T) + w.blocks @ q.u, w.u], axis=2)
+    small = _flat(right).T @ _flat(left)
+    middle = float((right * (both @ left)).sum())
+    square = float((both * both.transpose(0, 2, 1)).sum())
+    return float((small * small.T).sum()) + 2 * middle + square
+
+
+# ---------------------------------------------------------------- the pieces of one metric
+
+
+@dataclass(frozen=True, slots=True)
+class _Pieces:
+    d: Floats
+    weight: Floats
+    """|d|."""
+    total: float
+    own: Floats
+    """A: d where the score is the player's own, shape (games, seats, players)."""
+    other: Floats
+    """B: d / 5 where the player is another at the table."""
+    member: Floats
+    """1 for every score of a game the player sat in."""
+
+
+def _residuals(t: Tables) -> Floats:
+    return t.y - t.y.sum() / t.d.sum() * t.d
+
+
+def _pieces(t: Tables) -> _Pieces:
+    games, seats = t.d.shape
+    # Players who are in no game would only add columns of 0.
+    names, roster = np.unique(t.roster, return_inverse=True)
+    roster = roster.reshape(games, SEATS)
+    total = float(t.d.sum())
+    sits = np.zeros((games, len(names)))
+    np.put_along_axis(sits, roster, 1.0, axis=1)
+    self_ = np.zeros((games, seats, len(names)))
+    game, seat = np.meshgrid(np.arange(games), np.arange(SEATS), indexing="ij")
+    self_[game, seat, roster] = 1.0
+    member = np.repeat(sits[:, None, :], seats, axis=1)
+    other = (member - self_) * t.d[:, :, None] / OTHERS
+    other[:, SEATS:, :] = 0.0
+    return _Pieces(
+        d=t.d, weight=np.abs(t.d), total=total, own=self_ * t.d[:, :, None], other=other,
+        member=member,
+    )  # fmt: skip
+
+
+def _equations(p: _Pieces) -> tuple[Floats, Floats]:
+    """The model's five equations, which depend on who sat where and the denominators alone: the
+    matrix T with T_ij = E[e'K_i e] per unit of size j, and what each unit adds to the variance of
+    the total, 1'K_j 1. The matrix of a game's scores is never written out: its columns are d
+    within one game each."""
+    players = p.own.shape[2]
+    f = _flat(np.concatenate([p.own, p.other], axis=2))
+    d, w, total = p.d.ravel(), p.weight.ravel(), p.total
+    at_game, square = p.d.sum(axis=1), (p.d**2).sum(axis=1)
+    sums, along = f.sum(axis=0), f.T @ d
+    # X'MZ for the players' columns (rows a, b), the games' (g), and across. M is not symmetric.
+    low = f.T @ f - np.outer(along, sums) / total
+    by_game = np.einsum("gi,gic->gc", p.d, np.concatenate([p.own, p.other], axis=2))
+    low_game = by_game.T - np.outer(along, at_game) / total
+    game_low = by_game - np.outer(square, sums) / total
+    a, b = slice(0, players), slice(players, 2 * players)
+    # Each matrix as pairs X·Y'; tr(XY' M WZ' M') = the sum of (Y'MW) times (X'MZ).
+    kernels = [[(a, a)], [(a, b), (b, a)], [(b, b)]]
+    t = np.zeros((5, 5))
+    down = f - along / total  # M'F
+    level = f - np.outer(d, sums) / total  # MF
+    for i, left in enumerate(kernels):
+        for j, right in enumerate(kernels):
+            t[i, j] = sum(float((low[y, w_] * low[x, z]).sum()) for x, y in left for w_, z in right)
+        t[i, 3] = sum(float((low_game[y] * low_game[x]).sum()) for x, y in left)
+        t[3, i] = sum(float((game_low[:, w_] * game_low[:, z]).sum()) for w_, z in left)
+        t[i, 4] = sum(float((w[:, None] * down[:, x] * down[:, y]).sum()) for x, y in left)
+        t[4, i] = sum(float((w[:, None] * level[:, x] * level[:, y]).sum()) for x, y in left)
+    # A game's columns with each other: square on the diagonal, less square·at_game'/total.
+    t[3, 3] = (
+        (square**2).sum() - 2 * (square**2 * at_game).sum() / total
+        + (square**2).sum() * (at_game**2).sum() / total**2
+    )  # fmt: skip
+    share = square / total
+    weighed = (p.weight * p.d).sum(axis=1)
+    heavy = (p.weight * p.d**2).sum(axis=1)
+    t[3, 4] = heavy.sum() - 2 * (share * weighed).sum() + w.sum() * (share**2).sum()
+    t[4, 3] = (
+        heavy.sum() - 2 * (at_game * heavy).sum() / total
+        + heavy.sum() * (at_game**2).sum() / total**2
+    )  # fmt: skip
+    t[4, 4] = (w**2 * (1 - 2 * d / total)).sum() + (w * d**2).sum() * w.sum() / total**2
+    adds = np.array([
+        sums[a] @ sums[a], 2 * sums[a] @ sums[b], sums[b] @ sums[b],
+        at_game @ at_game, w.sum(),
+    ])  # fmt: skip
+    return t, adds
+
+
+def _left(p: _Pieces, e: Floats) -> Floats:
+    """The equations' left sides, e'K_i e."""
+    own, other = _flat(p.own).T @ e.ravel(), _flat(p.other).T @ e.ravel()
+    game = (p.d * e).sum(axis=1)
+    return np.array([
+        own @ own, 2 * own @ other, other @ other, game @ game, (p.weight * e**2).sum(),
+    ])  # fmt: skip
+
+
+def sizes(t: Tables) -> Floats:
+    """The model's five sizes as the equations give them: own, both, others, game, noise."""
+    p = _pieces(t)
+    return np.linalg.solve(_equations(p)[0], _left(p, _residuals(t)))
+
+
+def possible(size: Floats) -> Floats:
+    """The nearest sizes that some scores could have: no negative variance, and the players'
+    two parts correlated by no more than 1 either way."""
+    pair = np.array([[size[0], size[1]], [size[1], size[2]]])
+    values, vectors = np.linalg.eigh(pair)
+    pair = (vectors * np.maximum(values, 0.0)) @ vectors.T
+    return np.array([pair[0, 0], pair[0, 1], pair[1, 1], max(size[3], 0.0), max(size[4], 0.0)])
+
+
+def _of_sizes(p: _Pieces, size: Floats) -> Form:
+    """Σ_i size_i·K_i."""
+    eye = np.eye(p.own.shape[2])
+    pair = np.array([[size[0], size[1]], [size[1], size[2]]])
+    blocks = size[3] * p.d[:, :, None] * p.d[:, None, :]
+    at = np.arange(p.d.shape[1])
+    blocks[:, at, at] += size[4] * p.weight
+    return Form(
+        np.concatenate([p.own, p.other], axis=2), np.kron(pair, eye).astype(np.float64), blocks
+    )
+
+
+def _centred(p: _Pieces, form: Form) -> Form:
+    """MΩM', M = I - d·1'/D: the residuals' covariance for scores with covariance Ω."""
+    d, total = p.d, p.total
+    ones = np.ones(d.shape[1])
+    down = form.blocks @ ones  # the blocks' row sums
+    u = form.u - d[:, :, None] * form.u.sum(axis=(0, 1)) / total
+    corner = np.array([[down.sum() / total**2, -1 / total], [-1 / total, 0.0]])
+    c = np.zeros((u.shape[2] + 2, u.shape[2] + 2))
+    c[:-2, :-2] = form.c
+    c[-2:, -2:] = corner
+    return Form(np.concatenate([u, d[:, :, None], down[:, :, None]], axis=2), c, form.blocks)
+
+
+def _quadratic(p: _Pieces, way: Way, equations: Floats, adds: Floats) -> Form:
+    """Q of e'Qe / D² for one of the three ways."""
+    games, seats = p.d.shape
+    eye = np.eye(p.member.shape[2])
+    if way == "model":
+        return _of_sizes(p, np.linalg.solve(equations.T, adds))
+    if way == "leave-out":
+        at_game = p.d.sum(axis=1)
+        at_player = (p.member[:, 0, :] * at_game[:, None]).sum(axis=0)
+        by_player = p.total / (p.total - at_player)
+        by_game = (p.total / (p.total - at_game)) ** 2
+        blocks = -OTHERS * by_game[:, None, None] * np.ones((games, seats, seats))
+        return Form(p.member * by_player, eye, blocks)
+    if way == "members":
+        plain = Form(p.member, eye, -OTHERS * np.ones((games, seats, seats)))
+        independent = _centred(p, _of_sizes(p, np.array([0.0, 0.0, 0.0, 0.0, 1.0])))
+        scale = float(p.weight.sum()) / trace(plain, independent)
+        return Form(p.member, scale * eye, scale * plain.blocks)
+    raise ValueError(f"{way!r} is not one of the ways worked out here")
+
+
+class Layout:
+    """Everything the ways need that depends on who sat where and the denominators alone, so that
+    several metrics on the same seats (H2a and H2c in SS1) share it."""
+
+    def __init__(self, t: Tables) -> None:
+        self.d, self.roster = t.d, t.roster
+        self.pieces = p = _pieces(t)
+        self.equations, self.adds = _equations(p)
+        self.forms: dict[Way, Form] = {}
+        with np.errstate(divide="ignore", invalid="ignore"):
+            for way in ("members", "leave-out", "model"):
+                try:
+                    form = _quadratic(p, way, self.equations, self.adds)
+                except np.linalg.LinAlgError:
+                    continue
+                if np.isfinite(form.u).all() and np.isfinite(form.blocks).all():
+                    self.forms[way] = form
+
+    def tests(
+        self, t: Tables, h: Hypothesis, registered: Result, ways: tuple[Way, ...] = WAYS
+    ) -> dict[Way, Result]:
+        """Hypothesis ``h`` under each of ``ways``. ``registered`` is
+        ``procedure.two_way_test``'s result, used as it is, and in place of a way whose variance
+        is not above 0."""
+        if t.d is not self.d and not np.array_equal(t.d, self.d):
+            raise ValueError("these scores have other denominators")
+        if not np.array_equal(t.roster, self.roster):
+            raise ValueError("these scores have other rosters")
+        found: dict[Way, Result] = {}
+        p, w, e = self.pieces, None, _residuals(t)
+        for way in ways:
+            form = self.forms.get(way)
+            if way == "registered" or not registered.testable:
+                found[way] = registered
+                continue
+            if form is None or "model" not in self.forms:
+                found[way] = _stand_in(registered)
+                continue
+            if w is None:
+                size = np.linalg.solve(self.equations, _left(p, e))
+                w = _centred(p, _of_sizes(p, possible(size)))
+            v = value(form, e) / p.total**2
+            square = trace_squared(form, w)
+            df = trace(form, w) ** 2 / square if square > 0 else float("nan")
+            if np.isfinite(v) and v > 0 and np.isfinite(df) and df > 0:
+                found[way] = _result(registered, h, float(np.sqrt(v)), float(df))
+            else:
+                found[way] = _stand_in(registered)
+        return found
+
+
+def _stand_in(r: Result) -> Result:
+    return Result(r.sides, r.reference, r.estimate, r.testable, r.reason, r.se, r.p, r.lower,
+                  r.interval95, r.interval90, r.df, True, r.players, r.games, r.variance,
+                  r.dof)  # fmt: skip
+
+
+def _result(registered: Result, h: Hypothesis, se: float, df: float) -> Result:
+    r, one = registered.estimate, SIDES[h] == "one"
+    q95, q975 = (float(x) for x in stats.t.ppf((0.95, 0.975), df))
+    z = r / se
+    p = float(stats.t.sf(z, df)) if one else float(min(1.0, 2 * stats.t.sf(abs(z), df)))
+    lower = r - q95 * se if one else float("nan")
+    return Result(registered.sides, "t", r, True, None, se, p, lower,
+                  (r - q975 * se, r + q975 * se), (r - q95 * se, r + q95 * se), df, False,
+                  registered.players, registered.games, registered.variance,
+                  registered.dof)  # fmt: skip

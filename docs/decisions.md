@@ -2887,8 +2887,8 @@ people is stronger than the tests can stand.
 3. **Otherwise** the estimates and intervals are reported as not confirmed, never as no effect.
 Ground under D143: a new threat to validity, with evidence. The tests, hypotheses, measures and margin do not change.
 The cost: RQ1 and RQ2 may end without a confirmatory answer.
-**Open:** how a test outside its range enters Holm's correction. The plan has p = 1, as D143 does for a test that cannot
-be run. Dr. Hany has not yet been asked about that part.
+4. **A test outside its range enters Holm's correction as p = 1**, as D143 has it for a test that cannot be run.
 Alternatives: letting the registered test support conclusions because it was registered (its error is known to be wrong
 there); dropping the tests (they work where the influence is small).
-Agreed by Dr. Hany on 30 December 2026, before the grid's results were opened. No human game was used.
+Points 1 to 3 agreed by Dr. Hany on 30 December 2026, before the grid's results were opened, and point 4 the same day,
+after. No human game was used.
