@@ -350,7 +350,8 @@ def test_the_limit_from_the_registered_way_alone(tmp_path: Path, monkeypatch) ->
         path = wy.chunk_path(tmp_path, "tables-limit", design, 0)
         path.parent.mkdir(parents=True)
         base = np.zeros((400, 1, 3, 3))
-        np.savez(path, ways=np.array(["registered"]), p=p, base=base, sums=np.zeros((6, 21, 1, 3)))
+        sums = np.zeros((6, 21, 1, 3))
+        np.savez(path, code=wy.code(), ways=np.array(["registered"]), p=p, base=base, sums=sums)
     limit = wy.derive_limit(tmp_path)
     assert limit.checks == 2 * 21 * 5
     assert limit.replications == 8000
@@ -358,3 +359,40 @@ def test_the_limit_from_the_registered_way_alone(tmp_path: Path, monkeypatch) ->
     monkeypatch.setitem(wy.BATCHES, "tables-limit", 500)
     with pytest.raises(ValueError, match="not all of them"):
         wy.derive_limit(tmp_path)
+
+
+def test_parts_from_other_code_are_not_mixed_in(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr(wy, "DESIGNS", wy.DESIGNS[:1])
+    monkeypatch.setattr(wy, "CASES", wy.CASES[:2])
+    monkeypatch.setattr(wy, "CHUNK", 1)
+    monkeypatch.setitem(wy.BATCHES, "tables-try", 4)
+    name, now = "tables-try", wy.code()
+    paths = [wy.run_chunk(name, 0, i, 1, sh.WAYS, tmp_path, now) for i in range(3)]
+    assert wy.parts(tmp_path, name) == paths
+    assert wy.strangers(tmp_path, name) == []
+
+    def change(path: Path, **new: np.ndarray | None) -> None:
+        with np.load(path) as data:
+            saved = {k: data[k] for k in data.files}
+        np.savez(path, **{k: v for k, v in {**saved, **new}.items() if v is not None})
+
+    with np.load(paths[2]) as data:
+        p = data["p"].copy()
+    p[0, 1, 3, 2] += 1e-6  # one case, one way, one test
+    change(paths[0], code=np.array("another"))
+    change(paths[1], code=None)  # made before parts were stamped
+    change(paths[2], code=np.array("another"), p=p)
+    assert wy.stamp(paths[1]) is None
+    assert wy.strangers(tmp_path, name) == paths
+    with pytest.raises(wy.MixedCodeError, match="3 of 3 parts"):
+        wy.run(name, sh.WAYS, tmp_path, workers=1)
+    with pytest.raises(wy.MixedCodeError, match="other code"):
+        wy.load(tmp_path, name, 0)
+    # The first two are what this code makes, and are taken over. The third is not.
+    assert [wy.recheck(path, name) for path in paths] == [True, True, False]
+    assert [wy.stamp(path) for path in paths] == [now, now, "another"]
+    with pytest.raises(wy.MixedCodeError, match="1 of 3 parts"):
+        wy.refuse_strangers(tmp_path, name)
+    with pytest.raises(wy.MixedCodeError, match="changed while"):
+        wy.run_chunk(name, 0, 3, 1, sh.WAYS, tmp_path, "another")
+    assert not wy.chunk_path(tmp_path, name, 0, 3).exists()

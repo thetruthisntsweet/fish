@@ -40,6 +40,7 @@ from typing import Final
 import numpy as np
 from scipy import stats
 
+from fish_research.codeprint import fingerprint
 from fish_research.confirmatory.family import ALPHA, FAMILY, SIDES
 from fish_research.confirmatory.procedure import from_ss1, two_way_test
 from fish_research.confirmatory.shared import Layout, Tables, Way
@@ -178,19 +179,98 @@ def chunk_path(out: Path, batch: str, design: int, start: int) -> Path:
     return out / batch / f"{design:02d}" / f"{start:05d}.npz"
 
 
+class MixedCodeError(RuntimeError):
+    """Parts on disk that this version of the code did not make."""
+
+
+def code() -> str:
+    """The fingerprint of this module and all it uses."""
+    return fingerprint("fish_research.ss1x.ways")
+
+
+def _save(path: Path, **arrays: np.ndarray) -> None:
+    """Whole or not at all."""
+    temporary = path.with_suffix(".tmp.npz")
+    np.savez(temporary, allow_pickle=False, **arrays)
+    temporary.rename(path)
+
+
+def parts(out: Path, batch: str) -> list[Path]:
+    """Every part of ``batch`` on disk."""
+    found = sorted((out / batch).glob("[0-9]*/[0-9]*.npz"))
+    return [path for path in found if not path.name.endswith(".tmp.npz")]
+
+
+def stamp(path: Path) -> str | None:
+    """The fingerprint of the code that made a part; None if it was made before parts had one."""
+    with np.load(path) as data:
+        return str(data["code"]) if "code" in data.files else None
+
+
+def strangers(out: Path, batch: str) -> list[Path]:
+    """The parts of ``batch`` that do not have this code's stamp."""
+    return [path for path in parts(out, batch) if stamp(path) != code()]
+
+
+def refuse_strangers(out: Path, batch: str) -> None:
+    found = strangers(out, batch)
+    if found:
+        raise MixedCodeError(
+            f"{len(found)} of {len(parts(out, batch))} parts of {batch} were made by another "
+            f"version of the code, or before parts were stamped. Run it with --check first"
+        )
+
+
+def recheck(path: Path, batch: str) -> bool:
+    """Make a part's first group again with this code. If every p, estimate, standard error and
+    degree of freedom is the same, the part gets this code's stamp. If not, it is left as it is.
+
+    One group speaks for its part because a part is made in one go by one process. It has all 21
+    cases, and every way and test."""
+    with np.load(path) as data:
+        saved = {name: data[name] for name in data.files}
+    design, start = int(path.parent.name), int(path.stem)
+    ways: tuple[Way, ...] = tuple(saved["ways"].tolist())
+    group = replicate(DESIGNS[design], root(batch), start, ways)
+    base = np.stack([group.estimate[0], group.se[0], group.df[0]], axis=-1)
+    for now, then in ((group.p, saved["p"][0]), (base, saved["base"][0])):
+        if not np.allclose(now, then, rtol=1e-8, atol=1e-12, equal_nan=True):
+            return False
+    _save(path, **{**saved, "code": np.array(code())})
+    return True
+
+
+def recheck_all(batch: str, out: Path, workers: int | None = None, progress=None) -> list[Path]:
+    """``recheck`` every part without this code's stamp; returns those that differ."""
+    todo = strangers(out, batch)
+    differ = []
+    with ProcessPoolExecutor(max_workers=workers or os.cpu_count()) as pool:
+        for done, (path, same) in enumerate(
+            zip(todo, pool.map(recheck, todo, itertools.repeat(batch)), strict=True), start=1
+        ):
+            if not same:
+                differ.append(path)
+            if progress is not None:
+                progress(done, len(todo))
+    return differ
+
+
 def run_chunk(batch: str, design: int, start: int, count: int, ways: tuple[Way, ...],
-              out: Path) -> Path:  # fmt: skip
+              out: Path, made_by: str | None = None) -> Path:  # fmt: skip
     """Groups ``start`` to ``start + count`` of the ``design``-th design, saved whole or not at
     all. p is kept for every group; estimates, standard errors and degrees of freedom for the
-    groups without influence, and their sums for the rest."""
+    groups without influence, and their sums for the rest. ``made_by`` is the fingerprint that the
+    run began with: a worker that finds other code stops."""
+    if made_by is not None and made_by != code():
+        raise MixedCodeError("the code changed while the run was starting. Start it again")
     groups = [replicate(DESIGNS[design], root(batch), start + i, ways) for i in range(count)]
     estimate = np.stack([g.estimate for g in groups])
     se, df = np.stack([g.se for g in groups]), np.stack([g.df for g in groups])
     path = chunk_path(out, batch, design, start)
     path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(".tmp.npz")
-    np.savez(
-        temporary,
+    _save(
+        path,
+        code=np.array(code()),
         ways=np.array(ways),
         p=np.stack([g.p for g in groups]),
         base=np.stack([estimate[:, 0], se[:, 0], df[:, 0]], axis=-1),
@@ -200,7 +280,6 @@ def run_chunk(batch: str, design: int, start: int, count: int, ways: tuple[Way, 
             np.stack([g.fallback for g in groups]).sum(axis=0),
         ]),
     )  # fmt: skip
-    temporary.rename(path)
     return path
 
 
@@ -214,10 +293,12 @@ def tasks(batch: str, out: Path) -> Iterator[tuple[int, int, int]]:
 
 def run(batch: str, ways: tuple[Way, ...], out: Path, workers: int | None = None,
         progress=None) -> int:  # fmt: skip
-    """Run every missing chunk in parallel; returns how many ran. Safe to stop and run again."""
+    """Run every missing chunk in parallel; returns how many ran. Safe to stop and run again, and
+    refuses to go on from parts that other code made."""
+    refuse_strangers(out, batch)
     todo = list(tasks(batch, out))
     with ProcessPoolExecutor(max_workers=workers or os.cpu_count()) as pool:
-        futures = [pool.submit(run_chunk, batch, d, s, c, ways, out) for d, s, c in todo]
+        futures = [pool.submit(run_chunk, batch, d, s, c, ways, out, code()) for d, s, c in todo]
         for done, future in enumerate(as_completed(futures), start=1):
             future.result()
             if progress is not None:
@@ -245,6 +326,8 @@ def load(out: Path, batch: str, design: int) -> Loaded:
             continue
         with np.load(path) as data:
             found.append({name: data[name] for name in data.files})
+    if any(str(f.get("code")) != code() for f in found):
+        raise MixedCodeError(f"{batch}, design {design}: parts that other code made")
     if not found:
         raise FileNotFoundError(f"{batch} has no groups of design {design} in {out}")
     ways = {tuple(f["ways"].tolist()) for f in found}
@@ -399,7 +482,7 @@ def used(chosen: str, validation: list[Judged]) -> str:
 
 
 def as_json(judged: list[Judged], limit: float, groups: int, chosen: str | None) -> str:
-    found: dict[str, object] = {"limit": limit, "groups": groups}
+    found: dict[str, object] = {"limit": limit, "groups": groups, "code": code()}
     if chosen is not None:
         found["put forward"] = chosen
     return json.dumps({**found, "ways": [asdict(j) for j in judged]}, indent=1) + "\n"
