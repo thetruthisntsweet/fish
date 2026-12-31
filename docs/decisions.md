@@ -2892,3 +2892,18 @@ Alternatives: letting the registered test support conclusions because it was reg
 there); dropping the tests (they work where the influence is small).
 Points 1 to 3 agreed by Dr. Hany on 30 December 2026, before the grid's results were opened, and point 4 the same day,
 after. No human game was used.
+
+**D184 · 2026-12-30 · Two faults in the other ways, found by the trial batch (SS1 Shared Tables Plan, subtask 3).**
+**Table members: each cluster is corrected on its own.**
+The trial batch showed that this way's variance was nearly always unusable. It had one factor for its whole sum, to be
+unbiased for independent scores. With 29 or 45 players who share most of their games the sum's expectation is negative, so
+the factor was negative too. Now each player's cluster and each game has its own factor, as the registered test's clusters
+have. If someone sat in every game, their cluster has nothing left and the registered result stands in.
+**Leave one person out: someone who sat in every game.** There is no estimate without them. The code divided by what
+rounding left in place of 0, which gave a meaningless variance. Now the registered result stands in there too.
+- **When:** after the trial's error rates for all four ways had been seen, and before the selection batch. Both faults show
+  without them, from who played and how much alone.
+- **Not changed:** the model way, the limit, the rule and its batches.
+Alternatives: dropping a faulty way (the plan promised each a fair trial); leaving it as it was (it would only measure
+the mistake).
+Decided by the primary researcher. Simulated data only.

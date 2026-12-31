@@ -12,11 +12,16 @@ M = I - d·1'/D. Every way's variance is a quadratic form, V = e'Qe / D²:
 - ``"members"``. A player's cluster is every score of every game they sat in. With R_g a game's
   residual total and S_p the sum of R_g over player p's games, ΣS_p² - 5·ΣR_g² counts each game with
   itself once (it is in six players' clusters, so five are taken off) and each two games once for
-  every player they share. It is scaled to be unbiased if scores were independent, as CR2 is.
+  every player they share. Each S_p² and each R_g² is first divided by the share of it that is left
+  after centring if scores are independent, as the registered way does for its clusters, so the
+  whole is unbiased then. (One factor for the whole sum was tried first. With so few players the
+  sum's expectation is negative, so the factor turned every sign round: D184.) If someone sat in
+  every game, nothing is left of their cluster, and the registered way stands in.
   Two games that share several players are counted several times, so it leans to the large side.
 - ``"leave-out"``. The jackknife of the same clusters: Σ_p (r₋p - r)² - 5·Σ_g (r₋g - r)², r₋p the
   estimate without any game player p sat in, r₋g without game g. As r₋p - r = -S_p / (D - D_p), it
-  is the form above with each cluster weighed up for its share of the whole.
+  is the form above with each cluster weighed up for its share of the whole. If someone sat in
+  every game there is no r₋p, and the registered way stands in.
 - ``"model"``. Scores have a random part for the player who acted (u), one for what each player
   adds to the others (w, a fifth of it from each of the other five), which may go together, one for
   the game and noise:
@@ -265,15 +270,21 @@ def _quadratic(p: _Pieces, way: Way, equations: Floats, adds: Floats) -> Form:
     if way == "leave-out":
         at_game = p.d.sum(axis=1)
         at_player = (p.member[:, 0, :] * at_game[:, None]).sum(axis=0)
-        by_player = p.total / (p.total - at_player)
+        without = p.total - at_player
+        # 0 but for rounding if someone sat in every game: there is no estimate without them.
+        without = np.where(np.abs(without) > 1e-9 * abs(p.total), without, 0.0)
+        by_player = p.total / without
         by_game = (p.total / (p.total - at_game)) ** 2
         blocks = -OTHERS * by_game[:, None, None] * np.ones((games, seats, seats))
         return Form(p.member * by_player, eye, blocks)
     if way == "members":
-        plain = Form(p.member, eye, -OTHERS * np.ones((games, seats, seats)))
-        independent = _centred(p, _of_sizes(p, np.array([0.0, 0.0, 0.0, 0.0, 1.0])))
-        scale = float(p.weight.sum()) / trace(plain, independent)
-        return Form(p.member, scale * eye, scale * plain.blocks)
+        independent = _summed(_centred(p, _of_sizes(p, np.array([0.0, 0.0, 0.0, 0.0, 1.0]))))
+        sits, at_game = p.member[:, 0, :], p.weight.sum(axis=1)
+        whole, left = sits.T @ at_game, ((independent @ sits) * sits).sum(axis=0)
+        by_player = np.where(left > 1e-9 * whole, whole / left, np.inf)
+        by_game = at_game / np.diag(independent)
+        blocks = -OTHERS * by_game[:, None, None] * np.ones((games, seats, seats))
+        return Form(p.member * np.sqrt(by_player), eye, blocks)
     raise ValueError(f"{way!r} is not one of the ways worked out here")
 
 
