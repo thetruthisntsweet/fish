@@ -8,7 +8,10 @@
 ``limit`` runs the registered way alone and writes OUT/shared-tables-limit.json. The other three run
 the other ways too, and refuse to start until that limit is committed as
 docs/shared-tables-limit.json. Stop any batch and run it again to go on; ``--report`` only sums up
-what is there. Simulated data only.
+what is there. Every part carries a fingerprint of the code that made it, and a batch with parts
+from other code neither goes on nor is summed up. ``--check`` makes the first group of each such
+part again: if nothing differs the part is taken over, and if anything does it is named and left
+alone. Simulated data only.
 """
 
 import argparse
@@ -27,11 +30,15 @@ from fish_research.ss1x.ways import (
     BATCHES,
     CHUNK,
     DESIGNS,
+    MixedCodeError,
     as_json,
     choose,
+    code,
     derive_limit,
     judge,
     load,
+    parts,
+    recheck_all,
     replicate,
     run,
 )
@@ -93,10 +100,12 @@ def main() -> int:
     parser.add_argument("--workers", type=int, default=os.cpu_count() or 1)
     parser.add_argument("--time", action="store_true", help="time a few groups and stop")
     parser.add_argument("--report", action="store_true", help="only sum up what is on disk")
+    parser.add_argument("--check", action="store_true", help="check parts from other code")
     args = parser.parse_args()
     out: Path = args.out.expanduser()
     batch: str = args.batch
     name = f"tables-{batch}"
+    print(f"code {code()}")
     if batch != "limit":
         committed_limit()
     ways = ways_of(batch, out)
@@ -109,10 +118,18 @@ def main() -> int:
         print(f"{each:.2f} s a group; {len(DESIGNS)} designs x {BATCHES[name]} groups on "
               f"{args.workers} cores: about {hours:.1f} hours or more")  # fmt: skip
         return 0
+    # One thread for each worker's matrices: the workers already fill the machine.
+    for name_ in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
+        os.environ.setdefault(name_, "1")
+    if args.check:
+        differ = recheck_all(
+            name, out, args.workers, lambda i, n: print(f"\r{i}/{n} parts ", end="", flush=True)
+        )
+        print(f"\n{len(differ)} of {len(parts(out, name))} parts differ from what this code makes")
+        for path in differ:
+            print(f"  {path}")
+        return 1 if differ else 0
     if not args.report:
-        # One thread for each worker's matrices: the workers already fill the machine.
-        for name_ in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
-            os.environ.setdefault(name_, "1")
         began = time.monotonic()
 
         def progress(done: int, total: int) -> None:
@@ -127,4 +144,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except MixedCodeError as error:
+        sys.exit(f"\nSTOP: {error}")

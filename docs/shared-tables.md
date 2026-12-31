@@ -159,6 +159,11 @@ uv run python scripts/shared_tables_ways.py limit --out ~/FishSS1x --time      #
 caffeinate -dims uv run python scripts/shared_tables_ways.py limit --out ~/FishSS1x
 ```
 
+Section 7's parts each carry a fingerprint of the code that made them (`codeprint.py`: the code of `ss1x/ways.py` and all
+it imports from this project, without comments, and the versions of Python, numpy and scipy). The script does not add up
+parts from different code. `--check` makes the first group of each unmatched part again and takes the part over only if
+every figure is the same.
+
 Section 2 takes about two hours on an M5. [shared-tables.json](shared-tables.json) has every setting's figures, rounded
 to four places. `tests/test_ss1x_tables.py` in fish-research has the checks: what the others add against its words; true
 effects of 0; the exact variances; and, planted in a copy, a player who counts as influencing themself, teams swapped,
