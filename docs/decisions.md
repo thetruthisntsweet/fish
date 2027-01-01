@@ -2915,11 +2915,28 @@ By the rule of D183, and on the two batches it asks for:
 2. **Validation:** the model passes up to 0.5 again. Its proven range is 0 to 0.5. The registered way's is 0.
 3. **What would change:** the standard error, degrees of freedom and so p and the intervals of H1a, H2a and H2c. Their
    estimates, hypotheses, family and Holm's correction would not.
-4. **What it costs:** the chance of confirming all three falls from 46% to 6%, and at least one from about 84% to about
-   38%, at the effects the study was planned for and with no influence. Kept as it is, a test could confirm only if the
-   training games showed no influence at all, which an interval's upper end can hardly show.
+4. **What it costs:** the chance of confirming all three falls from 46% to 6%, and at least one from 83% to 38%, at the
+   effects the study was planned for and with no influence. Kept as it is, a test could confirm only if the training
+   games showed no influence at all, which an interval's upper end can hardly show.
 Alternatives: leave-out, which passes up to 1 with about the same chances (the rule was fixed before either was run, and is
 not reopened); another search for power (D183 allows no further round).
-**Open:** Dr. Hany decides whether the tests change (D143). Nothing in the registration changes until he does. If he
-agrees, it is the next amendment and goes on OSF before any test set is opened.
+Dr. Hany decides whether the tests change (D143): he agreed the same day (D186).
 Simulated data only.
+
+**D186 · 2026-12-31 · The three main tests use the model's standard error (registration amendment A26).**
+1. **What changes:** the standard error, degrees of freedom, p-values and intervals of H1a, H2a and H2c in the held-out
+   cohort, RQ1's 90% equivalence interval there included. They come from the model of [confirmatory.md](confirmatory.md)
+   §10, which allows for players who affect the scores of the others at their table.
+2. **The two-way test of D151 stands in** when the model gives no variance above 0, as in the batches that tested it.
+3. **Its proven range is 0 to 0.5** (D185). Outside it, or with fewer than 29 people, D183 applies. The code now does
+   this, with the verdict "not confirmed".
+4. **What does not change:** the hypotheses, measures, estimates, family, Holm's correction, H2a's checks, the analysis
+   sets and the margin, whose SE150 stays the two-way one (D143).
+Ground under D143: a new threat to validity, with evidence. D150 had said the procedure changes no further. That was to
+stop a search for a better number, and this is a different fault.
+The cost, at the effects the study was planned for and with no influence: at least one of the three is confirmed in 38%
+of simulated groups and not 83%, and all three in 6% and not 46%. docs/mde.md's figures are for the two-way test, and are
+worked out again for this one in T6.4.
+Still to do before T6.6: a second program in R for §10, and the rosters from the corpus.
+Agreed with Dr. Hany on 31 December 2026, who was told these costs, that the two-way test often stands in, and what
+keeping the registered test would mean. Simulated data only; no test set has been opened.

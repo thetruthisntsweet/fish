@@ -177,7 +177,8 @@ def answer(family: Family, data: dict[str, Table]) -> tuple[dict[str, object], d
         {f"using {i}": x for i, x in enumerate(family.using)},
         family.size_holds,
     )
-    report = analyse(obs, {"H1a": obs["H1a"]}, seed=1, h2a_checks=checks, se150=family.se150,
+    report = analyse(obs, {"H1a": obs["H1a"]}, seed=1, h2a_checks=checks, seating=None,
+                     se150=family.se150,
                      resamples=RESAMPLES)  # fmt: skip
     decisions, first = report.decisions, report.decisions["H1a"].companion
     here, known = report.cohort_equivalence, report.in_population_equivalence

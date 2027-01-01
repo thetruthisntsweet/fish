@@ -168,14 +168,15 @@ seeds. Worst error over the 24 designs, five kinds and five checks. The limit is
   Within one point they would have been tied, and leave-out would have been picked for its lower error.
 - **The registered way's proven range is 0.** It is sound if nobody influences anyone, and not at 0.1.
 - **The price is power.** With effects of the size the study was planned for and no influence, the chance of confirming at
-  least one of the three falls from about 84% to about 38%, and each of them from 60% to 68% down to 18% to 20%. These are
-  from the first 300 validation groups of each design; `validation --each` gives them for all.
+  least one of the three falls from 83% to 38%, and each of them from 60% to 68% down to 19% to 21%
+  (`validation --each`, all 8,000 groups of each design).
 - **Why:** the model's standard errors are about as large as the registered ones, but it has only about 3 degrees of
   freedom against about 22. How much people influence each other is hard to tell from about 30 of them.
 - **In up to 43% of a setting's groups the model had no usable variance** and the registered result stood in. Its error
   rates include those groups.
 
-Whether the registered tests change is Dr. Hany's decision (D143), and is not made here (D185).
+Dr. Hany agreed to the change on 31 December 2026 (D186, registration amendment A26). The main tests now use the model's
+standard error ([confirmatory.md](confirmatory.md) §10).
 
 ## 8. Running it
 

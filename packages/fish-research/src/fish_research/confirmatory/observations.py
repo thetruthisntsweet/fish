@@ -68,6 +68,10 @@ class Observations:
     """Games with at least one observation."""
     players: int
     """Players with at least one observation."""
+    game_ids: tuple[Hashable, ...] = ()
+    """What the caller calls each numbered game."""
+    player_ids: tuple[Hashable, ...] = ()
+    """And each numbered player."""
 
     @classmethod
     def of(
@@ -95,7 +99,9 @@ class Observations:
         level_games = [g for g, _, _ in game_level]
         game_numbers: dict[Hashable, int] = {}
         game = _numbered(games, game_numbers)
-        player = _numbered(players, {})
+        player_numbers: dict[Hashable, int] = {}
+        player = _numbered(players, player_numbers)
+        game_level_game = _numbered(level_games, game_numbers)
         return cls(
             y=y_,
             d=d_,
@@ -103,9 +109,11 @@ class Observations:
             player=player,
             game_y=_floats([v for _, v, _ in game_level], "game-level totals"),
             game_d=_floats([v for _, _, v in game_level], "game-level denominators"),
-            game_level_game=_numbered(level_games, game_numbers),
+            game_level_game=game_level_game,
             games=len(game_numbers),
-            players=len(set(player.tolist())),
+            players=len(player_numbers),
+            game_ids=tuple(game_numbers),
+            player_ids=tuple(player_numbers),
         )
 
     @property

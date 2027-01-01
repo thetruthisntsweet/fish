@@ -66,12 +66,17 @@ def in_population(bootstrap: Bootstrap) -> Equivalence:
     return Equivalence("in-population", margin, False, "the 90% interval reaches the margin")
 
 
-def cohort(two_way: Result, bootstrap: Bootstrap, margin: float) -> Equivalence:
-    """The held-out cohort: both 90% intervals inside ``margin`` (from ``cohort_margin``)."""
+def cohort(
+    two_way: Result, bootstrap: Bootstrap, margin: float, outside: str | None = None
+) -> Equivalence:
+    """The held-out cohort: both 90% intervals inside ``margin`` (from ``cohort_margin``).
+    ``outside`` is why H1a's test may not support a conclusion, if it may not (D183)."""
     if not math.isfinite(margin) or margin < IN_POPULATION_MARGIN:
         raise ValueError(f"the cohort's margin is at least {IN_POPULATION_MARGIN}, got {margin}")
     if not two_way.testable:
         return Equivalence("cohort", margin, False, f"not testable ({two_way.reason})")
+    if outside is not None:
+        return Equivalence("cohort", margin, False, f"not confirmed ({outside})")
     if not bootstrap.available:
         why = f"the game-level bootstrap is unavailable ({bootstrap.reason})"
         return Equivalence("cohort", margin, False, why)
