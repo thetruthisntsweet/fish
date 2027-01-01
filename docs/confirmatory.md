@@ -193,10 +193,11 @@ could have: the two-by-two matrix (ŝ₁, ŝ₂; ŝ₂, ŝ₃) with its negative
 or if df is not above 0. That happens often with about 30 people, and was part of what was tested. A test that is not
 testable by §6 stays so.
 
-**Where it may support a conclusion** (D183). Both must hold:
+**Where it may support a conclusion** (D183, D187). Both must hold:
 
-- the upper end of the influence's 95% interval is at most **0.5**. It is measured on the training games before any test
-  set is opened: RQ1's for H1a and RQ2's for H2a and H2c, the largest over the kinds of influence;
+- for each of the five kinds of influence, the upper end of its 95% interval is at most the size at which this test has
+  been shown to work: **0.5**, and for lasting pairs what the batch of D187 shows. It is measured on the training games
+  before any test set is opened: RQ1's for H1a and RQ2's for H2a and H2c;
 - at least **29 people** have scores in the cohort's test set.
 
 Otherwise the verdict is "not confirmed". The estimate and intervals are still reported. It does not mean that there

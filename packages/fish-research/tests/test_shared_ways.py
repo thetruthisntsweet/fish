@@ -236,7 +236,7 @@ def test_the_batches_and_their_cases() -> None:
     assert {d[0] for d in wy.DESIGNS} == {29, 45}
     assert len(wy.CASES) == 21
     assert [c for _, c in wy.CASES].count(0.0) == 1
-    assert len({root(b) for b in (*wy.BATCHES, st.BATCH)}) == 5
+    assert len({root(b) for b in (*wy.BATCHES, st.BATCH)}) == 6
 
 
 def test_a_group_and_a_chunk(tmp_path: Path, monkeypatch) -> None:
@@ -396,3 +396,34 @@ def test_parts_from_other_code_are_not_mixed_in(tmp_path: Path, monkeypatch) -> 
     with pytest.raises(wy.MixedCodeError, match="changed while"):
         wy.run_chunk(name, 0, 3, 1, sh.WAYS, tmp_path, "another")
     assert not wy.chunk_path(tmp_path, name, 0, 3).exists()
+
+
+def test_the_batch_of_pairs(tmp_path: Path, monkeypatch) -> None:
+    """Its own cases, and the same groups' figures as the other batches' code gives for them."""
+    assert wy.cases_of("tables-pairs") == (
+        ("table", 0.0), ("pairs", 1.0), ("pairs", 1.5), ("pairs", 2.0), ("pairs", 3.0),
+    )  # fmt: skip
+    assert wy.cases_of("tables-try") == wy.CASES
+    monkeypatch.setattr(wy, "DESIGNS", wy.DESIGNS[:1])
+    path = wy.run_chunk("tables-pairs", 0, 0, 1, ("registered", "model"), tmp_path)
+    found = wy.load(tmp_path, "tables-pairs", 0)
+    assert found.p.shape == (1, 5, 2, 3)
+    both = wy.replicate(wy.DESIGNS[0], root("tables-pairs"), 0, ("registered", "model"))
+    for mine, theirs in ((0, ("table", 0.0)), (1, ("pairs", 1.0))):
+        np.testing.assert_array_equal(found.p[0, mine], both.p[wy.CASES.index(theirs)])
+    assert len(np.unique(found.p[0, :, 1, 0])) == 5
+    with np.load(path) as data:
+        saved = {k: data[k] for k in data.files}
+    np.savez(path, **{**saved, "code": np.array("another")})
+    assert wy.recheck(path, "tables-pairs")
+
+
+def test_judging_the_batch_of_pairs() -> None:
+    p = np.random.default_rng(8).random((8000, 3))
+    whole = loaded(p)
+    cases = wy.PAIR_CASES
+    five = replace(whole, p=whole.p[:, :5].copy(), sums=whole.sums[:, :5].copy())
+    five.p[:, 3, 0] = p**2  # pairs at 2
+    (found,) = wy.judge([five], 0.0625, cases)
+    assert list(found.worst_error) == ["0", "1", "1.5", "2", "3"]
+    assert found.passes_up_to == 1.5

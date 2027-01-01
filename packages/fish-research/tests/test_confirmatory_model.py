@@ -9,10 +9,11 @@ import pytest
 
 from fish_research.confirmatory import procedure, shared
 from fish_research.confirmatory.family import FAMILY, H2aChecks, Hypothesis
+from fish_research.confirmatory.influence import KINDS
 from fish_research.confirmatory.observations import Observations, ObservationsError
 from fish_research.confirmatory.procedure import Seating, analyse, from_ss1, two_way_test
 from fish_research.ss1.corpus import TestSet, generate
-from fish_research.ss1.settings import TestSetName
+from fish_research.ss1.settings import Influence, TestSetName
 from fish_research.ss1x import ways as wy
 from fish_research.ss1x.grid import root
 
@@ -33,8 +34,15 @@ def rosters(test: TestSet) -> Seats:
     return found
 
 
-def influence(h1a: float = 0.5, h2a: float = 0.5, h2c: float = 0.5) -> dict[Hypothesis, float]:
-    return {"H1a": h1a, "H2a": h2a, "H2c": h2c}
+type Most = dict[Hypothesis, dict[Influence, float]]
+
+
+def influence(
+    h1a: float = 0.5, h2a: float = 0.5, h2c: float = 0.5, kind: Influence = "opponents"
+) -> Most:
+    """Every kind at the end of its range, but ``kind`` at what is given."""
+    most: dict[Hypothesis, float] = {"H1a": h1a, "H2a": h2a, "H2c": h2c}
+    return {h: {**procedure.PROVEN, kind: x} for h, x in most.items()}
 
 
 @pytest.fixture(scope="module")
@@ -172,7 +180,7 @@ def test_outside_its_range_a_test_confirms_nothing(groups: list[TestSet], monkey
     monkeypatch.setattr(procedure, "PEOPLE", 20)  # one of this group never got a score
     obs, seats = strong(groups[0]), rosters(groups[0])
 
-    def run(most: dict[Hypothesis, float], checks: H2aChecks | None = None) -> procedure.Report:
+    def run(most: Most, checks: H2aChecks | None = None) -> procedure.Report:
         return analyse(obs, seed=1, h2a_checks=checks, seating=Seating(seats, most), se150=0.004,
                        resamples=50)  # fmt: skip
 
@@ -217,9 +225,22 @@ def test_too_few_people_confirm_nothing(groups: list[TestSet], monkeypatch) -> N
 
 
 def test_the_limits_are_those_that_were_decided() -> None:
-    assert (procedure.PROVEN, procedure.PEOPLE) == (0.5, 29)
+    assert dict.fromkeys(KINDS, 0.5) == procedure.PROVEN
+    assert procedure.PEOPLE == 29
     with pytest.raises(ValueError, match="each of"):
-        Seating({}, {"H1a": 0.1}).outside({})
+        Seating({}, {"H1a": dict(procedure.PROVEN)}).outside({})
+    with pytest.raises(ValueError, match="every kind"):
+        Seating({}, {h: {"table": 0.1} for h in FAMILY}).outside({})
+
+
+def test_each_kind_has_a_range_of_its_own(monkeypatch) -> None:
+    monkeypatch.setattr(procedure, "PEOPLE", 0)
+    monkeypatch.setitem(procedure.PROVEN, "pairs", 2.0)
+    for kind, end in procedure.PROVEN.items():
+        assert Seating({}, influence(end, end, end, kind)).outside({}) == {}
+        found = Seating({}, influence(h2a=end + 0.01, kind=kind)).outside({})
+        assert set(found) == {"H2a"}
+        assert found["H2a"].startswith(f"influence: {kind} may be")
 
 
 def test_a_test_that_cannot_be_done_stays_so(groups: list[TestSet]) -> None:
