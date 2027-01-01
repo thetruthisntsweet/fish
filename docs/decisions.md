@@ -2907,3 +2907,19 @@ rounding left in place of 0, which gave a meaningless variance. Now the register
 Alternatives: dropping a faulty way (the plan promised each a fair trial); leaving it as it was (it would only measure
 the mistake).
 Decided by the primary researcher. Simulated data only.
+
+**D185 · 2026-12-31 · The model's standard error is put forward for the three main tests (SS1 Shared Tables Plan, subtask 4).**
+By the rule of D183, and on the two batches it asks for:
+1. **Selection:** the registered way passes only without influence. Leave-out and the model pass up to 0.5, and the model
+   has more power, by 1.3 points.
+2. **Validation:** the model passes up to 0.5 again. Its proven range is 0 to 0.5. The registered way's is 0.
+3. **What would change:** the standard error, degrees of freedom and so p and the intervals of H1a, H2a and H2c. Their
+   estimates, hypotheses, family and Holm's correction would not.
+4. **What it costs:** the chance of confirming all three falls from 46% to 6%, and at least one from about 84% to about
+   38%, at the effects the study was planned for and with no influence. Kept as it is, a test could confirm only if the
+   training games showed no influence at all, which an interval's upper end can hardly show.
+Alternatives: leave-out, which passes up to 1 with about the same chances (the rule was fixed before either was run, and is
+not reopened); another search for power (D183 allows no further round).
+**Open:** Dr. Hany decides whether the tests change (D143). Nothing in the registration changes until he does. If he
+agrees, it is the next amendment and goes on OSF before any test set is opened.
+Simulated data only.
