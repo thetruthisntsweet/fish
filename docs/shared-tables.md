@@ -150,6 +150,33 @@ adding the same effect to every score moves the estimate and leaves the standard
 its own. Nor does false equivalence: a true effect at the margin's edge can be called negligible no more often than H1a's
 test errs in the tail on that side. Both tails are judged, in every setting. That is stricter than simulating a margin.
 
+### What came out
+
+31 December 2026: [selection](shared-tables-selection.json), then [validation](shared-tables-validation.json), on separate
+seeds. Worst error over the 24 designs, five kinds and five checks. The limit is 0.0588.
+
+| Way | Batch | 0 | 0.1 | 0.25 | 0.5 | 1 | Passes up to | Power, set to 5% | All three at once |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| registered | selection | 0.055 | 0.074 | 0.112 | 0.181 | 0.329 | 0 | 0.742 | 0.458 |
+| members | selection | 0.084 | 0.095 | 0.111 | 0.134 | 0.166 | never | 0.614 | 0.154 |
+| leave-out | selection | 0.031 | 0.033 | 0.033 | 0.034 | 0.039 | 1 | 0.588 | 0.066 |
+| model | selection | 0.038 | 0.040 | 0.039 | 0.049 | 0.074 | 0.5 | 0.601 | 0.064 |
+| registered | validation | 0.057 | 0.072 | 0.108 | 0.174 | 0.333 | 0 | 0.734 | 0.460 |
+| model | validation | 0.038 | 0.039 | 0.041 | 0.052 | 0.074 | 0.5 | 0.588 | 0.065 |
+
+- **The rule's answer is the model**, with a proven range of 0 to 0.5. It was picked over leave-out by 1.3 points of power.
+  Within one point they would have been tied, and leave-out would have been picked for its lower error.
+- **The registered way's proven range is 0.** It is sound if nobody influences anyone, and not at 0.1.
+- **The price is power.** With effects of the size the study was planned for and no influence, the chance of confirming at
+  least one of the three falls from about 84% to about 38%, and each of them from 60% to 68% down to 18% to 20%. These are
+  from the first 300 validation groups of each design; `validation --each` gives them for all.
+- **Why:** the model's standard errors are about as large as the registered ones, but it has only about 3 degrees of
+  freedom against about 22. How much people influence each other is hard to tell from about 30 of them.
+- **In up to 43% of a setting's groups the model had no usable variance** and the registered result stood in. Its error
+  rates include those groups.
+
+Whether the registered tests change is Dr. Hany's decision (D143), and is not made here (D185).
+
 ## 8. Running it
 
 ```bash

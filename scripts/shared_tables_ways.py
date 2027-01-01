@@ -23,6 +23,9 @@ import time
 from pathlib import Path
 from typing import cast
 
+import numpy as np
+
+from fish_research.confirmatory.family import ALPHA, FAMILY
 from fish_research.confirmatory.shared import WAYS, Way
 from fish_research.ss1x.grid import root
 from fish_research.ss1x.limit import read_limit, write_limit
@@ -30,6 +33,7 @@ from fish_research.ss1x.ways import (
     BATCHES,
     CHUNK,
     DESIGNS,
+    POWER_AT,
     MixedCodeError,
     as_json,
     choose,
@@ -41,6 +45,7 @@ from fish_research.ss1x.ways import (
     recheck_all,
     replicate,
     run,
+    shifted_p,
 )
 
 REPO = Path(__file__).resolve().parent.parent
@@ -93,6 +98,26 @@ def report(batch: str, out: Path) -> None:
         print(f"put forward: {chosen}")
 
 
+def each_hypothesis(batch: str, out: Path) -> None:
+    """What the effects that power is worked out at lead to without influence, by way: how often
+    each hypothesis is supported after Holm's correction, any, and all three. The tests are as they
+    are, not first set to reject exactly 5% (rule, point 4), so this is what a study would see."""
+    found = [load(out, f"tables-{batch}", i) for i in range(len(DESIGNS))]
+    print("supported after Holm, no influence: " + " ".join(f"{h:>6}" for h in FAMILY),
+          "   any  all three")  # fmt: skip
+    for w, way in enumerate(found[0].ways):
+        rows = []
+        for data in found:
+            registered = data.base[:, data.ways.index("registered"), :, 1].mean(axis=0)
+            theta = registered * np.array([POWER_AT[h] for h in FAMILY])
+            p = shifted_p(data.base[:, w], theta)
+            steps = np.sort(p, axis=1) * np.arange(len(FAMILY), 0, -1) <= ALPHA
+            passed = np.cumprod(steps, axis=1).sum(axis=1)
+            supported = p.argsort(axis=1).argsort(axis=1) < passed[:, None]
+            rows.append([*supported.mean(axis=0), (passed > 0).mean(), (passed == 3).mean()])
+        print(f"{way:<35}", " ".join(f"{x:6.3f}" for x in np.mean(rows, axis=0)))
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Ways of getting the standard error.")
     parser.add_argument("batch", choices=[b.removeprefix("tables-") for b in BATCHES])
@@ -101,6 +126,7 @@ def main() -> int:
     parser.add_argument("--time", action="store_true", help="time a few groups and stop")
     parser.add_argument("--report", action="store_true", help="only sum up what is on disk")
     parser.add_argument("--check", action="store_true", help="check parts from other code")
+    parser.add_argument("--each", action="store_true", help="what is confirmed, by hypothesis")
     args = parser.parse_args()
     out: Path = args.out.expanduser()
     batch: str = args.batch
@@ -129,6 +155,9 @@ def main() -> int:
         for path in differ:
             print(f"  {path}")
         return 1 if differ else 0
+    if args.each:
+        each_hypothesis(batch, out)
+        return 0
     if not args.report:
         began = time.monotonic()
 
