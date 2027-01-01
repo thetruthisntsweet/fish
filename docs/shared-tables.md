@@ -191,8 +191,33 @@ model with its stand-in, the same 24 designs, 8,000 fresh groups in each, no inf
 same checks and the same limit. The range is the largest size up to which the model passes. If it does not pass at 1, the
 range stays 0.5. There is no further round.
 
-`confirmatory/influence.py` measures the influence. How it does so is fixed later, after it has been simulated and
-before the freeze.
+**What came out** ([shared-tables-pairs.json](shared-tables-pairs.json), D188). Worst error:
+
+| Way | None | Pairs at 1 | 1.5 | 2 | 3 | Passes up to |
+| --- | --- | --- | --- | --- | --- | --- |
+| registered | 0.058 | 0.060 | 0.065 | 0.070 | 0.084 | 0 |
+| model | 0.038 | 0.036 | 0.035 | 0.033 | 0.030 | 3 |
+
+**The range for pairs is 0 to 3**, the largest size tried. The model's error falls as pairs grow. The registered test does
+err more from 1.5 on, so pairs are harmless to it only when they are small. At 0 the other figures agree with the earlier
+batches.
+
+### Measuring the influence
+
+`confirmatory/influence.py` measures it on the training games. A score is taken to be a player's own habit, plus the
+coefficient times the others' habits, plus the game, plus noise. Each kind is fitted alone by restricted likelihood, and
+the upper end is that of the 95% profile-likelihood interval. If people's habits are too alike to tell, there is no upper
+end, and the test is outside its range.
+
+**It is tried on SS1's simulator before it is fixed** (`scripts/influence_measured.py`, subtask 6b), which does not follow
+that model exactly. 225 people outside the held-out group, as on 1 January 2027; 350 or 650 training games; two
+participation shapes; habits that make up 2%, 5%, 10% or 20% of a score's variation. 200 groups in each of the 16
+settings, 40 for pairs.
+
+**Fixed before it is run:** with a true coefficient at the end of its range, the upper end should fall below it in 2.5% of
+groups. The 95% interval is kept if that is at most 3.5% for each kind and measure, pooled over the settings. If not, the
+level becomes the first of 97.5%, 99% and 99.5% for which it is. If none does, the measurement is not used. How often the
+step is passed is reported and decides nothing.
 
 ## 8. Running it
 
@@ -207,6 +232,10 @@ Section 7's parts each carry a fingerprint of the code that made them (`codeprin
 it imports from this project, without comments, and the versions of Python, numpy and scipy). The script does not add up
 parts from different code. `--check` makes the first group of each unmatched part again and takes the part over only if
 every figure is the same.
+
+```bash
+caffeinate -dims uv run python scripts/influence_measured.py --out ~/FishSS1x      # measuring the influence
+```
 
 Section 2 takes about two hours on an M5. [shared-tables.json](shared-tables.json) has every setting's figures, rounded
 to four places. `tests/test_ss1x_tables.py` in fish-research has the checks: what the others add against its words; true

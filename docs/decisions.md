@@ -2961,3 +2961,11 @@ Alternatives: leaving the rule (no conclusion would ever be possible); dropping 
 testing them).
 Agreed with Dr. Hany on 1 January 2027, before the batch was run. Simulated data only; no human score has been looked at
 and no test set has been opened.
+
+**D188 · 2027-01-01 · The proven range for lasting pairs is 0 to 3 (D187's batch).**
+The model passed at 1, 1.5, 2 and 3, with a worst error of 0.038 against the limit of 0.0588 and a lowest coverage of
+0.966. By D187's rule the range is the largest of these. The other four kinds stay at 0 to 0.5. The code has both
+(`procedure.PROVEN`).
+The registered test erred more as pairs grew, up to 0.084 at 3. D187 said that pairs did it no harm at 1, which holds
+(0.060 against 0.058 without influence), and is no longer so from 1.5.
+Decided by D187's rule, which Dr. Hany agreed to before the batch was run. Simulated data only.

@@ -150,3 +150,24 @@ def test_the_larger_of_two_measures_counts() -> None:
     for bad in ([], [one[:4]], [one, [*two, two[0]]]):
         with pytest.raises(ValueError, match="once"):
             inf.uppers(bad)
+
+
+@pytest.mark.parametrize("kind", ["table", "opposite"])
+def test_the_lead_says_what_the_upper_end_says(kind: Influence) -> None:
+    for seed in range(3):
+        t, teams = played(kind, 0.2, 0.5, games=150, seed=seed)
+        upper = inf.measure(t, teams, kind).upper
+        assert np.isfinite(upper)
+        for end in (upper + 0.03, upper - 0.03):
+            assert (inf.lead(t, teams, kind, end) > inf.DROP) == (end > upper)
+        assert inf.lead(t, teams, kind, upper) == pytest.approx(inf.DROP, abs=0.03)
+        assert inf.lead(t, teams, kind, -5.0) == pytest.approx(0, abs=0.01)
+
+
+def test_the_lead_of_pairs() -> None:
+    t, teams = played("pairs", 0.5, 1.0, games=60)
+    upper = inf.measure(t, teams, "pairs").upper
+    assert inf.lead(t, teams, "pairs", upper + 0.1) > inf.DROP
+    assert inf.lead(t, teams, "pairs", upper - 0.1) < inf.DROP
+    flat, teams = played("table", 0.0, 0.0)
+    assert inf.lead(flat, teams, "table", 0.5) < inf.DROP  # nothing to measure

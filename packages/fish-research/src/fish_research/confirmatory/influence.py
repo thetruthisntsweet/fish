@@ -36,6 +36,8 @@ LARGEST: Final = 10.0
 """A coefficient not ruled out up to here has no upper end."""
 TRIED: Final = (0.0, 0.1, 0.25, 0.5, 0.75, 1.0, 1.5, 2.5, 5.0, LARGEST)
 """Where the profile is looked at before it is refined, on either side of 0."""
+TRIED_PAIRS: Final = (0.0, 0.5, 1.0, 2.0, 3.0, 5.0, LARGEST)
+"""For pairs, whose profile is flatter, and whose fits take fifty times as long."""
 LOWEST: Final = -14.0
 HIGHEST: Final = 7.0
 """The range of the logarithms of the habits' and games' variances, in units of the noise's."""
@@ -158,59 +160,93 @@ class Likelihood:
 
 
 class Profile:
-    """The best fit at each coefficient."""
+    """The best fit at each coefficient. Each fit starts from that of the nearest coefficient on
+    the way to 0, where the search begins from two places."""
 
     def __init__(self, likelihood: Likelihood) -> None:
         self.likelihood = likelihood
         found = optimize.minimize_scalar(
             lambda g: -likelihood.at(0.0, 0.0, float(np.exp(g))),
-            bounds=(LOWEST, HIGHEST), method="bounded",
+            bounds=(LOWEST, HIGHEST), method="bounded", options={"xatol": 0.01},
         )  # fmt: skip
         self.without = max(-float(found.fun), likelihood.at(0.0, 0.0, 0.0))
         """The best fit without habits. It is open to every coefficient."""
-        self._starts = [(-3.0, float(found.x)), (-6.0, float(found.x))]
-        self._known: dict[float, float] = {}
+        game = float(found.x)
+        fits = [self._fit(0.0, (start, game)) for start in (-3.0, -6.0)]
+        self._known = {0.0: max(fits)}
+
+    def _fit(self, c: float, start: tuple[float, float]) -> tuple[float, tuple[float, float]]:
+        """The best likelihood near ``start``, good to a few thousandths, and where it is."""
+        x, y = start
+        found = optimize.minimize(
+            lambda v: -self.likelihood.at(c, float(np.exp(v[0])), float(np.exp(v[1]))),
+            start, method="Nelder-Mead", bounds=[(LOWEST, HIGHEST)] * 2,
+            options={"xatol": 0.03, "fatol": 1e-3,
+                     "initial_simplex": [(x, y), (x - 0.4, y), (x, y - 0.3)]},
+        )  # fmt: skip
+        return -float(found.fun), (float(found.x[0]), float(found.x[1]))
 
     def __call__(self, c: float) -> float:
         if c not in self._known:
-            best = self.without
-            for start in self._starts:
-                found = optimize.minimize(
-                    lambda v: -self.likelihood.at(c, float(np.exp(v[0])), float(np.exp(v[1]))),
-                    start, method="Nelder-Mead", bounds=[(LOWEST, HIGHEST)] * 2,
-                    options={"xatol": 1e-3, "fatol": 1e-5},
-                )  # fmt: skip
-                if -float(found.fun) > best:
-                    best = -float(found.fun)
-                    self._starts[0] = (float(found.x[0]), float(found.x[1]))
-            self._known[c] = best
-        return self._known[c]
+            inner = [k for k in self._known if k == 0 or (k * c > 0 and abs(k) < abs(c))]
+            near = max(inner, key=abs)
+            self._known[c] = self._fit(c, self._known[near][1])
+        return max(self._known[c][0], self.without)
+
+
+def _grid(kind: Influence) -> list[float]:
+    """The coefficients to look at first, in order. Only the size of pairs' counts."""
+    if kind == "pairs":
+        return list(TRIED_PAIRS)
+    return sorted({c * sign for sign in (1, -1) for c in TRIED})
 
 
 def measure(t: Tables, teams: Ints, kind: Influence) -> Measured:
     """The coefficient of ``kind`` and the upper end of its interval."""
     profile = Profile(Likelihood(t, teams, kind))
-    grid = sorted({c * sign for c in TRIED for sign in ((1,) if kind == "pairs" else (1, -1))})
-    values = [profile(c) for c in grid]
-    top = int(np.argmax(values))
-    low, high = grid[max(top - 1, 0)], grid[min(top + 1, len(grid) - 1)]
+    grid = _grid(kind)
+    values = {c: profile(c) for c in sorted(grid, key=abs)}
+    top = max(grid, key=lambda c: values[c])
+    at = grid.index(top)
     found = optimize.minimize_scalar(
-        lambda c: -profile(float(c)), bounds=(low, high), method="bounded",
-        options={"xatol": 1e-3},
+        lambda c: -profile(float(c)), method="bounded", options={"xatol": 0.01},
+        bounds=(grid[max(at - 1, 0)], grid[min(at + 1, len(grid) - 1)]),
     )  # fmt: skip
-    estimate, best = grid[top], values[top]
+    estimate, best = top, values[top]
     if -float(found.fun) > best:
         estimate, best = float(found.x), -float(found.fun)
     floor = best - DROP
-    if values[-1] >= floor:  # as it always is if a fit without habits is that good
+    if values[LARGEST] >= floor:  # as it always is if a fit without habits is that good
         return Measured(kind, estimate, float("inf"))
     # The last coefficient tried that is not ruled out, and the next, which is.
-    inside = max([c for c, v in zip(grid, values, strict=True) if v >= floor] + [estimate])
+    inside = max([c for c in grid if values[c] >= floor] + [estimate])
     outside = min(c for c in grid if c > inside)
-    upper = optimize.brentq(  # an upper bound within a thousandth, never short by more
-        lambda c: profile(c) - floor, inside, outside, xtol=1e-3, full_output=False
-    )
+    upper = optimize.brentq(lambda c: profile(c) - floor, inside, outside, xtol=2e-3)
     return Measured(kind, estimate, float(np.asarray(upper)))
+
+
+def lead(t: Tables, teams: Ints, kind: Influence, end: float) -> float:
+    """How much better the best fit of all is than the best with a coefficient of ``end`` or more,
+    in log likelihood. It is above ``DROP`` just when ``measure``'s upper end is below ``end``, so
+    it says what an interval of any other level would have said too."""
+    profile = Profile(Likelihood(t, teams, kind))
+    grid = sorted({*_grid(kind), end})
+    values = {c: profile(c) for c in sorted(grid, key=abs)}
+
+    def best(points: list[float]) -> float:
+        """The highest of ``points``, and between the highest and the two beside it."""
+        at = max(range(len(points)), key=lambda i: values[points[i]])
+        top = values[points[at]]
+        if at == 0 and profile(points[0] + 0.05) <= top:
+            return top  # it falls from the first point on
+        found = optimize.minimize_scalar(
+            lambda c: -profile(float(c)), method="bounded", options={"xatol": 0.03},
+            bounds=(points[max(at - 1, 0)], points[min(at + 1, len(points) - 1)]),
+        )  # fmt: skip
+        return max(top, -float(found.fun))
+
+    beyond = best([c for c in grid if c >= end])
+    return max(best(grid), beyond) - beyond  # every fit made for one is there for the other
 
 
 def uppers(fits: Sequence[Sequence[Measured]]) -> dict[Influence, float]:
