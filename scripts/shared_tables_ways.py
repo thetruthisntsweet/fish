@@ -4,6 +4,7 @@
     uv run python scripts/shared_tables_ways.py limit --out ~/FishSS1x --time   (how long)
     caffeinate -dims uv run python scripts/shared_tables_ways.py limit --out ~/FishSS1x
     ... try, selection, validation: the same
+    ... pairs: the same, later, for how much of lasting pairs the chosen way may meet (D187)
 
 ``limit`` runs the registered way alone and writes OUT/shared-tables-limit.json. The other three run
 the other ways too, and refuse to start until that limit is committed as
@@ -36,6 +37,7 @@ from fish_research.ss1x.ways import (
     POWER_AT,
     MixedCodeError,
     as_json,
+    cases_of,
     choose,
     code,
     derive_limit,
@@ -64,6 +66,8 @@ def committed_limit() -> float:
 def ways_of(batch: str, out: Path) -> tuple[Way, ...]:
     if batch == "limit":
         return ("registered",)
+    if batch == "pairs":
+        return ("registered", "model")  # D185's way, and what power is set by
     if batch != "validation":
         return WAYS
     path = out / "shared-tables-selection.json"
@@ -86,7 +90,7 @@ def report(batch: str, out: Path) -> None:
         print(f"limit {limit.limit:.4f} from {limit.checks} checks: {path}")
         return
     limit = committed_limit()
-    judged = judge(found, limit)
+    judged = judge(found, limit, cases_of(name))
     chosen = choose(judged) if batch == "selection" else None
     path.write_text(as_json(judged, limit, BATCHES[name], chosen), encoding="utf-8")
     print(f"limit {limit:.4f}; worst error rate / lowest coverage by coefficient: {path}")
@@ -138,7 +142,9 @@ def main() -> int:
     if args.time:
         began = time.perf_counter()
         for i in range(0, len(DESIGNS), 2):
-            replicate(DESIGNS[i], root(name), 1_000_000 + i, ways)  # used by no batch
+            replicate(
+                DESIGNS[i], root(name), 1_000_000 + i, ways, cases_of(name)
+            )  # used by no batch
         each = 2 * (time.perf_counter() - began) / len(DESIGNS)
         hours = each * len(DESIGNS) * BATCHES[name] / args.workers / 3600
         print(f"{each:.2f} s a group; {len(DESIGNS)} designs x {BATCHES[name]} groups on "

@@ -2940,3 +2940,24 @@ worked out again for this one in T6.4.
 Still to do before T6.6: a second program in R for §10, and the rosters from the corpus.
 Agreed with Dr. Hany on 31 December 2026, who was told these costs, that the two-way test often stands in, and what
 keeping the registered test would mean. Simulated data only; no test set has been opened.
+
+**D187 · 2027-01-01 · Each kind of influence has its own proven range (registration amendment A27).**
+D183 let a main test support a conclusion only if the largest upper end over five kinds of influence was inside one
+range, 0 to 0.5. While the measurement was being built it turned out that this cannot be met: lasting pairs can hardly be
+measured, and in 36 simulated groups without influence a pair coefficient of 0.5 was never ruled out. So no main test
+could have confirmed anything.
+1. **The rule now:** for each kind, the upper end of its 95% interval has to be inside that kind's range.
+2. **The ranges:** 0 to 0.5 for the whole table, teammates, opponents and opposite signs, as D185 showed. For pairs, one
+   new batch sets it ([shared-tables.md](shared-tables.md) §7): the model, 24 designs, 8,000 fresh groups in each, pairs at
+   1, 1.5, 2 and 3, the same checks and the limit of 0.0588. If the model does not pass at 1, the range stays 0.5.
+3. **One batch, no further round.** Nothing is chosen in it.
+4. **Not changed:** the tests, D183's 29 people, and p = 1 and "not confirmed" outside the range.
+Why pairs may have a wider range: what counts is whether the test works at a given size, and that is tested directly. At
+1 pairs did the registered test no harm.
+The limit was worked out for more checks than this batch has, which makes it lenient by about 0.001. It is kept because
+it was fixed before.
+D185's and D186's chances of confirming (38% and 6%) are those once this step is passed. They should have said so.
+Alternatives: leaving the rule (no conclusion would ever be possible); dropping pairs from it (harder to defend than
+testing them).
+Agreed with Dr. Hany on 1 January 2027, before the batch was run. Simulated data only; no human score has been looked at
+and no test set has been opened.

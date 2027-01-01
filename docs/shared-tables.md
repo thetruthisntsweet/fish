@@ -178,6 +178,22 @@ seeds. Worst error over the 24 designs, five kinds and five checks. The limit is
 Dr. Hany agreed to the change on 31 December 2026 (D186, registration amendment A26). The main tests now use the model's
 standard error ([confirmatory.md](confirmatory.md) §10).
 
+### One more batch, for lasting pairs
+
+1 January 2027 (D187). A main test may confirm something only if the training games show that influence is inside the
+range where the test works. The rule took the largest upper end over the five kinds, and needed it at 0.5 or less. That
+cannot be met. Two people seldom sit together, so what a pair shares can hardly be measured. In 36 simulated groups
+without any influence, pairs of 0.5 were never ruled out, and the upper end was mostly between 1 and 3.
+
+Pairs also do next to no harm: at 1 the registered test's worst error in section 3's grid was 0.065, as without
+influence. So each kind now has a range of its own, and one batch sets that of pairs. **Fixed before it is run:** the
+model with its stand-in, the same 24 designs, 8,000 fresh groups in each, no influence and pairs at 1, 1.5, 2 and 3, the
+same checks and the same limit. The range is the largest size up to which the model passes. If it does not pass at 1, the
+range stays 0.5. There is no further round.
+
+`confirmatory/influence.py` measures the influence. How it does so is fixed later, after it has been simulated and
+before the freeze.
+
 ## 8. Running it
 
 ```bash

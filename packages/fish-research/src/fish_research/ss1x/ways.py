@@ -9,6 +9,8 @@ players, three participation shapes, four values of rho; each under the 21 cases
 - ``tables-limit``: 4,000 groups, the registered way alone. The error limit is derived from it.
 - ``tables-try``: 1,000 groups, every way. To find faults. It decides nothing.
 - ``tables-selection`` and ``tables-validation``: 8,000 groups, judged.
+- ``tables-pairs``: 8,000 groups, the way that was chosen, under no influence and lasting pairs at
+  1, 1.5, 2 and 3 (``PAIR_CASES``). It sets how much of that kind the test may meet (D187).
 
 **One corpus, 21 cases.** Influence only adds to scores, so a group is simulated once without it and
 the 21 cases are made from it (``influenced``), each the same as ``ss1.corpus.generate`` gives with
@@ -59,12 +61,17 @@ CASES: Final[tuple[tuple[Influence, float], ...]] = (
     ("table", 0.0),
     *itertools.product(KINDS, COEFFICIENTS),
 )
+PAIR_CASES: Final[tuple[tuple[Influence, float], ...]] = (
+    ("table", 0.0),
+    *itertools.product(("pairs",), (1.0, 1.5, 2.0, 3.0)),
+)
 CHUNK: Final = 100
 BATCHES: Final[dict[str, int]] = {
     "tables-limit": 4_000,
     "tables-try": 1_000,
     "tables-selection": 8_000,
     "tables-validation": 8_000,
+    "tables-pairs": 8_000,
 }
 """Each batch's groups per design."""
 JUDGED_UP_TO: Final = 0.5
@@ -73,6 +80,10 @@ COVERAGE: Final = 0.93
 POWER_AT: Final = {"H1a": 2.49, "H2a": 2.49, "H2c": 2.80}
 """True effects for power, in the registered way's average standard errors (docs/mde.md)."""
 TIED: Final = 0.01
+
+
+def cases_of(batch: str) -> tuple[tuple[Influence, float], ...]:
+    return PAIR_CASES if batch == "tables-pairs" else CASES
 
 
 def base_settings_of(design: tuple[int, float, float]) -> Settings:
@@ -136,13 +147,20 @@ class Group:
     fallback: np.ndarray
 
 
-def replicate(design: tuple[int, float, float], base: int, k: int, ways: tuple[Way, ...]) -> Group:
-    """Group ``k`` of ``design`` from root ``base``."""
+def replicate(
+    design: tuple[int, float, float],
+    base: int,
+    k: int,
+    ways: tuple[Way, ...],
+    cases: tuple[tuple[Influence, float], ...] | None = None,
+) -> Group:
+    """Group ``k`` of ``design`` from root ``base``, under each of ``cases`` (``CASES``)."""
+    cases = CASES if cases is None else cases
     zero: dict[TestSetName, tuple[float, float]] = {"cohort": (0.0, 0.0), "thousand": (0.0, 0.0)}
     plain = generate(base_settings_of(design), base, k, zero)
-    out = np.full((5, len(CASES), len(ways), len(FAMILY)), np.nan)
+    out = np.full((5, len(cases), len(ways), len(FAMILY)), np.nan)
     actions: Layout | None = None
-    for c, (kind, coefficient) in enumerate(CASES):
+    for c, (kind, coefficient) in enumerate(cases):
         corpus = influenced(plain, base, k, kind, coefficient)
         test, fallback = corpus.test_set("cohort"), corpus.uses_fallback
         roster = test.obs_player.reshape(-1, SEATS)
@@ -225,13 +243,13 @@ def recheck(path: Path, batch: str) -> bool:
     """Make a part's first group again with this code. If every p, estimate, standard error and
     degree of freedom is the same, the part gets this code's stamp. If not, it is left as it is.
 
-    One group speaks for its part because a part is made in one go by one process. It has all 21
-    cases, and every way and test."""
+    One group speaks for its part because a part is made in one go by one process. It has every
+    case, way and test."""
     with np.load(path) as data:
         saved = {name: data[name] for name in data.files}
     design, start = int(path.parent.name), int(path.stem)
     ways: tuple[Way, ...] = tuple(saved["ways"].tolist())
-    group = replicate(DESIGNS[design], root(batch), start, ways)
+    group = replicate(DESIGNS[design], root(batch), start, ways, cases_of(batch))
     base = np.stack([group.estimate[0], group.se[0], group.df[0]], axis=-1)
     for now, then in ((group.p, saved["p"][0]), (base, saved["base"][0])):
         if not np.allclose(now, then, rtol=1e-8, atol=1e-12, equal_nan=True):
@@ -263,7 +281,10 @@ def run_chunk(batch: str, design: int, start: int, count: int, ways: tuple[Way, 
     run began with: a worker that finds other code stops."""
     if made_by is not None and made_by != code():
         raise MixedCodeError("the code changed while the run was starting. Start it again")
-    groups = [replicate(DESIGNS[design], root(batch), start + i, ways) for i in range(count)]
+    groups = [
+        replicate(DESIGNS[design], root(batch), start + i, ways, cases_of(batch))
+        for i in range(count)
+    ]
     estimate = np.stack([g.estimate for g in groups])
     se, df = np.stack([g.se for g in groups]), np.stack([g.df for g in groups])
     path = chunk_path(out, batch, design, start)
@@ -410,19 +431,22 @@ def shifted_p(base: np.ndarray, theta: np.ndarray) -> np.ndarray:
     return np.where(two, 2 * stats.t.sf(np.abs(z), base[..., 2]), p)
 
 
-def judge(found: list[Loaded], limit: float) -> list[Judged]:
-    """Every way in a batch, from its designs in order."""
+def judge(
+    found: list[Loaded], limit: float, cases: tuple[tuple[Influence, float], ...] | None = None
+) -> list[Judged]:
+    """Every way in a batch, from its designs in order and its ``cases`` (``CASES``)."""
+    cases = CASES if cases is None else cases
     ways = found[0].ways
     if "registered" not in ways:
         raise ValueError("a batch needs the registered way: power is set by it")
-    levels = sorted({c for _, c in CASES})
+    levels = sorted({c for _, c in cases})
     out = []
     for w, way in enumerate(ways):
         worst = dict.fromkeys(levels, 0.0)
         lowest = dict.fromkeys(levels, 1.0)
         power, together, fallbacks = [], [], 0.0
         for data in found:
-            for c, (_, coefficient) in enumerate(CASES):
+            for c, (_, coefficient) in enumerate(cases):
                 p = data.p[:, c, w, :]
                 worst[coefficient] = max(worst[coefficient], *errors(p).values())
                 lowest[coefficient] = min(lowest[coefficient], *coverages(p).values())

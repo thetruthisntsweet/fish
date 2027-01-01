@@ -52,6 +52,7 @@ from fish_research.confirmatory.observations import Observations
 from fish_research.confirmatory.shared import Rosters, Way, model_test
 from fish_research.confirmatory.twoway import Dof, Reference, Result, Variance, one_sided, two_sided
 from fish_research.ss1.corpus import TestSet
+from fish_research.ss1.settings import Influence
 
 REFERENCE: Final[Reference] = "t"
 VARIANCE: Final[Variance] = "CR2"
@@ -59,8 +60,15 @@ DOF: Final[Dof] = "imbens-kolesar"
 """The two-way test's small-sample treatment (option 3; D148, D150, D151)."""
 
 
-PROVEN: Final = 0.5
-"""The most influence at which the model's test passed both of its batches (D185, D186)."""
+PROVEN: Final[dict[Influence, float]] = {
+    "table": 0.5,
+    "teammates": 0.5,
+    "opponents": 0.5,
+    "opposite": 0.5,
+    "pairs": 0.5,
+}
+"""The most influence of each kind at which the model's test has been shown to work (D185, D186).
+The batch of D187 sets that of pairs; until it has run, it is what both batches of D185 showed."""
 PEOPLE: Final = 29
 """The fewest people in the cohort's test set for a conclusion (D183)."""
 
@@ -70,25 +78,32 @@ class Seating:
     """Who sat where, and how much the players affect each other."""
 
     rosters: Rosters
-    influence: Mapping[Hypothesis, float]
-    """The upper end of the 95% interval of the influence, from the training games, for each
-    hypothesis: RQ1's for H1a, RQ2's for H2a and H2c, the largest over the kinds (D183)."""
+    influence: Mapping[Hypothesis, Mapping[Influence, float]]
+    """The upper end of the 95% interval of each kind of influence, from the training games
+    (``influence.measure``), for each hypothesis: RQ1's for H1a, RQ2's for H2a and H2c (D183)."""
 
     def outside(self, obs: Mapping[Hypothesis, Observations]) -> dict[Hypothesis, str]:
         """Why each test may not support a conclusion, for those that may not."""
         if set(self.influence) != set(FAMILY):
             raise ValueError(f"the influence is needed for each of {FAMILY}")
+        if any(set(kinds) != set(PROVEN) for kinds in self.influence.values()):
+            raise ValueError(f"every kind of influence is needed: {tuple(PROVEN)}")
         people = len({name for one in obs.values() for name in one.player_ids})
         if people < PEOPLE:
             why = (
                 f"{people} people have scores, and the test was shown to work with {PEOPLE} or more"
             )
             return dict.fromkeys(FAMILY, why)
-        return {
-            h: f"the influence may be {most:g}, and the test was shown to work up to {PROVEN:g}"
-            for h, most in self.influence.items()
-            if not most <= PROVEN  # so that a value that is not a number is outside
-        }
+        found: dict[Hypothesis, str] = {}
+        for h, kinds in self.influence.items():
+            beyond = [
+                f"{kind} may be {most:g}, and the test was shown to work up to {PROVEN[kind]:g}"
+                for kind, most in kinds.items()
+                if not most <= PROVEN[kind]  # so that a value that is not a number is outside
+            ]
+            if beyond:
+                found[h] = "influence: " + "; ".join(beyond)
+        return found
 
 
 @dataclass(frozen=True, slots=True)
