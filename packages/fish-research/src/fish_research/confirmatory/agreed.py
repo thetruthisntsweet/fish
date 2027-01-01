@@ -1,5 +1,5 @@
 """A hypothesis is confirmed only if both repairs agree (SS1 Shared Tables Plan, "The proposal
-revised"; D189). Not part of the procedure unless its batch passes (``ss1x.agreement``).
+revised"; D189). The procedure's test since D190, when its batch passed (``ss1x.agreement``).
 
 The repairs are two standard errors for the same estimate that allow for players who affect each
 other: the model and leaving one person out (``shared``). Each tail is combined by itself, and its
@@ -20,7 +20,9 @@ import numpy as np
 from scipy import stats
 
 from fish_research.confirmatory.family import SIDES, Hypothesis
-from fish_research.confirmatory.shared import Repair, Way
+from fish_research.confirmatory.observations import Observations
+from fish_research.confirmatory.shared import Layout, Repair, Rosters, Way, tables
+from fish_research.confirmatory.twoway import Result
 
 REPAIRS: Final[tuple[Way, ...]] = ("leave-out", "model")
 
@@ -62,6 +64,26 @@ class Agreed:
             return float("-inf"), float("inf")
         reach = max(float(stats.t.ppf((1 + level) / 2, r.df)) * r.se for r in self.repairs)
         return self.estimate - reach, self.estimate + reach
+
+
+def agreed_test(
+    obs: Observations, rosters: Rosters, h: Hypothesis, registered: Result
+) -> tuple[Result, Agreed]:
+    """Hypothesis ``h``'s test, as a result and with the repairs behind it. ``registered`` is
+    ``procedure.two_way_test``'s result: it gives the estimate and says when a test cannot be done
+    (D143), and nothing else of it is used. The result has no standard error or degrees of freedom
+    of its own, since there are two of each."""
+    t = tables(obs, rosters)
+    if not registered.testable:
+        return registered, Agreed(registered.estimate, ())
+    made = Agreed.of(registered.estimate, Layout(t).repairs(t, REPAIRS).values())
+    ends = made.interval(0.90)
+    lower = ends[0] if SIDES[h] == "one" else float("nan")
+    return Result(
+        registered.sides, "t", made.estimate, True, None, float("nan"), made.p(h), lower,
+        made.interval(0.95), ends, None, False, registered.players, registered.games,
+        registered.variance, registered.dof,
+    ), made  # fmt: skip
 
 
 def effective_people(games: Sequence[int] | np.ndarray) -> float:

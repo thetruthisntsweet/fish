@@ -29,7 +29,6 @@ from scipy import stats
 from fish_research.codeprint import fingerprint
 from fish_research.confirmatory.influence import lead
 from fish_research.confirmatory.observations import Ints
-from fish_research.confirmatory.procedure import PROVEN
 from fish_research.confirmatory.shared import Tables
 from fish_research.ss1.corpus import IN_POPULATION, TRAIN, Corpus, generate, streams
 from fish_research.ss1.model import cohort_scales, draw_pairs, draw_teams, scales
@@ -38,6 +37,14 @@ from fish_research.ss1x.grid import root
 from fish_research.ss1x.tables import Case
 from fish_research.ss1x.ways import influenced
 
+PROVEN: Final[dict[Influence, float]] = {
+    "table": 0.5,
+    "teammates": 0.5,
+    "opponents": 0.5,
+    "opposite": 0.5,
+    "pairs": 3.0,
+}
+"""The ranges of D185 and D188, which the measurement was to be held against. D190 ended them."""
 BATCH: Final = "influence-measured"
 PEOPLE: Final = 225
 """People outside the held-out group who had played by 1 January 2027."""

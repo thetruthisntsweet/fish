@@ -1,5 +1,6 @@
 """How much players affect the scores of the others at their table, from the training games (SS1
-Shared Tables Plan, subtask 6). By D183 it decides whether the main tests may support a conclusion.
+Shared Tables Plan, subtask 6). **Not used:** it failed the mark fixed for it (``ss1x.measuring``,
+D189), and since D190 the main tests do not need it. It is kept as what was tried.
 
 A score is the rate times its denominator d, plus d times (the player's own habit + c times the
 others' habits + the game's effect), plus noise whose variance goes with |d|. c is the coefficient.

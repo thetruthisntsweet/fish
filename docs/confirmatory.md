@@ -1,13 +1,13 @@
 # The confirmatory procedure, written out
 
 Every formula, limit and special case of the tests of H1a, H2a and H2c in the held-out cohort, in the order they
-run. The decisions are D141 to D143, D148, D150, D151, D160, D174, D183 and D186, and Research Questions §5.4 and §6 say
+run. The decisions are D141 to D143, D148, D150, D151, D160, D174, D183, D189 and D190, and Research Questions §5.4 and §6 say
 why. This
 page says **how**, fully enough to write the program again without seeing it. LG1 did that in R, and the two agree
 ([r-check.md](r-check.md)), except on §10, which is newer.
 
-**Since 31 December 2026 (D186) the standard error and degrees of freedom are §10's.** §3 to §5 give the two-way
-test, which stands in when §10 has no variance. §6 to §8 are the same for both. The code is
+**Since 1 January 2027 (D190) the p-values and intervals that decide are §10's.** §3 to §5 give the two-way test, which is
+reported beside. §6 to §8 are the same for both. The code is
 `fish_research.confirmatory`. If the two disagree, that is a fault in one of them.
 
 ## 1. The table
@@ -113,7 +113,7 @@ enters Holm with p = 1. Otherwise it enters with its own p, even if its estimate
 | --- | --- |
 | not testable | §6 |
 | not interpretable | H2a, if a check failed |
-| not confirmed | outside the range where the test has been shown to work (§10). It enters Holm with p = 1 |
+| not confirmed | too few people, or no usable standard error (§10). It enters Holm with p = 1 |
 | not supported | H2a, if r is not above 0 and above every hand-blind asker's upper bound |
 | supported | the adjusted p is at most 0.05 |
 | not supported | otherwise |
@@ -122,7 +122,7 @@ enters Holm with p = 1. Otherwise it enters with its own p, even if its estimate
 
 **RQ1's equivalence in the cohort** (Research Questions §6). The margin is δ = max(0.0140, 2.80 · SE₁₅₀), recorded
 before any test set is opened. It is shown only if both 90% intervals lie strictly inside (−δ, δ): the one in §6
-and the bootstrap's. A test that is not testable, or is outside its range (§10), shows none.
+and the bootstrap's. A test that is not testable, or is not confirmed for §10's reasons, shows none.
 
 **In the in-population set** δ is 0.0140, and only the bootstrap's 90% interval there has to lie strictly inside.
 
@@ -160,6 +160,8 @@ it. [shared-tables.md](shared-tables.md) has what that does and how this way was
 **What it needs besides §1's table:** the six people who sat in each game, with or without a score. A game without six
 different people, or a score of someone who was not there, stops the analysis.
 
+Two standard errors allow for it.
+
 **The model.** The errors have covariance Ω = Σ s_i·K_i, with five sizes s_i. For rows i and j:
 
 - A has a column for each person: d in the rows of their own scores, 0 elsewhere.
@@ -189,19 +191,34 @@ solution of T′q = (1′K_i 1).
 **The degrees of freedom** are §5's formula, df = tr(QW)² / tr(QWQW), with W = MΩM′ at the nearest sizes that some scores
 could have: the two-by-two matrix (ŝ₁, ŝ₂; ŝ₂, ŝ₃) with its negative eigenvalues set to 0, and ŝ₄ and ŝ₅ no less than 0.
 
-**When it stands aside.** The result is §3 to §5's, and says so, if V is not above 0, if the equations have no solution
-or if df is not above 0. That happens often with about 30 people, and was part of what was tested. A test that is not
-testable by §6 stays so.
+It has no usable variance if V is not above 0, if the equations have no solution, or if df is not above 0. That happens
+often with about 30 people.
 
-**Where it may support a conclusion** (D183, D187, D188). Both must hold:
+**Leaving one person out.** r₋p is the estimate without the games that person p sat in, and r₋g without game g:
 
-- for each of the five kinds of influence, the upper end of its 95% interval is at most the size at which this test has
-  been shown to work: **0.5**, and **3** for lasting pairs (D188). It is measured on the training games
-  before any test set is opened: RQ1's for H1a and RQ2's for H2a and H2c;
-- at least **29 people** have scores in the cohort's test set.
+> V = Σ_p (r₋p − r)² − 5·Σ_g (r₋g − r)²
 
-Otherwise the verdict is "not confirmed". The estimate and intervals are still reported. It does not mean that there
-is no effect.
+The second part takes off what each game adds five times too often, since it has six people. Each difference is a sum of
+residuals over those games, divided by what is left of D. So V is also e′Qe / D² for a Q of its own, and its degrees of
+freedom are the same formula with that Q and the model's W. It has no usable variance if V or df is not above 0, or if
+someone sat in every game.
 
-**A second program.** R has not checked this section yet. `test_confirmatory_model.py` works it out again with whole
+**The test** (D189, D190). A hypothesis is confirmed only if both standard errors say so:
+
+- each tail's p-value is the larger of the two, each from its own t distribution. H1a and H2a use the upper tail. H2c uses
+  twice the smaller of its two tails, at most 1;
+- an interval runs from the lower of the two lower ends to the higher of the two upper ends. So does the 90% one of §8.
+  The one-sided lower bound is the lower end of the 90% one;
+- if one has no usable variance, the other is used alone. If neither has, p = 1 and the verdict is "not confirmed".
+
+The two-way test gives the estimate and §6's special cases, and is reported beside. It never decides.
+
+**Who has to be there.** At least **29 people** have scores in the cohort's test set, and their effective number is at
+least **13**: with n the games each person sat in, (Σn)² / Σn². Otherwise every verdict is "not confirmed", with p = 1 in
+Holm. The estimates and intervals are still reported. It does not mean that there is no effect.
+
+**What is assumed.** Nothing moves many games at once other than the people in them. An effect shared by all games of one
+evening does, and the test does not allow for it ([shared-tables.md](shared-tables.md) §7).
+
+**A second program.** R has not checked this section yet. `test_confirmatory_agreed.py` works it out again with whole
 matrices, from this page. T6.6 needs the R version, as the tests before it had.

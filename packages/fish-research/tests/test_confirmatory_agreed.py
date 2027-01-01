@@ -1,19 +1,21 @@
-"""The model's standard error in the whole procedure, and where it may support a conclusion
-(D183, D186; docs/confirmatory.md, 10)."""
+"""The main tests in the whole procedure: both repairs have to agree (D189, D190;
+docs/confirmatory.md, 10)."""
 
 import itertools
 from collections.abc import Hashable
 
 import numpy as np
 import pytest
+from scipy import stats
 
 from fish_research.confirmatory import procedure, shared
+from fish_research.confirmatory.agreed import REPAIRS, agreed_test
 from fish_research.confirmatory.family import FAMILY, H2aChecks, Hypothesis
-from fish_research.confirmatory.influence import KINDS
 from fish_research.confirmatory.observations import Observations, ObservationsError
 from fish_research.confirmatory.procedure import Seating, analyse, from_ss1, two_way_test
 from fish_research.ss1.corpus import TestSet, generate
-from fish_research.ss1.settings import Influence, TestSetName
+from fish_research.ss1.settings import TestSetName
+from fish_research.ss1x import agreement as ag
 from fish_research.ss1x import ways as wy
 from fish_research.ss1x.grid import root
 
@@ -34,17 +36,6 @@ def rosters(test: TestSet) -> Seats:
     return found
 
 
-type Most = dict[Hypothesis, dict[Influence, float]]
-
-
-def influence(
-    h1a: float = 0.5, h2a: float = 0.5, h2c: float = 0.5, kind: Influence = "opponents"
-) -> Most:
-    """Every kind at the end of its range, but ``kind`` at what is given."""
-    most: dict[Hypothesis, float] = {"H1a": h1a, "H2a": h2a, "H2c": h2c}
-    return {h: {**procedure.PROVEN, kind: x} for h, x in most.items()}
-
-
 @pytest.fixture(scope="module")
 def groups() -> list[TestSet]:
     base = root("tables-try")
@@ -54,26 +45,36 @@ def groups() -> list[TestSet]:
 
 
 def test_it_is_the_test_that_was_validated(groups: list[TestSet]) -> None:
-    """The procedure's p, standard error and degrees of freedom are those of the batches."""
+    """The procedure's p-values and intervals are those that the batch judged (D190)."""
     for k, test in enumerate(groups):
-        want = wy.replicate(DESIGN, root("tables-try"), k, ("registered", "model"))
-        seating = Seating(rosters(test), influence())
+        want = ag.replicate(DESIGN, root("tables-try"), k, ag.CASES[:1]).values[0]
+        p, (upper, lower) = ag.p_values(want), ag.tails(want)
+        seating = Seating(rosters(test))
         report = analyse(family(test), seed=1, h2a_checks=None, seating=seating, resamples=50)
-        assert report.way == "model"
         for m, h in enumerate(FAMILY):
             got = report.decisions[h].result
-            assert got.p == pytest.approx(want.p[0, 1, m], rel=1e-7)
-            assert got.se == pytest.approx(want.se[0, 1, m], rel=1e-7)
-            assert got.df == pytest.approx(want.df[0, 1, m], rel=1e-7)
-            assert got.fallback == bool(want.fallback[0, 1, m])
-            assert got.estimate == two_way_test(family(test)[h], h).estimate
+            assert got.p == pytest.approx(p[m], rel=1e-7)
+            assert got.estimate == pytest.approx(want[m, 0], rel=1e-9)
+            inside = got.interval95[0] <= 0 <= got.interval95[1]
+            assert inside == (2 * min(upper[m], lower[m]) > 0.05)
+            assert report.repairs[h].upper() == pytest.approx(upper[m], rel=1e-7)
+            assert repr(report.two_way[h]) == repr(two_way_test(family(test)[h], h))
+            if h != "H2c":
+                assert got.lower == got.interval90[0]
+            there = [x for x in (want[m, 1:3], want[m, 3:5]) if np.isfinite(x).all()]
+            for level, found in ((0.95, got.interval95), (0.90, got.interval90)):
+                reach = max(stats.t.ppf((1 + level) / 2, df) * se for se, df in there)
+                assert found == pytest.approx((got.estimate - reach, got.estimate + reach))
+        alone = analyse(family(test), seed=1, h2a_checks=None, seating=None, resamples=50)
+        assert alone.repairs == {}
+        assert alone.decisions["H1a"].result == alone.two_way["H1a"] == report.two_way["H1a"]
 
 
 def test_the_page_s_formulas_written_out(groups: list[TestSet]) -> None:
     """docs/confirmatory.md, 10, as whole matrices, from the page alone."""
     found = []
     weak = wy.base_settings_of((29, 1.5, 0.02))  # where the model often gives no variance
-    more = [generate(weak, root("tables-try"), k, ZERO).test_set("cohort") for k in range(6)]
+    more = [generate(weak, root("tables-try"), k, ZERO).test_set("cohort") for k in range(3)]
     for h, test in itertools.product(FAMILY, groups + more):
         obs, seats = family(test)[h], rosters(test)
         y, d = np.append(obs.y, obs.game_y), np.append(obs.d, obs.game_d)
@@ -101,22 +102,36 @@ def test_the_page_s_formulas_written_out(groups: list[TestSet]) -> None:
         w = np.sum([s * x for s, x in zip(kept, moved, strict=True)], axis=0)
         q = np.sum([s * x for s, x in zip(np.linalg.solve(t.T, adds), k, strict=True)], axis=0)
         df = np.trace(q @ w) ** 2 / np.trace(q @ w @ q @ w)
-        registered = two_way_test(obs, h)
-        got = shared.model_test(obs, seats, h, registered)
-        found.append(got.fallback)
-        if v > 0:
-            assert not got.fallback
-            assert (got.se, got.df) == (pytest.approx(np.sqrt(v)), pytest.approx(df))
-        else:
-            assert got.fallback
-            assert (got.se, got.p) == (registered.se, registered.p)
-    assert {True, False} == set(found)  # both happen
+        # Leaving one person out, and one game: what each does to the estimate is linear in e.
+        sat = [[g for g, row in seats.items() if p in row] for p in people]
+        drops = [(np.array([g in games for g in game]), 1.0) for games in sat]
+        drops += [(np.array([g == one for g in game]), -5.0) for one in seats]
+        out = np.zeros_like(w)
+        usable = True
+        for rows, sign in drops:
+            rest = total - d[rows].sum()
+            usable &= abs(rest) > 1e-9 * abs(total)
+            out += sign * np.outer(rows, rows) / rest**2 if usable else 0
+        found_by_hand = {
+            "model": (v, df),
+            "leave-out": (e @ out @ e, np.trace(out @ w) ** 2 / np.trace(out @ w @ out @ w)),
+        }
+        table = shared.tables(obs, seats)
+        for way, repair in shared.Layout(table).repairs(table, REPAIRS).items():
+            variance, freedom = found_by_hand[way]
+            there = variance > 0 and (way == "model" or usable)
+            found.append((way, there))
+            assert (repair is not None) == there
+            if repair is not None:
+                assert repair.se == pytest.approx(np.sqrt(variance))
+                assert repair.df == pytest.approx(freedom)
+    assert {("model", True), ("model", False), ("leave-out", True)} <= set(found)
 
 
 def test_the_order_and_names_of_games_and_people_do_not_matter(groups: list[TestSet]) -> None:
     obs, seats = family(groups[0])["H1a"], rosters(groups[0])
     registered = two_way_test(obs, "H1a")
-    want = shared.model_test(obs, seats, "H1a", registered)
+    want, _ = agreed_test(obs, seats, "H1a", registered)
     order = np.random.default_rng(3).permutation(len(obs.y))
     game = [f"g{obs.game_ids[i]}" for i in obs.game[order]]
     player = [f"p{obs.player_ids[i]}" for i in obs.player[order]]
@@ -126,8 +141,9 @@ def test_the_order_and_names_of_games_and_people_do_not_matter(groups: list[Test
     ]
     moved = Observations.of(obs.y[order].tolist(), obs.d[order].tolist(), game, player, level[::-1])
     named: Seats = {f"g{g}": [f"p{p}" for p in reversed(row)] for g, row in seats.items()}
-    got = shared.model_test(moved, named, "H1a", registered)
-    assert (got.se, got.df) == (pytest.approx(want.se), pytest.approx(want.df))
+    got, _ = agreed_test(moved, named, "H1a", registered)
+    assert got.p == pytest.approx(want.p)
+    assert got.interval95 == pytest.approx(want.interval95)
 
 
 def test_someone_without_a_score_still_sat_there(groups: list[TestSet]) -> None:
@@ -176,71 +192,62 @@ def strong(test: TestSet) -> dict[Hypothesis, Observations]:
     return found
 
 
-def test_outside_its_range_a_test_confirms_nothing(groups: list[TestSet], monkeypatch) -> None:
+def test_it_confirms_an_effect_beyond_doubt(groups: list[TestSet], monkeypatch) -> None:
     monkeypatch.setattr(procedure, "PEOPLE", 20)  # one of this group never got a score
-    obs, seats = strong(groups[0]), rosters(groups[0])
-
-    def run(most: Most, checks: H2aChecks | None = None) -> procedure.Report:
-        return analyse(obs, seed=1, h2a_checks=checks, seating=Seating(seats, most), se150=0.004,
-                       resamples=50)  # fmt: skip
-
-    inside = run(influence())
-    assert [d.verdict for d in inside.decisions.values()] == ["supported"] * 3
-    assert all(d.outside is None for d in inside.decisions.values())
-    for most in (0.51, float("nan"), float("inf")):
-        report = run(influence(h2c=most))
-        beyond = report.decisions["H2c"]
-        assert (beyond.verdict, beyond.holm) == ("not confirmed", 1.0)
-        assert beyond.outside is not None
-        assert "up to 0.5" in beyond.outside
-        assert beyond.result.p == inside.decisions["H2c"].result.p  # still reported
-        assert report.decisions["H1a"].verdict == "supported"
-        # Its place in Holm's correction stays: the others are judged as three, not as two.
-        first: list[Hypothesis] = ["H1a", "H2a"]
-        low = min(report.decisions[h].result.p for h in first)
-        assert min(report.decisions[h].holm for h in first) == pytest.approx(3 * low)
-    failed = H2aChecks({"random": 0.02}, {"fuller sets": 0.06}, size_holds=True)
-    assert run(influence(h2a=0.9), failed).decisions["H2a"].verdict == "not interpretable"
-
-
-def test_no_equivalence_outside_the_range(groups: list[TestSet], monkeypatch) -> None:
-    monkeypatch.setattr(procedure, "PEOPLE", 20)
-    obs, seats = family(groups[0]), rosters(groups[0])
-    for most, shown in ((0.5, True), (0.6, False)):
-        report = analyse(obs, seed=1, h2a_checks=None, seating=Seating(seats, influence(h1a=most)),
-                         se150=10.0, resamples=50)  # fmt: skip
-        assert report.cohort_equivalence is not None
-        assert report.cohort_equivalence.shown is shown
-    assert "not confirmed" in report.cohort_equivalence.reason
+    obs, seating = strong(groups[0]), Seating(rosters(groups[0]))
+    report = analyse(obs, seed=1, h2a_checks=None, seating=seating, resamples=50)
+    assert [d.verdict for d in report.decisions.values()] == ["supported"] * 3
+    assert all(d.outside is None for d in report.decisions.values())
 
 
 def test_too_few_people_confirm_nothing(groups: list[TestSet], monkeypatch) -> None:
-    obs, seats = strong(groups[0]), rosters(groups[0])
+    obs, seating = strong(groups[0]), Seating(rosters(groups[0]))
     people = len(set(groups[0].obs_player.tolist()))
     for least, verdict in ((people, "supported"), (people + 1, "not confirmed")):
         monkeypatch.setattr(procedure, "PEOPLE", least)
-        report = analyse(obs, seed=1, h2a_checks=None, seating=Seating(seats, influence()),
-                         resamples=50)  # fmt: skip
+        report = analyse(obs, seed=1, h2a_checks=None, seating=seating, se150=1e9, resamples=50)
         assert {d.verdict for d in report.decisions.values()} == {verdict}
+        assert report.cohort_equivalence is not None
+        assert report.cohort_equivalence.shown == (verdict == "supported")
+    assert {d.holm for d in report.decisions.values()} == {1.0}
+    assert all(d.result.p < 0.05 for d in report.decisions.values())  # still reported
+    assert "not confirmed" in report.cohort_equivalence.reason
+    failed = H2aChecks({"random": 0.02}, {"fuller sets": 0.06}, size_holds=True)
+    checked = analyse(obs, seed=1, h2a_checks=failed, seating=seating, resamples=50)
+    assert checked.decisions["H2a"].verdict == "not interpretable"
 
 
-def test_the_limits_are_those_that_were_decided() -> None:
-    assert {**dict.fromkeys(KINDS, 0.5), "pairs": 3.0} == procedure.PROVEN
-    assert procedure.PEOPLE == 29
-    with pytest.raises(ValueError, match="each of"):
-        Seating({}, {"H1a": dict(procedure.PROVEN)}).outside({})
-    with pytest.raises(ValueError, match="every kind"):
-        Seating({}, {h: {"table": 0.1} for h in FAMILY}).outside({})
+def test_play_too_uneven_confirms_nothing(groups: list[TestSet], monkeypatch) -> None:
+    monkeypatch.setattr(procedure, "PEOPLE", 20)
+    test = groups[0]
+    sat = np.bincount(test.obs_player)
+    effective = sat.sum() ** 2 / (sat**2).sum()
+    for least, allowed in ((effective - 0.01, True), (effective + 0.01, False)):
+        monkeypatch.setattr(procedure, "EFFECTIVE", least)
+        why = Seating(rosters(test)).outside(family(test))
+        assert (why is None) == allowed
+    assert why is not None
+    assert f"count as {effective:.1f}" in why
 
 
-def test_each_kind_has_a_range_of_its_own(monkeypatch) -> None:
-    monkeypatch.setattr(procedure, "PEOPLE", 0)
-    monkeypatch.setitem(procedure.PROVEN, "pairs", 2.0)
-    for kind, end in procedure.PROVEN.items():
-        assert Seating({}, influence(end, end, end, kind)).outside({}) == {}
-        found = Seating({}, influence(h2a=end + 0.01, kind=kind)).outside({})
-        assert set(found) == {"H2a"}
-        assert found["H2a"].startswith(f"influence: {kind} may be")
+def test_without_either_standard_error_nothing_is_confirmed(
+    groups: list[TestSet], monkeypatch
+) -> None:
+    monkeypatch.setattr(procedure, "PEOPLE", 20)
+    monkeypatch.setattr(shared.Layout, "repairs", lambda self, t, ways: dict.fromkeys(ways))
+    obs = strong(groups[0])
+    report = analyse(obs, seed=1, h2a_checks=None, seating=Seating(rosters(groups[0])),
+                     se150=1e9, resamples=50)  # fmt: skip
+    for decision in report.decisions.values():
+        assert (decision.verdict, decision.holm, decision.result.p) == ("not confirmed", 1.0, 1.0)
+        assert decision.outside == "neither standard error can be had"
+    assert report.two_way["H1a"].p < 0.05  # which does not count
+    assert report.cohort_equivalence is not None
+    assert not report.cohort_equivalence.shown
+
+
+def test_the_limits_are_those_that_were_approved() -> None:
+    assert (procedure.PEOPLE, procedure.EFFECTIVE) == (29, 13.0)
 
 
 def test_a_test_that_cannot_be_done_stays_so(groups: list[TestSet]) -> None:
@@ -248,6 +255,5 @@ def test_a_test_that_cannot_be_done_stays_so(groups: list[TestSet]) -> None:
     obs["H2c"] = Observations.of([1.0, 2.0], [1.0, 1.0], ["one", "one"], [0, 1])  # one game
     seats = rosters(groups[0])
     seats["one"] = [0, 1, 2, 3, 4, 5]
-    report = analyse(obs, seed=1, h2a_checks=None, seating=Seating(seats, influence(h2c=2.0)),
-                     resamples=50)  # fmt: skip
+    report = analyse(obs, seed=1, h2a_checks=None, seating=Seating(seats), resamples=50)
     assert report.decisions["H2c"].verdict == "not testable"

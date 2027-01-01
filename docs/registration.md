@@ -41,8 +41,9 @@ shasum -a 256 fish-registration.pdf fish-registration-attachments.zip
 | A25 (D183) | 30 December 2026 | A main test supports a confirmatory conclusion only for as much influence between players as it has been shown to stand, and with at least 29 people in the held-out group; otherwise its result is reported as not confirmed and enters Holm's correction as p = 1. The tests themselves do not change |
 | A26 (D186) | 31 December 2026 | H1a, H2a and H2c take their standard error, degrees of freedom, p-values and intervals from a model that allows for players who affect each other's scores, shown to work for influence up to 0.5. The two-way test stands in when the model gives no variance. Hypotheses, measures, estimates, Holm's correction and the margin do not change. The tests have much less power |
 | A27 (D187, D188) | 1 January 2027 | A25 asked for the largest upper end over five kinds of influence to be inside one range. That could not be met, because what two particular people share can hardly be measured. Now each kind has its own range: 0 to 0.5 for four, and 0 to 3 for lasting pairs, the largest size that one more simulated batch showed the test to stand |
+| A28 (D189, D190) | 1 January 2027 | Replaces A25, A26 and A27. H1a, H2a and H2c are confirmed only if two standard errors that allow for players who affect each other both say so: A26's model, and leaving one person out. The influence is no longer measured, because that measurement failed its own test. At least 29 people with scores are needed, and an effective number of at least 13. An earlier rule against a further round was set aside for this, with the research advisor's approval. Hypotheses, measures, estimates, Holm's correction and the margin do not change. At the planned effects at least one of the three is confirmed in 17% of simulated studies |
 
-A24 to A26 went on OSF as its first update on 1 January 2027. A27 follows. The next is A28.
+A24 to A26 went on OSF as its first update on 1 January 2027. A27 and A28 follow in the second. The next is A29.
 
 ## When the plan changes
 
