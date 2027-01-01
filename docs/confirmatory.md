@@ -1,7 +1,7 @@
 # The confirmatory procedure, written out
 
 Every formula, limit and special case of the tests of H1a, H2a and H2c in the held-out cohort, in the order they
-run. The decisions are D141 to D143, D148, D150, D151, D160, D174, D183, D189 and D190, and Research Questions §5.4 and §6 say
+run. The decisions are D141 to D143, D148, D150, D151, D160, D174, D183, D189 to D191, and Research Questions §5.4 and §6 say
 why. This
 page says **how**, fully enough to write the program again without seeing it. LG1 did that in R, and the two agree
 ([r-check.md](r-check.md)), except on §10, which is newer.
@@ -219,6 +219,11 @@ Holm. The estimates and intervals are still reported. It does not mean that ther
 
 **What is assumed.** Nothing moves many games at once other than the people in them. An effect shared by all games of one
 evening does, and the test does not allow for it ([shared-tables.md](shared-tables.md) §7).
+
+**So there is one more condition** (D191). Nothing is confirmed, and no equivalence is claimed in the cohort, unless the
+training games show that the evening's share of a score's variance is safely small for RQ1's gain, RQ2's choice gain and
+H2c's difference, all three. [shared-tables.md](shared-tables.md) §7, "Do evenings matter?", has the rule. It is not in the
+code yet, and has to be before T6.6.
 
 **A second program.** R has not checked this section yet. `test_confirmatory_agreed.py` works it out again with whole
 matrices, from this page. T6.6 needs the R version, as the tests before it had.
