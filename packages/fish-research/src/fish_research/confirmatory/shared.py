@@ -308,6 +308,14 @@ def _summed(w: Form) -> Floats:
     return u @ w.c @ u.T + np.diag(w.blocks.sum(axis=(1, 2)))
 
 
+@dataclass(frozen=True, slots=True)
+class Repair:
+    """What a way gives for an estimate."""
+
+    se: float
+    df: float
+
+
 class Layout:
     """Everything the ways need that depends on who sat where and the denominators alone, so that
     several metrics on the same seats (H2a and H2c in SS1) share it. With ``many`` the model's
@@ -360,25 +368,20 @@ class Layout:
             return first, float(size @ self.square @ size)
         return first, trace_squared(self.forms[way], w)
 
-    def tests(
-        self, t: Tables, h: Hypothesis, registered: Result, ways: tuple[Way, ...] = WAYS
-    ) -> dict[Way, Result]:
-        """Hypothesis ``h`` under each of ``ways``. ``registered`` is
-        ``procedure.two_way_test``'s result, used as it is, and in place of a way whose variance
-        is not above 0."""
+    def repairs(self, t: Tables, ways: Sequence[Way]) -> dict[Way, Repair | None]:
+        """Each way's standard error and degrees of freedom for the scores ``t``; None for a way
+        without a usable variance. Not for ``"registered"``."""
         if t.d is not self.d and not np.array_equal(t.d, self.d):
             raise ValueError("these scores have other denominators")
         if not np.array_equal(t.roster, self.roster):
             raise ValueError("these scores have other rosters")
-        found: dict[Way, Result] = {}
+        found: dict[Way, Repair | None] = dict.fromkeys(ways)
+        if "model" not in self.forms:
+            return found
         p, worked, e = self.pieces, None, _residuals(t)
         for way in ways:
             form = self.forms.get(way)
-            if way == "registered" or not registered.testable:
-                found[way] = registered
-                continue
-            if form is None or "model" not in self.forms:
-                found[way] = _stand_in(registered)
+            if form is None:
                 continue
             if worked is None:
                 size = possible(np.linalg.solve(self.equations, _left(p, e)))
@@ -388,9 +391,28 @@ class Layout:
             first, square = self._traces(way, *worked)
             df = first**2 / square if square > 0 else float("nan")
             if np.isfinite(v) and v > 0 and np.isfinite(df) and df > 0:
-                found[way] = _result(registered, h, float(np.sqrt(v)), float(df))
-            else:
+                found[way] = Repair(float(np.sqrt(v)), float(df))
+        return found
+
+    def tests(
+        self, t: Tables, h: Hypothesis, registered: Result, ways: tuple[Way, ...] = WAYS
+    ) -> dict[Way, Result]:
+        """Hypothesis ``h`` under each of ``ways``. ``registered`` is
+        ``procedure.two_way_test``'s result, used as it is, and in place of a way whose variance
+        is not above 0."""
+        others: list[Way] = []
+        if registered.testable:
+            others = [way for way in ways if way != "registered"]
+        made = self.repairs(t, others)
+        found: dict[Way, Result] = {}
+        for way in ways:
+            repair = made.get(way)
+            if way not in made:
+                found[way] = registered
+            elif repair is None:
                 found[way] = _stand_in(registered)
+            else:
+                found[way] = _result(registered, h, repair.se, repair.df)
         return found
 
 

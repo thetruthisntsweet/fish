@@ -2969,3 +2969,23 @@ The model passed at 1, 1.5, 2 and 3, with a worst error of 0.038 against the lim
 The registered test erred more as pairs grew, up to 0.084 at 3. D187 said that pairs did it no harm at 1, which holds
 (0.060 against 0.058 without influence), and is no longer so from 1.5.
 Decided by D187's rule, which Dr. Hany agreed to before the batch was run. Simulated data only.
+
+**D189 · 2027-01-01 · One more test is tried, as an exception: confirm only if both repairs agree.**
+1. **The measurement of influence failed** the mark fixed for it ([shared-tables.md](shared-tables.md) §7), so it is not
+   used. Without it D187's rule lets no main test confirm anything. Where it worked it would seldom have let one.
+2. **What is tried:** a hypothesis counts as confirmed only if the model of D186 and leaving one person out both reject.
+   The test, its batch of 38 cases, the mark and what follows are in the SS1 Shared Tables Plan ("The proposal revised")
+   and in shared-tables.md §7, written before the batch was built.
+3. **If it passes,** it replaces D186's test and the conditions of D183, D187 and D188, except the 29 people, to which an
+   effective number of 13 is added. That will be the next amendment. **If it fails,** no main test confirms anything and
+   no other is tried.
+**Why it is an exception:** D183 and D187 had ruled out a further round. The idea came from exploratory simulations. No
+human score had been looked at and no test set opened.
+**Review:** an external statistician supported trying it, not as first written. His points were met, but for two that are
+stated as limits: both repairs share a model for their degrees of freedom, and something that moves the whole group at
+once escapes them.
+**What is expected:** in a trial of 260 groups in each of five mostly hard designs, at least one of the three was confirmed
+in 16.5% of groups, at the effects the study was planned for. Most likely the study confirms nothing.
+Alternatives: stopping here with the three tests not confirmed (sound, and put to Dr. Hany as such); the largest p over a
+stated family of models (would cost more power still).
+Approved by Dr. Hany on 1 January 2027, on the full specification, before the batch was built. Simulated data only.

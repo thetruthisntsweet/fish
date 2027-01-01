@@ -219,6 +219,39 @@ groups. The 95% interval is kept if that is at most 3.5% for each kind and measu
 level becomes the first of 97.5%, 99% and 99.5% for which it is. If none does, the measurement is not used. How often the
 step is passed is reported and decides nothing.
 
+**It failed** ([influence-measured.json](influence-measured.json), 1 January 2027), so it is not used. For lasting pairs on
+RQ1's score the upper end fell below the truth in 45% of groups, and in 26% with the 99.5% interval. The other 14
+combinations were between 0.4% and 3.0%. The cause was not found. And the step would seldom be passed: without influence,
+with 650 games and the milder uneven play, in 2.5%, 23% and 85% of groups for RQ1 and 7.5%, 53% and 100% for RQ2, as
+habits make up 5%, 10% and 20% of a score. At 2% never.
+
+### Confirming only if both repairs agree
+
+**An exception** (D189). D187 had said that there would be no further round. A test that holds whatever the influence needs
+no measurement of it, so one more is tried: a hypothesis is confirmed only if the model and leaving one person out both
+reject (`confirmatory/agreed.py`). An external statistician reviewed the idea and it was changed to meet his points. The
+whole specification was approved by Dr. Hany before the batch was built.
+
+- **The test.** Each tail is combined by itself, as the larger of the two p-values. Intervals reach as far as the wider of
+  the two on each side. If one repair has no variance the other is used alone, and if neither has, p = 1. The registered
+  test never stands in.
+- **Who has to be there.** At least 29 people with scores, and an effective number of at least 13: the sum of the games
+  each played, squared, over the sum of the squares.
+- **The batch** (`scripts/shared_tables_agreed.py`). The 24 designs, 8,000 fresh groups in each, 38 cases: no influence;
+  the whole table, teammates, opponents and opposite signs at 0.1, 0.25, 0.5, 1, 2, 4 and 10; pairs at 1, 3 and 10; others'
+  habits only, for each of the four kinds; and pairs at 3 with the table at 1 or teammates at 2.
+- **It passes** if in every one of them each test's false positives, H1a's error in its lower tail and the chance of any
+  false claim are at most 0.0588, and 95% intervals cover in at least 93% of groups. Any false claim is checked when all
+  three hypotheses are null and when only some are.
+- **If it fails,** no main test confirms anything, and no other is tried.
+
+**What it cannot show.** That the test is right for every influence: only for the kinds tried. That nothing moves the whole
+held-out group at once, which would escape both repairs. That the two do not go wrong together elsewhere, since both take
+their degrees of freedom from one model.
+
+**The judging of the earlier batches** took one tail of a p-value to be one minus the other. That is right for a single
+test, as they were, and wrong for two combined. Here each tail is worked out by itself.
+
 ## 8. Running it
 
 ```bash
@@ -235,6 +268,7 @@ every figure is the same.
 
 ```bash
 caffeinate -dims uv run python scripts/influence_measured.py --out ~/FishSS1x      # measuring the influence
+caffeinate -dims uv run python scripts/shared_tables_agreed.py --out ~/FishSS1x    # if both repairs agree
 ```
 
 Section 2 takes about two hours on an M5. [shared-tables.json](shared-tables.json) has every setting's figures, rounded

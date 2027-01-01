@@ -1,0 +1,319 @@
+{
+ "code": "dcedebfa7c8661f0",
+ "groups": {
+  "four": 200,
+  "pairs": 40
+ },
+ "level": null,
+ "upper end too low": {
+  "0.95": {
+   "table": [
+    0.0053125,
+    0.0265625,
+    0.0165625
+   ],
+   "teammates": [
+    0.00375,
+    0.0234375,
+    0.01875
+   ],
+   "opponents": [
+    0.0059375,
+    0.025,
+    0.0225
+   ],
+   "opposite": [
+    0.0103125,
+    0.0221875,
+    0.0234375
+   ],
+   "pairs": [
+    0.45,
+    0.0296875,
+    0.021875
+   ]
+  },
+  "0.975": {
+   "table": [
+    0.0025,
+    0.0153125,
+    0.006875
+   ],
+   "teammates": [
+    0.00125,
+    0.011875,
+    0.008125
+   ],
+   "opponents": [
+    0.0028125,
+    0.0109375,
+    0.0084375
+   ],
+   "opposite": [
+    0.0046875,
+    0.0128125,
+    0.0115625
+   ],
+   "pairs": [
+    0.384375,
+    0.0203125,
+    0.0109375
+   ]
+  },
+  "0.99": {
+   "table": [
+    0.00125,
+    0.00625,
+    0.0021875
+   ],
+   "teammates": [
+    0.000625,
+    0.0053125,
+    0.0015625
+   ],
+   "opponents": [
+    0.00125,
+    0.0034375,
+    0.00125
+   ],
+   "opposite": [
+    0.0021875,
+    0.0075,
+    0.0065625
+   ],
+   "pairs": [
+    0.3046875,
+    0.009375,
+    0.0015625
+   ]
+  },
+  "0.995": {
+   "table": [
+    0.0009375,
+    0.0015625,
+    0.0003125
+   ],
+   "teammates": [
+    0.0,
+    0.003125,
+    0.0003125
+   ],
+   "opponents": [
+    0.0003125,
+    0.0015625,
+    0.000625
+   ],
+   "opposite": [
+    0.00125,
+    0.005,
+    0.00125
+   ],
+   "pairs": [
+    0.2640625,
+    0.0078125,
+    0.0
+   ]
+  }
+ },
+ "worst single setting at that level": 0.575,
+ "passed, RQ1 and RQ2": {
+  "no influence, five kinds": {
+   "shape 1, habits 0.02, 350 games": [
+    0.0,
+    0.0
+   ],
+   "shape 1, habits 0.02, 650 games": [
+    0.0,
+    0.0
+   ],
+   "shape 1, habits 0.05, 350 games": [
+    0.0,
+    0.0
+   ],
+   "shape 1, habits 0.05, 650 games": [
+    0.025,
+    0.075
+   ],
+   "shape 1, habits 0.1, 350 games": [
+    0.025,
+    0.1
+   ],
+   "shape 1, habits 0.1, 650 games": [
+    0.225,
+    0.525
+   ],
+   "shape 1, habits 0.2, 350 games": [
+    0.4,
+    0.675
+   ],
+   "shape 1, habits 0.2, 650 games": [
+    0.85,
+    1.0
+   ],
+   "shape 1.5, habits 0.02, 350 games": [
+    0.0,
+    0.0
+   ],
+   "shape 1.5, habits 0.02, 650 games": [
+    0.0,
+    0.0
+   ],
+   "shape 1.5, habits 0.05, 350 games": [
+    0.0,
+    0.0
+   ],
+   "shape 1.5, habits 0.05, 650 games": [
+    0.05,
+    0.0
+   ],
+   "shape 1.5, habits 0.1, 350 games": [
+    0.075,
+    0.05
+   ],
+   "shape 1.5, habits 0.1, 650 games": [
+    0.375,
+    0.5
+   ],
+   "shape 1.5, habits 0.2, 350 games": [
+    0.45,
+    0.625
+   ],
+   "shape 1.5, habits 0.2, 650 games": [
+    0.875,
+    0.925
+   ]
+  },
+  "no influence, without pairs": {
+   "shape 1, habits 0.02, 350 games": [
+    0.0,
+    0.0
+   ],
+   "shape 1, habits 0.02, 650 games": [
+    0.01,
+    0.0
+   ],
+   "shape 1, habits 0.05, 350 games": [
+    0.0,
+    0.005
+   ],
+   "shape 1, habits 0.05, 650 games": [
+    0.025,
+    0.12
+   ],
+   "shape 1, habits 0.1, 350 games": [
+    0.025,
+    0.13
+   ],
+   "shape 1, habits 0.1, 650 games": [
+    0.205,
+    0.52
+   ],
+   "shape 1, habits 0.2, 350 games": [
+    0.33,
+    0.64
+   ],
+   "shape 1, habits 0.2, 650 games": [
+    0.82,
+    0.96
+   ],
+   "shape 1.5, habits 0.02, 350 games": [
+    0.005,
+    0.0
+   ],
+   "shape 1.5, habits 0.02, 650 games": [
+    0.0,
+    0.005
+   ],
+   "shape 1.5, habits 0.05, 350 games": [
+    0.015,
+    0.01
+   ],
+   "shape 1.5, habits 0.05, 650 games": [
+    0.045,
+    0.13
+   ],
+   "shape 1.5, habits 0.1, 350 games": [
+    0.095,
+    0.135
+   ],
+   "shape 1.5, habits 0.1, 650 games": [
+    0.245,
+    0.6
+   ],
+   "shape 1.5, habits 0.2, 350 games": [
+    0.395,
+    0.615
+   ],
+   "shape 1.5, habits 0.2, 650 games": [
+    0.825,
+    0.945
+   ]
+  },
+  "table 0.25, without pairs": {
+   "shape 1, habits 0.02, 350 games": [
+    0.0,
+    0.0
+   ],
+   "shape 1, habits 0.02, 650 games": [
+    0.0,
+    0.0
+   ],
+   "shape 1, habits 0.05, 350 games": [
+    0.0,
+    0.0
+   ],
+   "shape 1, habits 0.05, 650 games": [
+    0.005,
+    0.02
+   ],
+   "shape 1, habits 0.1, 350 games": [
+    0.0,
+    0.005
+   ],
+   "shape 1, habits 0.1, 650 games": [
+    0.025,
+    0.055
+   ],
+   "shape 1, habits 0.2, 350 games": [
+    0.015,
+    0.08
+   ],
+   "shape 1, habits 0.2, 650 games": [
+    0.095,
+    0.325
+   ],
+   "shape 1.5, habits 0.02, 350 games": [
+    0.005,
+    0.0
+   ],
+   "shape 1.5, habits 0.02, 650 games": [
+    0.0,
+    0.0
+   ],
+   "shape 1.5, habits 0.05, 350 games": [
+    0.005,
+    0.005
+   ],
+   "shape 1.5, habits 0.05, 650 games": [
+    0.005,
+    0.01
+   ],
+   "shape 1.5, habits 0.1, 350 games": [
+    0.01,
+    0.01
+   ],
+   "shape 1.5, habits 0.1, 650 games": [
+    0.03,
+    0.045
+   ],
+   "shape 1.5, habits 0.2, 350 games": [
+    0.035,
+    0.05
+   ],
+   "shape 1.5, habits 0.2, 650 games": [
+    0.145,
+    0.305
+   ]
+  }
+ }
+}
