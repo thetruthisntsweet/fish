@@ -65,10 +65,10 @@ PROVEN: Final[dict[Influence, float]] = {
     "teammates": 0.5,
     "opponents": 0.5,
     "opposite": 0.5,
-    "pairs": 0.5,
+    "pairs": 3.0,
 }
-"""The most influence of each kind at which the model's test has been shown to work (D185, D186).
-The batch of D187 sets that of pairs; until it has run, it is what both batches of D185 showed."""
+"""The most influence of each kind at which the model's test has been shown to work (D185; D188 for
+pairs)."""
 PEOPLE: Final = 29
 """The fewest people in the cohort's test set for a conclusion (D183)."""
 

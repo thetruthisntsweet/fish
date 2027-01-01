@@ -225,7 +225,7 @@ def test_too_few_people_confirm_nothing(groups: list[TestSet], monkeypatch) -> N
 
 
 def test_the_limits_are_those_that_were_decided() -> None:
-    assert dict.fromkeys(KINDS, 0.5) == procedure.PROVEN
+    assert {**dict.fromkeys(KINDS, 0.5), "pairs": 3.0} == procedure.PROVEN
     assert procedure.PEOPLE == 29
     with pytest.raises(ValueError, match="each of"):
         Seating({}, {"H1a": dict(procedure.PROVEN)}).outside({})
