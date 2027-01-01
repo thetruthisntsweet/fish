@@ -273,6 +273,66 @@ Over the 38 cases and 24 designs the worst error was 0.0465 against 0.0588, and 
 **The judging of the earlier batches** took one tail of a p-value to be one minus the other. That is right for a single
 test, as they were, and wrong for two combined. Here each tail is worked out by itself.
 
+### Do evenings matter?
+
+The stress setting above is the reason for one more condition (D191), approved by Dr. Hany on 1 January 2027, before any
+of it was counted, measured or simulated. The code is not written yet.
+
+**An evening** is the day on which a game started, Eastern time, and a day runs from 6 am to 6 am. Games outside the
+scheduled nights count by the same rule.
+
+**The scale** is the evening's share of the variance of one score, for a score of average denominator: the evening's part
+divided by the sum of the player's habit, the evening, the game and the noise. One piece of code estimates it, by
+restricted likelihood, in the real games and in the simulator. It is worked out for three scores: RQ1's information gain,
+RQ2's choice gain and H2c's difference.
+
+**The tolerated size**
+
+1. After the last game night, the held-out group's evenings and the games on each are counted, and no score is looked at.
+2. D190's test is simulated with them, at evening effects of 0, 0.1, 0.25, 0.5 and 1 times the variance of each game's own
+   effect: with no influence, with the whole table's at 1, with pairs at 3, and with pairs at 3 and teammates at 2. People
+   attend some evenings and not others, and the same pairs tend to attend together.
+3. The marks are D189's: errors at most 0.0588, coverage at least 93%.
+4. The tolerated size is the largest for which it and every smaller size tried pass. Three sizes evenly spaced between the
+   last pass and the first failure are then tried, once, by the same rule.
+
+**The condition.** For each of the three scores, the upper end of the 95% interval of the evening's share, from the training
+games, is at most half the tolerated share. If any score does not meet it, or cannot be worked out, p = 1 for H1a, H2a and
+H2c, no equivalence is claimed, and each result is reported as not confirmed with its estimate and interval.
+
+**Two batches, each once, on fresh seeds, before the corpus is frozen (by 28 February 2027)**
+
+| Batch | What it checks | Mark |
+| --- | --- | --- |
+| The interval | how often its upper end falls below the true share, with even and uneven evenings and attendance, effects at 0, close to 0 and larger, and the real number of evenings | at most 3.5% for each score, pooled over the settings; the worst setting is reported. If not, the level becomes the first of 97.5%, 99% and 99.5% that meets it. If none does, the condition counts as not met |
+| The whole procedure | false claims at the end, from the training games to Holm's correction: effects from 0 to above the tolerated size, the held-out group's share equal to the training group's and twice it, effects tolerable for some scores only, and the shared Sundays with one effect for both groups and with two | at most 0.0588 in every setting, for each hypothesis, for any of the three, and for false equivalence |
+
+If the first batch changes the level, the procedure is fixed with the new one before the second is run. If the second
+fails, no formal confirmatory claim is made for any of the three, and no other test, margin or mark is tried. The evening's share in people's training games is estimated after the
+freeze, and before any test set is opened.
+
+**The assumption.** The training group is other people. The rule holds only if the evening's share in the held-out group is
+at most twice that in the training group, which is why half is asked for. Two is a judgement. Ten of each group's 14
+scheduled nights are the same Sundays, which speaks for it. It cannot be checked without the held-out scores.
+
+**How the errors add up.** If the effect is tolerable for every score, D190's test holds the chance of falsely confirming
+any of the three to 0.0588. If it is too large for any score, every confirmation needs that score to meet the condition
+wrongly, which should happen at most 2.5% of the time. So the ceiling is the larger of the two and not their sum. This needs
+the interval to be right, the assumption above, and D190's test to hold when the effect differs in size between the scores.
+The second batch tests it. The 3.5% and the 0.0588 are marks for accepting a simulation, not proven bounds.
+
+**Equivalence has its own limit,** beside Holm's correction (D137, D143). If RQ1's true gain is at the margin's edge and
+H2a's or H2c's effect is zero, a false equivalence and a false confirmation are both possible, and the chance of at least
+one can be as high as the sum.
+
+**Reported and not judged:** that combined chance; factors of three and four in place of two; how often the condition is met;
+and the power with it and without it.
+
+**A first look** at whether the condition can be met at all, in made-up training games over 14 evenings and with no
+evening effect: the upper end was at most 2% of a score's variance in 58% to 95% of groups with 350 training games, and in
+92% to 100% with 650. Those figures are for one score; all three have to meet the condition. So it can be met if the tests
+tolerate a share of about 4% or more, and whether they do is not known.
+
 ## 8. Running it
 
 ```bash

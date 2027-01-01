@@ -3007,3 +3007,29 @@ evening, as large as a game's own, raised the worst error to 0.088 and is not al
 reopened, and why.
 Still to do before T6.6: a second program in R for §10, and the rosters from the corpus.
 Simulated data only; no human score has been looked at and no test set has been opened.
+
+**D191 · 2027-01-01 · The main tests confirm only if evenings matter little (registration amendment A29).**
+People play on fixed evenings, and games of one evening may be alike even with different players. D190's test does not
+allow for that. So one condition is added to it, and D190 itself does not change:
+1. **The tolerated size.** Once the held-out group's evenings and the games on each are counted, without scores, D190's
+   test is simulated with them and evening effects of growing size. The tolerated size is the largest for which it and
+   every smaller size tried keep D189's marks.
+2. **The condition.** For RQ1's information gain, RQ2's choice gain and H2c's difference, the upper end of the 95%
+   interval of the evening's share of a score's variance, from the training games, is at most half the tolerated share.
+   All three scores have to meet it. Otherwise p = 1 for all three hypotheses, no equivalence is claimed in the cohort, and
+   the results are reported as not confirmed.
+3. **Two batches,** each once and on fresh seeds, before the freeze: one of the interval and one of the whole procedure.
+   If the second fails, no formal confirmatory claim is made and no other test is tried.
+The full rule with its marks is in [shared-tables.md](shared-tables.md) §7.
+**What is assumed and cannot be checked:** that the evening's share in the held-out group is at most twice that in the
+training group. Two is a judgement. The paper says so.
+**Why one condition and not one for each hypothesis:** an effect too large for some scores only would let both kinds of
+error happen in one study, and the bound would be 0.0588 + 0.025. With one condition it is the larger of the two. The
+price is that one score can block all three.
+**Equivalence** keeps its own limit beside Holm's correction (D137, D143). No limit was ever set for a false confirmation
+or a false equivalence together; that chance will be reported.
+**Review:** an external statistician asked for more than a stated limitation, and found no flaw in the argument for the
+bound under its assumptions.
+Alternative: no formal confirmatory claims from the start (sound, and put to Dr. Hany as such).
+Approved by Dr. Hany on 1 January 2027, before any evening was counted, any evening effect measured in people's games or
+the tolerated size simulated. Simulated data only; no test set has been opened.
