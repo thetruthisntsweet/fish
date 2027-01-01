@@ -1,5 +1,6 @@
 """Other ways of getting a main test's standard error, for players who affect the scores of the
-others at their table (SS1 Shared Tables Plan, 4; D183). None is part of the procedure.
+others at their table (SS1 Shared Tables Plan, 4; D183). Since D186 the procedure uses the
+``"model"`` one (``model_test``; docs/confirmatory.md, 10). The plan's rule chose it.
 
 ``twoway`` relates two scores if they share the player who acted or the game. If a player's habits
 also show in the scores of the people they sit with, two games that share that player are related
@@ -40,6 +41,7 @@ model's sizes as estimated, made possible ones first (no negative variance, no c
 result says so. Verdicts, sides and intervals are as in ``twoway``.
 """
 
+from collections.abc import Hashable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Final, Literal, get_args
 
@@ -47,7 +49,12 @@ import numpy as np
 from scipy import stats
 
 from fish_research.confirmatory.family import SIDES, Hypothesis
-from fish_research.confirmatory.observations import Floats, Ints
+from fish_research.confirmatory.observations import (
+    Floats,
+    Ints,
+    Observations,
+    ObservationsError,
+)
 from fish_research.confirmatory.twoway import Result
 
 type Way = Literal["registered", "members", "leave-out", "model"]
@@ -385,6 +392,46 @@ class Layout:
             else:
                 found[way] = _stand_in(registered)
         return found
+
+
+type Rosters = Mapping[Hashable, Sequence[Hashable]]
+"""The six people who sat in each game, scores or not, by the names the observations use."""
+
+
+def tables(obs: Observations, rosters: Rosters) -> Tables:
+    """``obs`` laid out by table. A game without a roster of six different people, a score of
+    someone who is not on it, or two scores of one person in one game is a fault."""
+    people: dict[Hashable, int] = {name: i for i, name in enumerate(obs.player_ids)}
+    roster = np.zeros((obs.games, SEATS), dtype=np.int64)
+    for g, name in enumerate(obs.game_ids):
+        seats = rosters.get(name)
+        if seats is None or len(seats) != SEATS or len(set(seats)) != SEATS:
+            raise ObservationsError(f"game {name} needs a roster of {SEATS} different people")
+        roster[g] = [people.setdefault(seat, len(people)) for seat in seats]
+    width = SEATS + bool(len(obs.game_y))
+    y, d = np.zeros((obs.games, width)), np.zeros((obs.games, width))
+    filled: set[tuple[int, int]] = set()
+    for g, player, total, share in zip(obs.game, obs.player, obs.y, obs.d, strict=True):
+        at = np.flatnonzero(roster[g] == player)
+        if len(at) != 1 or (int(g), int(player)) in filled:
+            raise ObservationsError(
+                f"game {obs.game_ids[g]}: each score needs a seat of its own on the roster"
+            )
+        filled.add((int(g), int(player)))
+        y[g, at[0]], d[g, at[0]] = total, share
+    y[obs.game_level_game, SEATS:] = obs.game_y[:, None]
+    d[obs.game_level_game, SEATS:] = obs.game_d[:, None]
+    return Tables(y, d, roster)
+
+
+def model_test(obs: Observations, rosters: Rosters, h: Hypothesis, registered: Result) -> Result:
+    """Hypothesis ``h``'s test with the model's standard error and degrees of freedom (D186).
+    ``registered`` is ``procedure.two_way_test``'s result: it stands in if the model's variance is
+    not above 0 (``fallback`` is then true), and it says when a test cannot be done."""
+    t = tables(obs, rosters)
+    if not registered.testable:
+        return registered
+    return Layout(t).tests(t, h, registered, ("model",))["model"]
 
 
 def _stand_in(r: Result) -> Result:

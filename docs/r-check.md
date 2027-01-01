@@ -7,6 +7,10 @@ the same numbers were worked out again in R. The procedure itself is in [confirm
 parts in 10¹³, and all 2,460 verdicts are the same. Writing the procedure out for R found one fault, which D174 mended before any
 real data was analysed.
 
+**It covers the two-way test.** Since 31 December 2026 the main tests take their standard error from a model that allows
+for players who affect each other (D186, [confirmatory.md](confirmatory.md) §10). The two-way test stands in when that
+model gives no variance. The model's part has no R version yet, and needs one before T6.6.
+
 ## 1. What was compared
 
 | Part | Against | Cases |

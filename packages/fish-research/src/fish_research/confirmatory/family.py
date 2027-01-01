@@ -14,7 +14,10 @@ Each hypothesis gets one verdict:
   evidence of equivalence, which only RQ §6's rule can give;
 - ``not testable``: the reason is reported, and it is never supported;
 - ``not interpretable``: H2a only, when a check of its two models failed (``H2aChecks``). It
-  enters Holm with p = 1 and is never supported (D160).
+  enters Holm with p = 1 and is never supported (D160);
+- ``not confirmed``: the test is used outside the range where it has been shown to work
+  (``procedure.Seating``). It enters Holm with p = 1, and its estimate and intervals are reported.
+  It never means that there is no effect (D183).
 
 H2a needs more than its adjusted p: its estimate must also exceed the largest gain its checks
 allow a player who ignores the hand (``H2aChecks.floor``).
@@ -32,7 +35,9 @@ from fish_research.confirmatory.bootstrap import Bootstrap
 from fish_research.confirmatory.twoway import Result, Sides
 
 type Hypothesis = Literal["H1a", "H2a", "H2c"]
-type Verdict = Literal["supported", "not supported", "not testable", "not interpretable"]
+type Verdict = Literal[
+    "supported", "not supported", "not testable", "not interpretable", "not confirmed"
+]
 type Concern = Literal[
     "the game-level bootstrap disagrees", "the game-level bootstrap is unavailable"
 ]
@@ -84,6 +89,8 @@ class Decision:
     verdict: Verdict
     companion: Bootstrap | None
     concern: Concern | None
+    outside: str | None = None
+    """Why the test may not support a conclusion here, if it may not (D183)."""
 
 
 def holm(p: dict[Hypothesis, float]) -> dict[Hypothesis, float]:
@@ -112,10 +119,12 @@ def decide(
     results: dict[Hypothesis, Result],
     companions: dict[Hypothesis, Bootstrap] | None = None,
     h2a_checks: H2aChecks | None = None,
+    outside: Mapping[Hypothesis, str] | None = None,
 ) -> dict[Hypothesis, Decision]:
     """The verdicts of the family. ``results`` must hold exactly H1a, H2a and H2c with their
     sides; ``companions``, if given, the game-level bootstrap of each. ``h2a_checks`` is None only
-    in simulations, which have no models to check."""
+    in simulations, which have no models to check. ``outside`` gives the reason for each test that
+    may not support a conclusion (D183)."""
     if set(results) != set(FAMILY):
         raise ValueError(f"the family is {FAMILY}, got {sorted(results)}")
     for h, result in results.items():
@@ -127,6 +136,8 @@ def decide(
     uninterpretable = h2a_checks is not None and bool(h2a_checks.failed)
     if uninterpretable:
         p["H2a"] = 1.0
+    unproven = outside or {}
+    p |= dict.fromkeys(unproven, 1.0)
     adjusted = holm(p)
     decisions: dict[Hypothesis, Decision] = {}
     for h in FAMILY:
@@ -137,6 +148,8 @@ def decide(
             verdict = "not testable"
         elif h == "H2a" and uninterpretable:
             verdict = "not interpretable"
+        elif h in unproven:
+            verdict = "not confirmed"
         elif h == "H2a" and h2a_checks is not None and not result.estimate > h2a_checks.floor:
             verdict = "not supported"
         elif adjusted[h] <= ALPHA:
@@ -144,7 +157,7 @@ def decide(
         else:
             verdict = "not supported"
         decisions[h] = Decision(
-            h, result, adjusted[h], verdict, companion, _concern(result, companion)
+            h, result, adjusted[h], verdict, companion, _concern(result, companion), unproven.get(h)
         )
     return decisions
 

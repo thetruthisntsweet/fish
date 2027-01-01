@@ -38,10 +38,10 @@ shasum -a 256 fish-registration.pdf fish-registration-attachments.zip
 | Amendment | Date | What changed |
 | --- | --- | --- |
 | A24 (D182) | 29 December 2026 | A limitation in Research Questions §5.4 was wrong and is withdrawn: under informative participation the family-wise error is 0.038 and not about 0.20. No hypothesis, measure, test or margin changes |
-
 | A25 (D183) | 30 December 2026 | A main test supports a confirmatory conclusion only for as much influence between players as it has been shown to stand, and with at least 29 people in the held-out group; otherwise its result is reported as not confirmed and enters Holm's correction as p = 1. The tests themselves do not change |
+| A26 (D186) | 31 December 2026 | H1a, H2a and H2c take their standard error, degrees of freedom, p-values and intervals from a model that allows for players who affect each other's scores, shown to work for influence up to 0.5. The two-way test stands in when the model gives no variance. Hypotheses, measures, estimates, Holm's correction and the margin do not change. The tests have much less power |
 
-The next is A26. Neither is on OSF yet.
+The next is A27. None of these is on OSF yet.
 
 ## When the plan changes
 

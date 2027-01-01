@@ -1,9 +1,13 @@
 # The confirmatory procedure, written out
 
 Every formula, limit and special case of the tests of H1a, H2a and H2c in the held-out cohort, in the order they
-run. The decisions are D141 to D143, D148, D150, D151, D160 and D174, and Research Questions §5.4 and §6 say why. This
+run. The decisions are D141 to D143, D148, D150, D151, D160, D174, D183 and D186, and Research Questions §5.4 and §6 say
+why. This
 page says **how**, fully enough to write the program again without seeing it. LG1 did that in R, and the two agree
-([r-check.md](r-check.md)). The code is
+([r-check.md](r-check.md)), except on §10, which is newer.
+
+**Since 31 December 2026 (D186) the standard error and degrees of freedom are §10's.** §3 to §5 give the two-way
+test, which stands in when §10 has no variance. §6 to §8 are the same for both. The code is
 `fish_research.confirmatory`. If the two disagree, that is a fault in one of them.
 
 ## 1. The table
@@ -109,6 +113,7 @@ enters Holm with p = 1. Otherwise it enters with its own p, even if its estimate
 | --- | --- |
 | not testable | §6 |
 | not interpretable | H2a, if a check failed |
+| not confirmed | outside the range where the test has been shown to work (§10). It enters Holm with p = 1 |
 | not supported | H2a, if r is not above 0 and above every hand-blind asker's upper bound |
 | supported | the adjusted p is at most 0.05 |
 | not supported | otherwise |
@@ -117,7 +122,7 @@ enters Holm with p = 1. Otherwise it enters with its own p, even if its estimate
 
 **RQ1's equivalence in the cohort** (Research Questions §6). The margin is δ = max(0.0140, 2.80 · SE₁₅₀), recorded
 before any test set is opened. It is shown only if both 90% intervals lie strictly inside (−δ, δ): the one in §6
-and the bootstrap's. A test that is not testable shows none.
+and the bootstrap's. A test that is not testable, or is outside its range (§10), shows none.
 
 **In the in-population set** δ is 0.0140, and only the bootstrap's 90% interval there has to lie strictly inside.
 
@@ -145,3 +150,57 @@ there was. The code did that until 26 December 2026. It was found while this pag
 **Left as it was: a player row with d = 0 and y not 0.** It should not occur, since a seat's bits come from the asks
 or card-decisions that d counts. If one did, the test would come out as not testable, with the reason "one cluster
 holds the whole denominator", which would be wrong. T6.6 should look for such rows before it runs the tests, and the R check beside it refuses them.
+
+## 10. Players who affect each other
+
+**Why.** §3 takes two scores to be alike if they share the player who acted, or the game. If a player's habits also show
+in the scores of the people they sit with, two games that share that player are alike in all their scores, and §3 misses
+it. [shared-tables.md](shared-tables.md) has what that does and how this way was chosen.
+
+**What it needs besides §1's table:** the six people who sat in each game, with or without a score. A game without six
+different people, or a score of someone who was not there, stops the analysis.
+
+**The model.** The errors have covariance Ω = Σ s_i·K_i, with five sizes s_i. For rows i and j:
+
+- A has a column for each person: d in the rows of their own scores, 0 elsewhere.
+- B has a column for each person: d / 5 in the scores of the other five in every game they sat in. Game rows are 0 in
+  both.
+
+| Matrix | What it stands for |
+| --- | --- |
+| K₁ = AA′ | a player's own habit |
+| K₂ = AB′ + BA′ | the two going together |
+| K₃ = BB′ | what a player adds to the scores of the others |
+| K₄ = d·d′ within a game, 0 between games | the game |
+| K₅ = diag\|d\| | noise |
+
+**The sizes.** With M = I − d·1′ / D, the residuals are e = M·ε. The sizes solve five equations, each saying that a
+quadratic form equals its expectation:
+
+> Σ_j T_ij·ŝ_j = e′K_i e,  T_ij = tr(K_i M K_j M′)
+
+**The variance** is that of the total under those sizes:
+
+> V = (1 / D²) · Σ_i ŝ_i · 1′K_i 1
+
+It is right on average for any sizes, with no correction factor. It is also e′Qe / D², with Q = Σ q_i·K_i and q the
+solution of T′q = (1′K_i 1).
+
+**The degrees of freedom** are §5's formula, df = tr(QW)² / tr(QWQW), with W = MΩM′ at the nearest sizes that some scores
+could have: the two-by-two matrix (ŝ₁, ŝ₂; ŝ₂, ŝ₃) with its negative eigenvalues set to 0, and ŝ₄ and ŝ₅ no less than 0.
+
+**When it stands aside.** The result is §3 to §5's, and says so, if V is not above 0, if the equations have no solution
+or if df is not above 0. That happens often with about 30 people, and was part of what was tested. A test that is not
+testable by §6 stays so.
+
+**Where it may support a conclusion** (D183). Both must hold:
+
+- the upper end of the influence's 95% interval is at most **0.5**. It is measured on the training games before any test
+  set is opened: RQ1's for H1a and RQ2's for H2a and H2c, the largest over the kinds of influence;
+- at least **29 people** have scores in the cohort's test set.
+
+Otherwise the verdict is "not confirmed". The estimate and intervals are still reported. It does not mean that there
+is no effect.
+
+**A second program.** R has not checked this section yet. `test_confirmatory_model.py` works it out again with whole
+matrices, from this page. T6.6 needs the R version, as the tests before it had.

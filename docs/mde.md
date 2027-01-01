@@ -67,6 +67,10 @@ and, from SS1's extension of the whole procedure, its simulated power for each h
 for supporting all three. These are normal approximations; the simulation is the authority.
 The cohort's equivalence margin below does not follow them (D142).
 
+Since D186 the cohort's tests take their standard error from a model that allows for players who affect each other
+([confirmatory.md](confirmatory.md) §10), with about 3 degrees of freedom and not about 22. The multipliers 2.49 and 2.80
+are then too small. The new section gives each MDE for that test too, from its simulated power.
+
 Since D160, H2a tests the choice gain on asks, not leakage ([leakage.md](leakage.md) §8). Its MDE is
 computed here in the same way from the choice gain on the training split's games. Leakage keeps its
 own MDE for H2c, and the number n of alternative hands still follows the 0.0062 of §3. One null
