@@ -2989,3 +2989,21 @@ in 16.5% of groups, at the effects the study was planned for. Most likely the st
 Alternatives: stopping here with the three tests not confirmed (sound, and put to Dr. Hany as such); the largest p over a
 stated family of models (would cost more power still).
 Approved by Dr. Hany on 1 January 2027, on the full specification, before the batch was built. Simulated data only.
+
+**D190 · 2027-01-01 · The main tests confirm only if both repairs agree (registration amendment A28).**
+D189's batch passed: worst error 0.0465 against the limit of 0.0588, lowest coverage 95.9% against 93%, over 24 designs, 38
+cases and every set of null hypotheses. By D189, approved by Dr. Hany before the batch was built:
+1. **H1a, H2a and H2c** in the held-out cohort are decided by the larger of two p-values, from the model and from leaving
+   one person out. Their intervals, RQ1's 90% equivalence interval included, reach as far as the wider on each side
+   ([confirmatory.md](confirmatory.md) §10).
+2. **The two-way test** of D151 gives the estimates and special cases, is reported beside, and decides nothing.
+3. **For a conclusion** at least 29 people have scores and their effective number is at least 13. The influence is not
+   measured, and the ranges of D185 and D188 end. This replaces D183's and D187's conditions and D186's test.
+4. **Not changed:** the hypotheses, measures, estimates, family, Holm's correction, H2a's checks, the analysis sets and
+   the margin.
+**Limits, to be stated in the paper:** it is shown to work for the kinds of influence tried and not for every kind. At the
+planned effects at least one of the three is confirmed in 17% of simulated groups. An effect shared by all games of an
+evening, as large as a game's own, raised the worst error to 0.088 and is not allowed for. That a closed rule was
+reopened, and why.
+Still to do before T6.6: a second program in R for §10, and the rosters from the corpus.
+Simulated data only; no human score has been looked at and no test set has been opened.

@@ -15,9 +15,9 @@ Each hypothesis gets one verdict:
 - ``not testable``: the reason is reported, and it is never supported;
 - ``not interpretable``: H2a only, when a check of its two models failed (``H2aChecks``). It
   enters Holm with p = 1 and is never supported (D160);
-- ``not confirmed``: the test is used outside the range where it has been shown to work
-  (``procedure.Seating``). It enters Holm with p = 1, and its estimate and intervals are reported.
-  It never means that there is no effect (D183).
+- ``not confirmed``: the test is used where it has not been shown to work, or has no standard error
+  (``procedure.Seating``, ``agreed``). It enters Holm with p = 1, and its estimate and intervals
+  are reported. It never means that there is no effect (D183).
 
 H2a needs more than its adjusted p: its estimate must also exceed the largest gain its checks
 allow a player who ignores the hand (``H2aChecks.floor``).

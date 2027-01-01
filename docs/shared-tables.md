@@ -249,6 +249,27 @@ whole specification was approved by Dr. Hany before the batch was built.
 held-out group at once, which would escape both repairs. That the two do not go wrong together elsewhere, since both take
 their degrees of freedom from one model.
 
+**It passed** ([shared-tables-agreed.json](shared-tables-agreed.json), 1 January 2027), so it is the main test (D190).
+Over the 38 cases and 24 designs the worst error was 0.0465 against 0.0588, and the lowest coverage 95.9% against 93%.
+
+| Case | Worst error | Lowest coverage |
+| --- | --- | --- |
+| no influence | 0.030 | 97.2% |
+| whole table at 0.1, 0.5, 2, 10 | 0.031, 0.036, 0.041, 0.047 | 95.9% |
+| pairs at 1, 3, 10 | 0.027, 0.018, 0.009 | 97.7% |
+| the whole table's habits only | 0.046 | 95.9% |
+| pairs at 3 with the table at 1 | 0.031 | 97.2% |
+| pairs at 3 with teammates at 2 | 0.038 | 96.6% |
+| *an effect shared by an evening (not judged)* | *0.088* | *91.2%* |
+
+- **It confirms little.** At the effects the study was planned for and with no influence, at least one of the three is
+  confirmed in 17.3% of groups, all three in 2.9%, and each in 7% to 10%. To be found 80% of the time an effect has to be
+  14 to 26 registered standard errors, averaged over the designs, where the plan had 2.5 to 2.8.
+- **An evening that moves all its games is a real weakness.** The stress setting has ten games an evening, and an effect as
+  large as the one that each game has of its own. People do play on fixed evenings. The specification says that this is
+  reported and not judged, and it is a limitation of the main tests.
+- **In up to 5% of a design's groups without influence neither standard error could be had,** and nothing was confirmed.
+
 **The judging of the earlier batches** took one tail of a p-value to be one minus the other. That is right for a single
 test, as they were, and wrong for two combined. Here each tail is worked out by itself.
 

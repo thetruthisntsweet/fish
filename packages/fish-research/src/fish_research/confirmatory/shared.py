@@ -1,6 +1,6 @@
 """Other ways of getting a main test's standard error, for players who affect the scores of the
-others at their table (SS1 Shared Tables Plan, 4; D183). Since D186 the procedure uses the
-``"model"`` one (``model_test``; docs/confirmatory.md, 10). The plan's rule chose it.
+others at their table (SS1 Shared Tables Plan, 4; D183). Since D190 the procedure confirms
+only if both the ``"model"`` one and ``"leave-out"`` do (``agreed``; docs/confirmatory.md, 10).
 
 ``twoway`` relates two scores if they share the player who acted or the game. If a player's habits
 also show in the scores of the people they sit with, two games that share that player are related
@@ -444,16 +444,6 @@ def tables(obs: Observations, rosters: Rosters) -> Tables:
     y[obs.game_level_game, SEATS:] = obs.game_y[:, None]
     d[obs.game_level_game, SEATS:] = obs.game_d[:, None]
     return Tables(y, d, roster)
-
-
-def model_test(obs: Observations, rosters: Rosters, h: Hypothesis, registered: Result) -> Result:
-    """Hypothesis ``h``'s test with the model's standard error and degrees of freedom (D186).
-    ``registered`` is ``procedure.two_way_test``'s result: it stands in if the model's variance is
-    not above 0 (``fallback`` is then true), and it says when a test cannot be done."""
-    t = tables(obs, rosters)
-    if not registered.testable:
-        return registered
-    return Layout(t).tests(t, h, registered, ("model",))["model"]
 
 
 def _stand_in(r: Result) -> Result:

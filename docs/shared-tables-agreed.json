@@ -1,0 +1,685 @@
+{
+ "code": "e618c658b458adab",
+ "limit": 0.05875624999999999,
+ "groups": 8000,
+ "passes": true,
+ "worst error": 0.0465,
+ "lowest coverage": 0.959,
+ "worst of each check": {
+  "error H1a": 0.042375,
+  "error H2a": 0.04625,
+  "error H2c": 0.040375,
+  "lower tail H1a": 0.0465,
+  "any false claim, null H1a+H2a+H2c": 0.02925,
+  "any false claim, null H1a+H2a, others planned": 0.0285,
+  "any false claim, null H1a+H2a, others large": 0.0395,
+  "any false claim, null H1a+H2c, others planned": 0.025625,
+  "any false claim, null H1a+H2c, others large": 0.036875,
+  "any false claim, null H2a+H2c, others planned": 0.019,
+  "any false claim, null H2a+H2c, others large": 0.02875,
+  "any false claim, null H1a, others planned": 0.01175,
+  "any false claim, null H1a, others large": 0.042375,
+  "any false claim, null H2a, others planned": 0.021625,
+  "any false claim, null H2a, others large": 0.04625,
+  "any false claim, null H2c, others planned": 0.016375,
+  "any false claim, null H2c, others large": 0.040375
+ },
+ "cases": {
+  "none": {
+   "worst error": 0.0295,
+   "in design": [
+    45,
+    0.5,
+    0.2
+   ],
+   "lowest coverage": 0.971875,
+   "most often no variance (leave-out, model, both)": [
+    0.10458333333333333,
+    0.36704166666666665,
+    0.05425
+   ]
+  },
+  "table 0.1": {
+   "worst error": 0.031125,
+   "in design": [
+    45,
+    0.5,
+    0.2
+   ],
+   "lowest coverage": 0.970875,
+   "most often no variance (leave-out, model, both)": [
+    0.10329166666666667,
+    0.35683333333333334,
+    0.05125
+   ]
+  },
+  "table 0.25": {
+   "worst error": 0.033875,
+   "in design": [
+    45,
+    0.5,
+    0.2
+   ],
+   "lowest coverage": 0.970125,
+   "most often no variance (leave-out, model, both)": [
+    0.10158333333333333,
+    0.3390416666666667,
+    0.04766666666666667
+   ]
+  },
+  "table 0.5": {
+   "worst error": 0.036375,
+   "in design": [
+    45,
+    0.5,
+    0.2
+   ],
+   "lowest coverage": 0.966375,
+   "most often no variance (leave-out, model, both)": [
+    0.09833333333333333,
+    0.30683333333333335,
+    0.04125
+   ]
+  },
+  "table 1": {
+   "worst error": 0.037875,
+   "in design": [
+    29,
+    0.5,
+    0.2
+   ],
+   "lowest coverage": 0.962125,
+   "most often no variance (leave-out, model, both)": [
+    0.09316666666666666,
+    0.24125,
+    0.030875
+   ]
+  },
+  "table 2": {
+   "worst error": 0.041,
+   "in design": [
+    45,
+    0.5,
+    0.2
+   ],
+   "lowest coverage": 0.9615,
+   "most often no variance (leave-out, model, both)": [
+    0.086375,
+    0.13083333333333333,
+    0.015666666666666666
+   ]
+  },
+  "table 4": {
+   "worst error": 0.044,
+   "in design": [
+    45,
+    0.5,
+    0.2
+   ],
+   "lowest coverage": 0.9605,
+   "most often no variance (leave-out, model, both)": [
+    0.080875,
+    0.031,
+    0.0030416666666666665
+   ]
+  },
+  "table 10": {
+   "worst error": 0.0465,
+   "in design": [
+    29,
+    0.5,
+    0.2
+   ],
+   "lowest coverage": 0.95925,
+   "most often no variance (leave-out, model, both)": [
+    0.08025,
+    0.0012916666666666667,
+    8.333333333333333e-05
+   ]
+  },
+  "teammates 0.1": {
+   "worst error": 0.03125,
+   "in design": [
+    45,
+    0.5,
+    0.2
+   ],
+   "lowest coverage": 0.970875,
+   "most often no variance (leave-out, model, both)": [
+    0.10333333333333333,
+    0.3565833333333333,
+    0.051291666666666666
+   ]
+  },
+  "teammates 0.25": {
+   "worst error": 0.03375,
+   "in design": [
+    45,
+    0.5,
+    0.2
+   ],
+   "lowest coverage": 0.97,
+   "most often no variance (leave-out, model, both)": [
+    0.10170833333333333,
+    0.33908333333333335,
+    0.047625
+   ]
+  },
+  "teammates 0.5": {
+   "worst error": 0.036125,
+   "in design": [
+    45,
+    0.5,
+    0.2
+   ],
+   "lowest coverage": 0.9665,
+   "most often no variance (leave-out, model, both)": [
+    0.09858333333333333,
+    0.3060833333333333,
+    0.04125
+   ]
+  },
+  "teammates 1": {
+   "worst error": 0.03775,
+   "in design": [
+    45,
+    0.5,
+    0.2
+   ],
+   "lowest coverage": 0.962875,
+   "most often no variance (leave-out, model, both)": [
+    0.09333333333333334,
+    0.24170833333333333,
+    0.030666666666666665
+   ]
+  },
+  "teammates 2": {
+   "worst error": 0.04125,
+   "in design": [
+    29,
+    0.5,
+    0.2
+   ],
+   "lowest coverage": 0.961125,
+   "most often no variance (leave-out, model, both)": [
+    0.08645833333333333,
+    0.13120833333333334,
+    0.0155
+   ]
+  },
+  "teammates 4": {
+   "worst error": 0.0445,
+   "in design": [
+    45,
+    0.5,
+    0.2
+   ],
+   "lowest coverage": 0.961,
+   "most often no variance (leave-out, model, both)": [
+    0.08095833333333333,
+    0.030708333333333334,
+    0.0032083333333333334
+   ]
+  },
+  "teammates 10": {
+   "worst error": 0.046125,
+   "in design": [
+    29,
+    0.5,
+    0.2
+   ],
+   "lowest coverage": 0.959875,
+   "most often no variance (leave-out, model, both)": [
+    0.08025,
+    0.0014166666666666668,
+    8.333333333333333e-05
+   ]
+  },
+  "opponents 0.1": {
+   "worst error": 0.030875,
+   "in design": [
+    45,
+    0.5,
+    0.2
+   ],
+   "lowest coverage": 0.971,
+   "most often no variance (leave-out, model, both)": [
+    0.10325,
+    0.35704166666666665,
+    0.05125
+   ]
+  },
+  "opponents 0.25": {
+   "worst error": 0.03375,
+   "in design": [
+    45,
+    0.5,
+    0.2
+   ],
+   "lowest coverage": 0.97,
+   "most often no variance (leave-out, model, both)": [
+    0.10158333333333333,
+    0.3390416666666667,
+    0.04754166666666667
+   ]
+  },
+  "opponents 0.5": {
+   "worst error": 0.036375,
+   "in design": [
+    45,
+    0.5,
+    0.2
+   ],
+   "lowest coverage": 0.966375,
+   "most often no variance (leave-out, model, both)": [
+    0.09820833333333333,
+    0.30695833333333333,
+    0.04125
+   ]
+  },
+  "opponents 1": {
+   "worst error": 0.038125,
+   "in design": [
+    29,
+    0.5,
+    0.2
+   ],
+   "lowest coverage": 0.961875,
+   "most often no variance (leave-out, model, both)": [
+    0.09320833333333334,
+    0.24158333333333334,
+    0.031041666666666665
+   ]
+  },
+  "opponents 2": {
+   "worst error": 0.041,
+   "in design": [
+    45,
+    0.5,
+    0.2
+   ],
+   "lowest coverage": 0.96125,
+   "most often no variance (leave-out, model, both)": [
+    0.086375,
+    0.13170833333333334,
+    0.015416666666666667
+   ]
+  },
+  "opponents 4": {
+   "worst error": 0.043875,
+   "in design": [
+    29,
+    0.5,
+    0.2
+   ],
+   "lowest coverage": 0.96075,
+   "most often no variance (leave-out, model, both)": [
+    0.080875,
+    0.031083333333333334,
+    0.0030833333333333333
+   ]
+  },
+  "opponents 10": {
+   "worst error": 0.046125,
+   "in design": [
+    29,
+    0.5,
+    0.2
+   ],
+   "lowest coverage": 0.959,
+   "most often no variance (leave-out, model, both)": [
+    0.08025,
+    0.00125,
+    8.333333333333333e-05
+   ]
+  },
+  "opposite 0.1": {
+   "worst error": 0.029375,
+   "in design": [
+    45,
+    0.5,
+    0.2
+   ],
+   "lowest coverage": 0.971875,
+   "most often no variance (leave-out, model, both)": [
+    0.10458333333333333,
+    0.3670833333333333,
+    0.05458333333333333
+   ]
+  },
+  "opposite 0.25": {
+   "worst error": 0.029375,
+   "in design": [
+    45,
+    0.5,
+    0.2
+   ],
+   "lowest coverage": 0.972125,
+   "most often no variance (leave-out, model, both)": [
+    0.10466666666666667,
+    0.36716666666666664,
+    0.05454166666666667
+   ]
+  },
+  "opposite 0.5": {
+   "worst error": 0.029125,
+   "in design": [
+    45,
+    0.5,
+    0.2
+   ],
+   "lowest coverage": 0.972625,
+   "most often no variance (leave-out, model, both)": [
+    0.10470833333333333,
+    0.36720833333333336,
+    0.05466666666666667
+   ]
+  },
+  "opposite 1": {
+   "worst error": 0.02825,
+   "in design": [
+    45,
+    0.5,
+    0.2
+   ],
+   "lowest coverage": 0.975,
+   "most often no variance (leave-out, model, both)": [
+    0.104625,
+    0.3675833333333333,
+    0.05429166666666667
+   ]
+  },
+  "opposite 2": {
+   "worst error": 0.027875,
+   "in design": [
+    45,
+    0.5,
+    0.2
+   ],
+   "lowest coverage": 0.978625,
+   "most often no variance (leave-out, model, both)": [
+    0.104125,
+    0.369,
+    0.05404166666666667
+   ]
+  },
+  "opposite 4": {
+   "worst error": 0.018875,
+   "in design": [
+    45,
+    0.5,
+    0.1
+   ],
+   "lowest coverage": 0.979625,
+   "most often no variance (leave-out, model, both)": [
+    0.1045,
+    0.374,
+    0.05408333333333333
+   ]
+  },
+  "opposite 10": {
+   "worst error": 0.016375,
+   "in design": [
+    45,
+    0.5,
+    0.05
+   ],
+   "lowest coverage": 0.983875,
+   "most often no variance (leave-out, model, both)": [
+    0.10375,
+    0.41391666666666665,
+    0.057666666666666665
+   ]
+  },
+  "pairs 1": {
+   "worst error": 0.02725,
+   "in design": [
+    45,
+    0.5,
+    0.2
+   ],
+   "lowest coverage": 0.977,
+   "most often no variance (leave-out, model, both)": [
+    0.10233333333333333,
+    0.3504583333333333,
+    0.051833333333333335
+   ]
+  },
+  "pairs 3": {
+   "worst error": 0.018,
+   "in design": [
+    45,
+    0.5,
+    0.2
+   ],
+   "lowest coverage": 0.984,
+   "most often no variance (leave-out, model, both)": [
+    0.09370833333333334,
+    0.23441666666666666,
+    0.039375
+   ]
+  },
+  "pairs 10": {
+   "worst error": 0.009125,
+   "in design": [
+    45,
+    0.5,
+    0.1
+   ],
+   "lowest coverage": 0.992375,
+   "most often no variance (leave-out, model, both)": [
+    0.081,
+    0.03725,
+    0.005791666666666666
+   ]
+  },
+  "table 10 + no habit of one's own": {
+   "worst error": 0.04625,
+   "in design": [
+    29,
+    0.5,
+    0.2
+   ],
+   "lowest coverage": 0.959125,
+   "most often no variance (leave-out, model, both)": [
+    0.08025,
+    0.0019166666666666666,
+    8.333333333333333e-05
+   ]
+  },
+  "teammates 10 + no habit of one's own": {
+   "worst error": 0.045875,
+   "in design": [
+    29,
+    0.5,
+    0.2
+   ],
+   "lowest coverage": 0.960375,
+   "most often no variance (leave-out, model, both)": [
+    0.08025,
+    0.001958333333333333,
+    8.333333333333333e-05
+   ]
+  },
+  "opponents 10 + no habit of one's own": {
+   "worst error": 0.046,
+   "in design": [
+    29,
+    0.5,
+    0.2
+   ],
+   "lowest coverage": 0.959375,
+   "most often no variance (leave-out, model, both)": [
+    0.08025,
+    0.001958333333333333,
+    8.333333333333333e-05
+   ]
+  },
+  "opposite 10 + no habit of one's own": {
+   "worst error": 0.01425,
+   "in design": [
+    45,
+    0.5,
+    0.1
+   ],
+   "lowest coverage": 0.98525,
+   "most often no variance (leave-out, model, both)": [
+    0.11095833333333334,
+    0.57075,
+    0.0825
+   ]
+  },
+  "pairs 3 + table 1": {
+   "worst error": 0.030875,
+   "in design": [
+    45,
+    0.5,
+    0.2
+   ],
+   "lowest coverage": 0.972375,
+   "most often no variance (leave-out, model, both)": [
+    0.08804166666666667,
+    0.16141666666666668,
+    0.019708333333333335
+   ]
+  },
+  "pairs 3 + teammates 2": {
+   "worst error": 0.037625,
+   "in design": [
+    29,
+    0.5,
+    0.2
+   ],
+   "lowest coverage": 0.965875,
+   "most often no variance (leave-out, model, both)": [
+    0.08441666666666667,
+    0.09433333333333334,
+    0.011666666666666667
+   ]
+  },
+  "a shared evening": {
+   "worst error": 0.08775,
+   "in design": [
+    45,
+    0.5,
+    0.2
+   ],
+   "lowest coverage": 0.91225,
+   "most often no variance (leave-out, model, both)": [
+    0.10933333333333334,
+    0.33316666666666667,
+    0.05279166666666667
+   ]
+  }
+ },
+ "confirmed without influence (H1a, H2a, H2c, any, all three)": [
+  0.07350000000000001,
+  0.09813541666666668,
+  0.09321354166666666,
+  0.17264062500000002,
+  0.028604166666666667
+ ],
+ "effect found in 80%, in registered standard errors": [
+  13.966134353540838,
+  25.432216562330723,
+  26.33202417443196
+ ],
+ "people with scores, effective people": {
+  "(29, 0.5, 0.02)": [
+   29.0,
+   23.946784943324793
+  ],
+  "(29, 0.5, 0.05)": [
+   29.0,
+   23.946784943324793
+  ],
+  "(29, 0.5, 0.1)": [
+   29.0,
+   23.946784943324793
+  ],
+  "(29, 0.5, 0.2)": [
+   29.0,
+   23.946784943324793
+  ],
+  "(29, 1.0, 0.02)": [
+   29.0,
+   17.112796576628156
+  ],
+  "(29, 1.0, 0.05)": [
+   29.0,
+   17.112796576628156
+  ],
+  "(29, 1.0, 0.1)": [
+   29.0,
+   17.112796576628156
+  ],
+  "(29, 1.0, 0.2)": [
+   29.0,
+   17.112796576628156
+  ],
+  "(29, 1.5, 0.02)": [
+   28.0,
+   12.974323656642031
+  ],
+  "(29, 1.5, 0.05)": [
+   28.0,
+   12.974323656642031
+  ],
+  "(29, 1.5, 0.1)": [
+   28.0,
+   12.974323656642031
+  ],
+  "(29, 1.5, 0.2)": [
+   28.0,
+   12.974323656642031
+  ],
+  "(45, 0.5, 0.02)": [
+   45.0,
+   35.790031813361615
+  ],
+  "(45, 0.5, 0.05)": [
+   45.0,
+   35.790031813361615
+  ],
+  "(45, 0.5, 0.1)": [
+   45.0,
+   35.790031813361615
+  ],
+  "(45, 0.5, 0.2)": [
+   45.0,
+   35.790031813361615
+  ],
+  "(45, 1.0, 0.02)": [
+   45.0,
+   23.75505894773887
+  ],
+  "(45, 1.0, 0.05)": [
+   45.0,
+   23.75505894773887
+  ],
+  "(45, 1.0, 0.1)": [
+   45.0,
+   23.75505894773887
+  ],
+  "(45, 1.0, 0.2)": [
+   45.0,
+   23.75505894773887
+  ],
+  "(45, 1.5, 0.02)": [
+   42.0,
+   16.367273542215955
+  ],
+  "(45, 1.5, 0.05)": [
+   42.0,
+   16.367273542215955
+  ],
+  "(45, 1.5, 0.1)": [
+   42.0,
+   16.367273542215955
+  ],
+  "(45, 1.5, 0.2)": [
+   42.0,
+   16.367273542215955
+  ]
+ }
+}
