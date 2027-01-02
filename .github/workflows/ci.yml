@@ -52,10 +52,16 @@ jobs:
           SKIP: no-commit-to-branch
 
   # ---------------------------------------------------------------- Python tests
-  python:
-    name: Python tests + coverage + migrations
+  # Every test, in four groups side by side, each with a database of its own
+  # (scripts/ci_groups.py; docs/testing.md §4). The job after this one puts them together.
+  python-group:
+    name: Python tests, group ${{ matrix.group }}
     runs-on: ubuntu-latest
-    timeout-minutes: 60 # room for the tests that count deals, A1's and B2's (docs/testing.md §2), and the simulations'
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false # one group's failure does not hide another's
+      matrix:
+        group: [1, 2, 3, 4]
     services:
       postgres:
         image: postgres:17 # same major version as infra/docker-compose.yml
@@ -74,8 +80,57 @@ jobs:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.3.0 # setup-uv publishes no short major tag (v10)
       - run: uv sync --locked --all-packages
-      - name: Tests with coverage (database tests included)
-        run: uv run pytest --cov --cov-report=term-missing
+      # A group covers only part of the code, so the floors are checked on all of them together.
+      - name: This group's tests with coverage (database tests included)
+        run: |
+          set -euo pipefail
+          uv run python scripts/ci_groups.py ${{ matrix.group }} > group.txt
+          xargs uv run pytest --durations=15 --cov --cov-report= --cov-fail-under=0 < group.txt
+        env:
+          COVERAGE_FILE: .coverage.${{ matrix.group }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: coverage-${{ matrix.group }}
+          path: .coverage.${{ matrix.group }}
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
+  python:
+    name: Python tests + coverage + migrations # a required check: keep its name
+    needs: python-group
+    # Without this it would be skipped when a group fails, and GitHub counts a skipped check as passed.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: fish
+          POSTGRES_PASSWORD: fish_dev
+          POSTGRES_DB: fish
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U fish -d fish"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 15
+    steps:
+      - name: Every group passed
+        run: test "${{ needs.python-group.result }}" = success
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.0 # setup-uv publishes no short major tag (v10)
+      - run: uv sync --locked --all-packages
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: coverage-*
+          merge-multiple: true
+      - name: Coverage of all groups together
+        run: |
+          uv run coverage combine
+          uv run coverage report
       - name: fish-rules coverage must be 100%
         run: uv run coverage report --include="*/fish_rules/*" --fail-under=100
       - name: fish-env coverage must be 100%
