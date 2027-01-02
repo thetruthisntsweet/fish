@@ -38,6 +38,7 @@ TIMES: Final = {
     "packages/fish-research/tests/test_evening_condition.py": 31,
     "packages/fish-research/tests/test_evening_interval.py": 21,
     "packages/fish-research/tests/test_evenings.py": 19,
+    "packages/fish-research/tests/test_habits.py": 54,
     "packages/fish-research/tests/test_influence.py": 16,
     "packages/fish-research/tests/test_l1score.py": 26,
     "packages/fish-research/tests/test_leakage.py": 48,

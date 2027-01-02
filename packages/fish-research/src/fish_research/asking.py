@@ -335,11 +335,16 @@ class Seen:
     reach: Floats | None
     """(asks, sets): how many cards of each set may be asked for, in sixths. Only the model that
     sees the hand has it, to lean towards an opponent for what the whole hand can ask of them."""
+    of_pair: Floats | None = None
+    """(asks, opponents, sets, features): more of each opponent and set, alike for its six cards."""
     mean: Floats = field(init=False)
-    """Of ``chance`` over the six cards: (asks, opponents, sets, features)."""
+    """Of ``chance`` over the six cards, then ``of_pair``: (asks, opponents, sets, features)."""
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, "mean", self.chance.mean(axis=3))
+        mean = self.chance.mean(axis=3)
+        if self.of_pair is not None:
+            mean = np.concatenate([mean, self.of_pair], axis=3)
+        object.__setattr__(self, "mean", mean)
 
     @classmethod
     def of(cls, at: Positions, *, hand: bool) -> Seen:
@@ -376,9 +381,9 @@ class Tree:
 
     def __init__(self, seen: Seen, first: Literal["opponent", "set"], *, merged: bool) -> None:
         self.seen, self.first, self.merged = seen, first, merged
-        sets, chances = seen.of_set.shape[2], seen.chance.shape[4]
+        sets, chances = seen.of_set.shape[2], seen.mean.shape[3]
         pairs = OPPONENTS * SETS
-        begin = OPPONENTS + len(OPPONENT) if first == "opponent" else SETS + sets
+        begin = OPPONENTS + seen.opponent.shape[2] if first == "opponent" else SETS + sets
         sizes = {
             "pair": pairs, "set": sets, "card": seen.card.shape[3], "chance": chances,
             "reach": 0 if seen.reach is None else pairs,
@@ -413,8 +418,10 @@ class Tree:
             w[at["pair"]].reshape(1, OPPONENTS, SETS, 1)
             + by_set[:, None, :, None]
             + (s.card @ w[at["card"]])[:, None]
-            + s.chance @ w[at["chance"]]
+            + s.chance @ w[at["chance"]][: s.chance.shape[4]]
         )
+        if s.of_pair is not None:
+            asks = asks + (s.of_pair @ w[at["chance"]][s.chance.shape[4] :])[..., None]
         if s.reach is not None:
             lean = s.reach @ w[at["reach"]].reshape(OPPONENTS, SETS).T
             asks = asks + lean[:, :, None, None]
@@ -496,7 +503,10 @@ class Tree:
         out[at["pair"]] = in_pair.sum(axis=0).ravel()
         out[at["set"]] = np.tensordot(in_pair.sum(axis=1), s.of_set, 2)
         out[at["card"]] = np.tensordot(by_ask.sum(axis=1), s.card, 3)
-        out[at["chance"]] = np.tensordot(by_ask, s.chance, 4)
+        by_chance = [np.tensordot(by_ask, s.chance, 4)]
+        if s.of_pair is not None:
+            by_chance.append(np.tensordot(in_pair, s.of_pair, 3))
+        out[at["chance"]] = np.concatenate(by_chance)
         if s.reach is not None:
             out[at["reach"]] = (in_pair.sum(axis=2).T @ s.reach).ravel()
         out[at["pair2"]] = by_pair.sum(axis=0).ravel()

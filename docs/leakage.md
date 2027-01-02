@@ -312,6 +312,43 @@ features; one sees the hand's too.
 - **Asks only.** When a player calls, every assignment is legal whatever their hand, so a random player
   who places only their own cards correctly would show a large gain.
 
+**Whole asks, and who is asked first.** The table above is about the card alone. An outside review of
+the models found that this hides a fault. Somebody can pick an opponent and then a card, with
+favourite sets that depend on the opponent. Their hand decides only what is legal. But the chance of
+each of their asks depends on what else was legal against that opponent, and a model that can choose
+a set first, or all asks at once, cannot follow that. `scripts/ask_gain.py` tries 36 players of whole
+asks, opponent and card, at the decisions of six-B1 games: 28 who are hand-blind and 8 who are not.
+Models are fitted on 200 games (25,659 asks) and compared on 150 others ([ask-gain.json](ask-gain.json)).
+*Narrow* is the model above. *Wide* mixes two trees, one that picks the opponent first and one that
+picks the set first, each of which can merge its levels. Choice gain in bits per ask, with 95%
+intervals over games:
+
+| Asker | Uses the hand beyond legality | Narrow | Wide |
+|---|---|---|---|
+| opponent first, favourite sets 3 times as likely | no | **0.020** (0.017 to 0.023) | −0.0002 (−0.0006 to 0.0001) |
+| opponent, set, card, 3 times | no | **0.022** (0.019 to 0.026) | −0.0002 (−0.0006 to 0.0002) |
+| opponent first, 10 times | no | **0.085** (0.079 to 0.093) | −0.0001 (−0.0003 to 0.0000) |
+| opponent, set, card, 10 times | no | **0.078** (0.071 to 0.085) | 0.0009 (0.0000 to 0.0019) |
+| opponent first or set first, 10 times | no | **0.027** (0.024 to 0.031) | 0.0019 (0.0007 to 0.0031) |
+| opponent first or all at once, 10 times | no | **0.026** (0.023 to 0.029) | −0.0001 (−0.0005 to 0.0004) |
+| the other 22 hand-blind players, worst | no | 0.0027 (0.0011 to 0.0043) | 0.0026 (0.0011 to 0.0042) |
+| the ask likeliest to succeed (B1) | yes | 0.487 (0.466 to 0.508) | 0.405 (0.388 to 0.422) |
+| the sets they hold most of | yes | 0.021 (0.017 to 0.024) | 0.020 (0.016 to 0.024) |
+| the likeliest ask one time in 10, else even | yes | 0.0032 (0.0018 to 0.0046) | 0.0068 (0.0051 to 0.0085) |
+| the fullest sets half the time, else even | yes | 0.0022 (0.0005 to 0.0040) | 0.0018 (0.0000 to 0.0036) |
+| the fullest sets one time in 4, else even | yes | −0.0004 (−0.0012 to 0.0003) | −0.0001 (−0.0011 to 0.0009) |
+
+- **Six hand-blind players fail D160's limit of 0.01 with the narrow model, and none with the wide
+  one.** The same six fail with 90 games to fit on. The highest upper end of a one-sided 95% interval
+  is 0.004 with the wide model.
+- **That holds for any model that sees the hand.** Since the players are known, the gain of a perfect
+  one can be worked out. Against the wide hand-blind model it is at most 0.0045 for any of the 28, and
+  0.147 against the narrow one.
+- **Use of the hand still shows,** if it is plain. Who plays the likeliest ask loses a sixth of the
+  gain, because more of it can be foreseen in public. Who favours full sets loses almost none.
+- **Slight use of the hand is hard to see with either.** Nobody who uses it only half the time or less
+  reaches 0.01.
+
 **What it does not show.** A gain is not evidence that anyone meant to reveal anything, nor of how
 much was revealed. No gain is not evidence of a hand-blind player.
 
