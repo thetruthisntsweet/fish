@@ -317,7 +317,8 @@ if its bounds are not Python's ([languages/julia](../languages/julia/README.md))
 **Who and what is counted.** `test_partition.py`, `test_splits.py` and `test_manifest.py` check the
 game sets, the locked test sets and the record of which games a model used ([corpus.md](corpus.md)
 §6). `test_left_out.py` checks that each stored game is counted once, at the step where it leaves,
-and agrees with the export; `test_selection.py` checks how far selection can move a result, and
+and agrees with the export; `test_evenings_file.py` checks the private file of which games share an
+evening (D192); `test_selection.py` checks how far selection can move a result, and
 that random play is measured on the cards RQ1 scores ([selection.md](selection.md)).
 
 **The confirmatory procedure.** `test_confirmatory_*.py` check the tests, intervals and Holm's
@@ -355,7 +356,7 @@ that run them small.
 | Nightly: *Soak* | 100,000 B0 games with every R.9 check |
 | Nightly: *Soak, Layer 1* | Layer 1 at every event of 3,000 B0 games, checked against the truth and by replaying other deals |
 | Nightly: *Evaluation and soak, B1* | B1 at four memory settings against B0, against full-memory B1 and against itself, 200 seeds each; every R.9 check, and every call B1 proved right ([agents.md](agents.md)) |
-| Nightly: *Statistical smoke tests* | `pytest -m statistical`: 3,000 B0 games, the first caller's seat and the winning team uniform by chi-square ([symmetry.md](symmetry.md)); 20,000 deals and 12,000 B0 games against the rules-only numbers ([baselines.md](baselines.md)) |
+| Nightly: *Statistical smoke tests* | `pytest -m statistical`: 3,000 B0 games, the first caller's seat and the winning team uniform by chi-square ([symmetry.md](symmetry.md)); 20,000 deals and 12,000 B0 games against the rules-only numbers ([baselines.md](baselines.md)); the evening's share found in simulated groups with a great many evenings ([shared-tables.md](shared-tables.md) §7) |
 
 ## 5. When a test fails
 

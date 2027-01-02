@@ -127,6 +127,26 @@ and a game still being played goes on and counts, since it started on the 14th. 
 through the website closes at the same moment (Consent Screen §2.7). Then the corpus is given
 its last integrity check and frozen (T4.5, by 28 February).
 
+**Before the freeze, from Wednesday 17 February: count the evenings** (D191, [shared-tables.md](../shared-tables.md) §7).
+By then every withdrawal has been dealt with (corpus.md §6), so nothing leaves the corpus any more. Deploy main first, as
+below. In `fish-production`'s Shell:
+
+```bash
+python -m fish_server.evenings --counts
+```
+
+It prints one line, the games on each evening for the held-out group and for the others. It has no seed, date or score,
+and it is not private. Put the line into `docs/evening-counts.json` and merge it. Then, on the laptop:
+
+```bash
+caffeinate -dims uv run python scripts/evenings_tolerated.py --counts docs/evening-counts.json --out ~/FishSS1x
+caffeinate -dims uv run python scripts/evenings_interval.py --counts docs/evening-counts.json --out ~/FishSS1x
+caffeinate -dims uv run python scripts/evenings_whole.py --counts docs/evening-counts.json --out ~/FishSS1x
+```
+
+In that order: the last one reads the results of the other two. Each takes some hours. Take the frozen export only once D191's two batches are done as well. Nobody measures the evening's
+share in people's games before that.
+
 **With the frozen export** (MMA9, [selection.md](../selection.md)). `fish_server.left_out` is
 newer than the version the site opened with, so first deploy main by [launch.md](launch.md) §4,
 after the last game has ended. Then, in `fish-production`'s Shell, straight after the frozen
@@ -139,6 +159,23 @@ python -m fish_server.left_out --json /tmp/left-out.json
 Its "in the corpus" total must equal the export's `exported:`. On the laptop, on the frozen
 export: `uv run python scripts/participation.py FROZEN.jsonl.gz --json docs/participation.json`.
 Keep both files' counts for the paper and the data sheet.
+
+**Which games share an evening** (D191, D192), in the same Shell, straight after:
+
+```bash
+python -m fish_server.evenings --out /tmp/evenings.csv
+```
+
+Its `games:` must equal the export's `exported:`. Run `--counts` once more too: its line must be the one in
+`docs/evening-counts.json`, letter for letter. If it is not, stop: the simulations were for other evenings. Copy the file to the laptop and check it there:
+
+```bash
+scp -s -i ~/.ssh/render SRV@ssh.virginia.render.com:/tmp/evenings.csv ~/FishBackups/
+shasum -a 256 ~/FishBackups/evenings.csv
+```
+
+The hash must be the one it printed. Then `rm /tmp/evenings.csv` in the Shell. **This file is private.** With the
+released corpus it says which games share an evening, so it never goes into the repository or the release.
 
 Then the counts a second time, in SQL (LG18, [corpus-sql.md](../corpus-sql.md)):
 `uv run --with duckdb==2.0.1 python scripts/corpus_sql.py compare FROZEN.jsonl.gz`, and `count` in place of

@@ -130,7 +130,7 @@ treat withdrawals that came in after the copy was made.
 ## 4. Deleting it, by 30 June 2027
 
 ```bash
-rm ~/FishBackups/*.jsonl.gz && rmdir ~/FishBackups
+rm ~/FishBackups/*.jsonl.gz ~/FishBackups/evenings.csv && rmdir ~/FishBackups
 rm ~/.ssh/render ~/.ssh/render.pub
 ```
 

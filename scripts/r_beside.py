@@ -78,7 +78,9 @@ def example(folder: Path) -> None:
     }
     known = from_ss1(corpus.test_set("in_population"), "rq1", fallback=fallback)
     checks = H2aChecks({"never looks": 0.002}, {"looks": 0.05}, True)
-    report = analyse(obs, {"H1a": known}, seed=1, h2a_checks=checks, seating=None, se150=0.004)
+    report = analyse(
+        obs, {"H1a": known}, seed=1, h2a_checks=checks, seating=None, evenings=None, se150=0.004
+    )
     save(folder, obs, report, 0.004)
 
 

@@ -38,7 +38,8 @@ jobs:
   # The statistical smoke tests, which the default run leaves out (pyproject.toml): A1's
   # chi-square check that 3,000 B0 games treat every seat and team alike (docs/symmetry.md),
   # and C3's checks of the deal and B0's asks against what the rules alone predict
-  # (docs/baselines.md).
+  # (docs/baselines.md). And what the evening measurement finds on a great many evenings
+  # (docs/shared-tables.md).
   statistical:
     name: Statistical smoke tests (A1 seat symmetry, C3 deal and asks)
     runs-on: ubuntu-latest

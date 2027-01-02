@@ -50,7 +50,9 @@ def test_it_is_the_test_that_was_validated(groups: list[TestSet]) -> None:
         want = ag.replicate(DESIGN, root("tables-try"), k, ag.CASES[:1]).values[0]
         p, (upper, lower) = ag.p_values(want), ag.tails(want)
         seating = Seating(rosters(test))
-        report = analyse(family(test), seed=1, h2a_checks=None, seating=seating, resamples=50)
+        report = analyse(
+            family(test), seed=1, h2a_checks=None, seating=seating, evenings=None, resamples=50
+        )
         for m, h in enumerate(FAMILY):
             got = report.decisions[h].result
             assert got.p == pytest.approx(p[m], rel=1e-7)
@@ -65,7 +67,9 @@ def test_it_is_the_test_that_was_validated(groups: list[TestSet]) -> None:
             for level, found in ((0.95, got.interval95), (0.90, got.interval90)):
                 reach = max(stats.t.ppf((1 + level) / 2, df) * se for se, df in there)
                 assert found == pytest.approx((got.estimate - reach, got.estimate + reach))
-        alone = analyse(family(test), seed=1, h2a_checks=None, seating=None, resamples=50)
+        alone = analyse(
+            family(test), seed=1, h2a_checks=None, seating=None, evenings=None, resamples=50
+        )
         assert alone.repairs == {}
         assert alone.decisions["H1a"].result == alone.two_way["H1a"] == report.two_way["H1a"]
 
@@ -195,7 +199,7 @@ def strong(test: TestSet) -> dict[Hypothesis, Observations]:
 def test_it_confirms_an_effect_beyond_doubt(groups: list[TestSet], monkeypatch) -> None:
     monkeypatch.setattr(procedure, "PEOPLE", 20)  # one of this group never got a score
     obs, seating = strong(groups[0]), Seating(rosters(groups[0]))
-    report = analyse(obs, seed=1, h2a_checks=None, seating=seating, resamples=50)
+    report = analyse(obs, seed=1, h2a_checks=None, seating=seating, evenings=None, resamples=50)
     assert [d.verdict for d in report.decisions.values()] == ["supported"] * 3
     assert all(d.outside is None for d in report.decisions.values())
 
@@ -205,7 +209,9 @@ def test_too_few_people_confirm_nothing(groups: list[TestSet], monkeypatch) -> N
     people = len(set(groups[0].obs_player.tolist()))
     for least, verdict in ((people, "supported"), (people + 1, "not confirmed")):
         monkeypatch.setattr(procedure, "PEOPLE", least)
-        report = analyse(obs, seed=1, h2a_checks=None, seating=seating, se150=1e9, resamples=50)
+        report = analyse(
+            obs, seed=1, h2a_checks=None, seating=seating, evenings=None, se150=1e9, resamples=50
+        )
         assert {d.verdict for d in report.decisions.values()} == {verdict}
         assert report.cohort_equivalence is not None
         assert report.cohort_equivalence.shown == (verdict == "supported")
@@ -213,7 +219,7 @@ def test_too_few_people_confirm_nothing(groups: list[TestSet], monkeypatch) -> N
     assert all(d.result.p < 0.05 for d in report.decisions.values())  # still reported
     assert "not confirmed" in report.cohort_equivalence.reason
     failed = H2aChecks({"random": 0.02}, {"fuller sets": 0.06}, size_holds=True)
-    checked = analyse(obs, seed=1, h2a_checks=failed, seating=seating, resamples=50)
+    checked = analyse(obs, seed=1, h2a_checks=failed, seating=seating, evenings=None, resamples=50)
     assert checked.decisions["H2a"].verdict == "not interpretable"
 
 
@@ -237,7 +243,7 @@ def test_without_either_standard_error_nothing_is_confirmed(
     monkeypatch.setattr(shared.Layout, "repairs", lambda self, t, ways: dict.fromkeys(ways))
     obs = strong(groups[0])
     report = analyse(obs, seed=1, h2a_checks=None, seating=Seating(rosters(groups[0])),
-                     se150=1e9, resamples=50)  # fmt: skip
+                     evenings=None, se150=1e9, resamples=50)  # fmt: skip
     for decision in report.decisions.values():
         assert (decision.verdict, decision.holm, decision.result.p) == ("not confirmed", 1.0, 1.0)
         assert decision.outside == "neither standard error can be had"
@@ -255,5 +261,7 @@ def test_a_test_that_cannot_be_done_stays_so(groups: list[TestSet]) -> None:
     obs["H2c"] = Observations.of([1.0, 2.0], [1.0, 1.0], ["one", "one"], [0, 1])  # one game
     seats = rosters(groups[0])
     seats["one"] = [0, 1, 2, 3, 4, 5]
-    report = analyse(obs, seed=1, h2a_checks=None, seating=Seating(seats), resamples=50)
+    report = analyse(
+        obs, seed=1, h2a_checks=None, seating=Seating(seats), evenings=None, resamples=50
+    )
     assert report.decisions["H2c"].verdict == "not testable"

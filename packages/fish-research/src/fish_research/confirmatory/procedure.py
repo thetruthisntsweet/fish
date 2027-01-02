@@ -1,5 +1,5 @@
 """The whole confirmatory procedure in one call (Research Questions §5.4, §6; D141 to D143,
-D148, D150, D151, D160, D183, D189, D190).
+D148, D150, D151, D160, D183, D189 to D191).
 
 ``analyse`` takes each hypothesis's observations in the held-out cohort (H1a: RQ1's gain, H2a:
 the choice gain on asks, D160, H2c: the per-action differences between human and B2 leakage)
@@ -16,6 +16,9 @@ and, optionally, the same metrics in the in-population test set, and returns a `
   estimate and the degenerate cases, and is reported beside. Nothing is concluded with fewer
   people than it was shown to work with (``Seating``). It needs to know who sat in each game, so
   ``seating`` has no default: only simulations of the procedure as it was before pass None;
+- since D191, nothing is concluded either unless the training games show that evenings matter
+  little (``evenings``). ``evenings`` has no default: only simulations and checks of D190's tests
+  by themselves pass None;
 - the in-population game-level bootstraps, supporting analyses outside the family;
 - RQ1's equivalence in each test set (``equivalence``): the cohort's only if SE150 is given,
   since its margin must be recorded before any test set is opened.
@@ -42,6 +45,7 @@ from fish_research.confirmatory.equivalence import (
     cohort_margin,
     in_population,
 )
+from fish_research.confirmatory.evenings import Evenings
 from fish_research.confirmatory.family import (
     FAMILY,
     SIDES,
@@ -100,6 +104,8 @@ class Report:
     """The two-way tests, which do not allow for players who affect each other."""
     repairs: dict[Hypothesis, Agreed]
     """What the decisions rest on since D190; empty if who sat where was not given."""
+    evenings: Evenings | None
+    """The evening check (D191), to be reported whether or not it was met."""
     seed: int
     resamples: int
     decisions: dict[Hypothesis, Decision]
@@ -124,14 +130,21 @@ def analyse(
     seed: int,
     h2a_checks: H2aChecks | None,
     seating: Seating | None,
+    evenings: Evenings | None,
     se150: float | None = None,
     resamples: int = RESAMPLES,
 ) -> Report:
     """Run the confirmatory procedure. ``cohort_obs`` must hold H1a, H2a and H2c. H2a's checks
     (D160) have no default: only a simulation, which has no models to check, passes None. Nor has
-    ``seating`` (D190): None runs the two-way test alone, as the procedure was before."""
+    ``seating`` (D190): None runs the two-way test alone, as the procedure was before. Nor has
+    ``evenings`` (D191): None runs D190's tests without the evening check."""
     if set(cohort_obs) != set(FAMILY):
         raise ValueError(f"the cohort needs observations for {FAMILY}, got {sorted(cohort_obs)}")
+    if evenings is not None:
+        if seating is None:
+            raise ValueError("the evening check goes with D190's tests, which need the seating")
+        if evenings.games & {name for one in cohort_obs.values() for name in one.game_ids}:
+            raise ValueError("the evening check was measured on games that are tested")
     two_way: dict[Hypothesis, Result] = {h: two_way_test(cohort_obs[h], h) for h in FAMILY}
     results = two_way
     repairs: dict[Hypothesis, Agreed] = {}
@@ -141,7 +154,7 @@ def analyse(
         for h in FAMILY:
             results[h], repairs[h] = agreed_test(cohort_obs[h], seating.rosters, h, two_way[h])
         outside = {h: "neither standard error can be had" for h in FAMILY if not repairs[h].repairs}
-        why = seating.outside(cohort_obs)
+        why = seating.outside(cohort_obs) or (evenings.refusal() if evenings else None)
         if why is not None:
             outside = dict.fromkeys(FAMILY, why)
     companions: dict[Hypothesis, Bootstrap] = {
@@ -164,7 +177,7 @@ def analyse(
         else None
     )
     in_pop_eq = in_population(supporting["H1a"]) if "H1a" in supporting else None
-    return Report(REFERENCE, VARIANCE, DOF, two_way, repairs, seed, resamples, decisions,
+    return Report(REFERENCE, VARIANCE, DOF, two_way, repairs, evenings, seed, resamples, decisions,
                   h2a_checks, supporting, cohort_eq, in_pop_eq)  # fmt: skip
 
 

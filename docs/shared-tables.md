@@ -276,15 +276,32 @@ test, as they were, and wrong for two combined. Here each tail is worked out by 
 ### Do evenings matter?
 
 The stress setting above is the reason for one more condition (D191), approved by Dr. Hany on 1 January 2027, before any
-of it was counted, measured or simulated. The code is not written yet.
+of it was counted, measured or simulated. The code for measuring the evening's share is `confirmatory/evenings.py`. The
+simulated evenings are `ss1x/nights.py`, and finding the tolerated size is `ss1x/tolerated.py`, and the two
+batches are `ss1x/evening_interval.py` and `ss1x/whole.py`. The condition is `Evenings` in `confirmatory/evenings.py`, and
+`procedure.analyse` cannot be called without saying what it is given for it.
 
 **An evening** is the day on which a game started, Eastern time, and a day runs from 6 am to 6 am. Games outside the
-scheduled nights count by the same rule.
+scheduled nights count by the same rule. The released corpus does not say which games share an evening. A private file
+does (`fish_server.evenings`, D192), so this check cannot be run again from the released corpus.
 
 **The scale** is the evening's share of the variance of one score, for a score of average denominator: the evening's part
 divided by the sum of the player's habit, the evening, the game and the noise. One piece of code estimates it, by
 restricted likelihood, in the real games and in the simulator. It is worked out for three scores: RQ1's information gain,
 RQ2's choice gain and H2c's difference.
+
+**The simulated evenings.** Each group plays on evenings with a given number of games on each. A person comes to half of
+them on average, and a table is filled from those who came, in proportion to how much they play. Coming can go with
+playing much. Partners can tend to come together. An evening moves every score of its games by one effect times the
+score's size, as a game's own effect does, and that includes the part of a game's gain that no player carries. D189's
+stress setting left that part out and had no attendance. An effect can also be one of the positions, which moves people's
+leakage and B2's alike: it counts for H2a and cancels in H2c. That is how an effect can be tolerable for some scores and
+too large for others. That half come is a judgement, written down before any evening was counted.
+
+**The fit.** Denominators are in units of their average size, and the noise of a score goes with its denominator. With h, e
+and g the variances of habits, evenings and games against a noise of 1, the share is e / (h + e + g + 1). At each share the
+best h and g are found. The upper end of the interval is the largest share whose best fit is within half of chi-squared's
+95% point of the best of all. If nothing can be ruled out, as with one evening only, it is 1.
 
 **The tolerated size**
 
@@ -296,6 +313,18 @@ RQ2's choice gain and H2c's difference.
 4. The tolerated size is the largest for which it and every smaller size tried pass. Three sizes evenly spaced between the
    last pass and the first failure are then tried, once, by the same rule.
 
+   This is done in D189's 24 designs, with 8,000 groups in each.
+
+**As a share.** A size s is the share s·o / (1 + s·o) of a score's variance. The odds o are what the measurement finds at
+size 1 in simulated groups with 250 evenings. They depend a little on how strong habits are, which is not known, so the
+tolerated share is the smallest over the designs' habits and shapes. A true share below it then means a size below the
+tolerated one, whatever the habits.
+
+**The order of the steps.** The evenings are counted on the server from 17 February, when no more games can leave the corpus
+(`fish_server.evenings --counts`: numbers of games, without seeds or dates). Then come the tolerated size and the two
+batches, and only then the frozen export and the private file. The counts are made again with the frozen export and have
+to be the same.
+
 **The condition.** For each of the three scores, the upper end of the 95% interval of the evening's share, from the training
 games, is at most half the tolerated share. If any score does not meet it, or cannot be worked out, p = 1 for H1a, H2a and
 H2c, no equivalence is claimed, and each result is reported as not confirmed with its estimate and interval.
@@ -306,6 +335,18 @@ H2c, no equivalence is claimed, and each result is reported as not confirmed wit
 | --- | --- | --- |
 | The interval | how often its upper end falls below the true share, with even and uneven evenings and attendance, effects at 0, close to 0 and larger, and the real number of evenings | at most 3.5% for each score, pooled over the settings; the worst setting is reported. If not, the level becomes the first of 97.5%, 99% and 99.5% that meets it. If none does, the condition counts as not met |
 | The whole procedure | false claims at the end, from the training games to Holm's correction: effects from 0 to above the tolerated size, the held-out group's share equal to the training group's and twice it, effects tolerable for some scores only, and the shared Sundays with one effect for both groups and with two | at most 0.0588 in every setting, for each hypothesis, for any of the three, and for false equivalence |
+
+**The first batch** has 48 settings: the designs' habits and shapes (12), the evenings as they were or the same games spread
+evenly, and coming that goes with playing much or does not. Each has effects of 0, 0.05, 0.25 and 1, and 200 groups of 225
+people. Settings without an effect are left out of the pooled rate. No upper end is below a share of 0, so they could only
+make the interval look better than it is.
+
+**The second batch** has the eight corners of D189's designs (29 or 45 people, the flattest or steepest participation, the
+weakest or strongest habits) and 8,000 simulated studies in each. The evening's share in the held-out group is 0, 0.5, 1,
+1.5, 2 or 3 times the tolerated share for all scores, or 1 for some and 3 for others: the gain too large, both of RQ2's
+scores, or leakage alone. In the training group it is the same or half. That is 33 cases, and six more are reported, with a
+held-out share three and four times the training group's. A study is measured only if something would be wrongly claimed in
+it, which changes no error rate. The first 100 in each design are measured in every case, for the power.
 
 If the first batch changes the level, the procedure is fixed with the new one before the second is run. If the second
 fails, no formal confirmatory claim is made for any of the three, and no other test, margin or mark is tried. The evening's share in people's training games is estimated after the
@@ -350,6 +391,9 @@ every figure is the same.
 ```bash
 caffeinate -dims uv run python scripts/influence_measured.py --out ~/FishSS1x      # measuring the influence
 caffeinate -dims uv run python scripts/shared_tables_agreed.py --out ~/FishSS1x    # if both repairs agree
+caffeinate -dims uv run python scripts/evenings_tolerated.py --counts docs/evening-counts.json --out ~/FishSS1x
+caffeinate -dims uv run python scripts/evenings_interval.py --counts docs/evening-counts.json --out ~/FishSS1x
+caffeinate -dims uv run python scripts/evenings_whole.py --counts docs/evening-counts.json --out ~/FishSS1x
 ```
 
 Section 2 takes about two hours on an M5. [shared-tables.json](shared-tables.json) has every setting's figures, rounded
