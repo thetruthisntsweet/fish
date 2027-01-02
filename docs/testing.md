@@ -356,7 +356,7 @@ that run them small.
 | Nightly: *Soak* | 100,000 B0 games with every R.9 check |
 | Nightly: *Soak, Layer 1* | Layer 1 at every event of 3,000 B0 games, checked against the truth and by replaying other deals |
 | Nightly: *Evaluation and soak, B1* | B1 at four memory settings against B0, against full-memory B1 and against itself, 200 seeds each; every R.9 check, and every call B1 proved right ([agents.md](agents.md)) |
-| Nightly: *Statistical smoke tests* | `pytest -m statistical`: 3,000 B0 games, the first caller's seat and the winning team uniform by chi-square ([symmetry.md](symmetry.md)); 20,000 deals and 12,000 B0 games against the rules-only numbers ([baselines.md](baselines.md)) |
+| Nightly: *Statistical smoke tests* | `pytest -m statistical`: 3,000 B0 games, the first caller's seat and the winning team uniform by chi-square ([symmetry.md](symmetry.md)); 20,000 deals and 12,000 B0 games against the rules-only numbers ([baselines.md](baselines.md)); the evening's share found in simulated groups with a great many evenings ([shared-tables.md](shared-tables.md) §7) |
 
 ## 5. When a test fails
 

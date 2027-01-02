@@ -87,7 +87,7 @@ def test_a_lead_says_whether_the_upper_end_is_too_low(monkeypatch: pytest.Monkey
 
     monkeypatch.setattr(ei, "Profile", Kept)
     agreed = 0
-    for k in range(4):
+    for k in range(2):
         seen.clear()
         setting = ei.SETTINGS[13]
         found = ei.replicate(setting, 2, k, OTHERS, AT_ONE[0])

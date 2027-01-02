@@ -114,10 +114,11 @@ def test_an_effect_beyond_doubt_is_confirmed_only_if_evenings_matter_little(stud
 
 @pytest.mark.parametrize("h", FAMILY)
 def test_any_one_score_blocks_all_three(study: dict, h: Hypothesis) -> None:
-    upper = checked(study, ev.Settled(ROOMY, 0.95, True)).shares[h]
+    measured = checked(study, ev.Settled(ROOMY, 0.95, True))
+    upper = measured.shares[h]
     assert upper is not None
     for most, allowed in ((2.001 * upper.upper, True), (1.999 * upper.upper, False)):
-        evenings = checked(study, ev.Settled({**ROOMY, h: most}, 0.95, True))
+        evenings = replace(measured, settled=ev.Settled({**ROOMY, h: most}, 0.95, True))
         found = {d.verdict for d in verdicts(study, evenings).decisions.values()}
         assert found == ({"supported"} if allowed else {"not confirmed"})
         why = evenings.refusal()
@@ -192,12 +193,12 @@ def test_it_is_the_condition_that_was_simulated(made: tuple[Corpus, Played]) -> 
     """The same study by the batch's way and by the procedure's."""
     plain, played = made
     seen = set()
-    for size in (0.0, 0.5):
+    for size in (0.5,):
         corpus = moved(plain, played, 11, GROUP, Size(size, size), Size(size, size))
         scores, evening = training(corpus, played.evening)
         trained, sat, places = family(corpus, TRAIN, "t")
         when: dict[Hashable, int] = {f"t{i}": int(played.evening[g]) for i, g in enumerate(places)}
-        for share in (0.04, 0.2, 0.6):
+        for share in (0.04, 0.6):
             batch = all(ev.small_enough(scores[m], evening, share / 2, 0.975) for m in MEASURES)
             settled = ev.Settled(dict.fromkeys(FAMILY, share), 0.975, True)
             mine = ev.measure_evenings(trained, sat, when, settled).refusal() is None

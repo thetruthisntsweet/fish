@@ -96,12 +96,24 @@ def test_the_cases_are_those_approved() -> None:
     assert len({root(n) for n in names}) == len(names)
 
 
+@pytest.mark.statistical
 def test_the_odds_of_leakage_are_what_the_setting_makes_them() -> None:
     """At an average size: the game's share is 0.2, and habits have rho of all but the evening."""
     cell = to.CELLS.index((1.0, 0.05))
     found = np.mean([to.odds_group(cell, k) for k in range(4)], axis=0)
     assert found[1] == pytest.approx(0.2 * 0.95, rel=0.25)
     assert 0 < found[0] < found[1]  # the gain has less of it
+
+
+def test_the_odds_come_from_training_games_on_many_evenings(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Few evenings here, so that it is quick. The nightly test has the figures."""
+    monkeypatch.setattr(to, "ODDS_CALENDAR", Calendar((20,), (5,) * 30, 0))
+    found = to.odds_group(0, 0)
+    assert found.shape == (3,)
+    assert ((found >= 0) & (found < 2)).all()
+    assert found.max() > 0
 
 
 def test_a_size_as_a_share() -> None:

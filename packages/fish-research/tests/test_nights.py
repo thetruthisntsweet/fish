@@ -211,6 +211,7 @@ def test_it_goes_with_players_who_influence_each_other() -> None:
         assert np.allclose(getattr(both, name), apart), name
 
 
+@pytest.mark.statistical
 def test_the_measurement_finds_the_evening_of_leakage() -> None:
     """Many evenings: the share is near what the setting makes it at an average size."""
     calendar = ni.Calendar((20,), (5,) * 200, 0)

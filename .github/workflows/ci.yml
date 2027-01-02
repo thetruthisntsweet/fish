@@ -55,7 +55,7 @@ jobs:
   python:
     name: Python tests + coverage + migrations
     runs-on: ubuntu-latest
-    timeout-minutes: 40 # room for the tests that count deals, A1's and B2's (docs/testing.md §2)
+    timeout-minutes: 60 # room for the tests that count deals, A1's and B2's (docs/testing.md §2), and the simulations'
     services:
       postgres:
         image: postgres:17 # same major version as infra/docker-compose.yml
