@@ -220,10 +220,24 @@ Holm. The estimates and intervals are still reported. It does not mean that ther
 **What is assumed.** Nothing moves many games at once other than the people in them. An effect shared by all games of one
 evening does, and the test does not allow for it ([shared-tables.md](shared-tables.md) §7).
 
-**So there is one more condition** (D191). Nothing is confirmed, and no equivalence is claimed in the cohort, unless the
-training games show that the evening's share of a score's variance is safely small for RQ1's gain, RQ2's choice gain and
-H2c's difference, all three. [shared-tables.md](shared-tables.md) §7, "Do evenings matter?", has the rule. It is not in the
-code yet, and has to be before T6.6.
+**So there is one more condition** (D191). In the training games, the evening's share of a score's variance is estimated
+for RQ1's gain, RQ2's choice gain and H2c's difference. Scores have a part each for the player's habit, the evening, the
+game and noise, with variances h, e, g and 1 for a score of average size:
+
+> Ω = h·AA′ + e·(d·d′ within an evening) + g·(d·d′ within a game) + diag|d|,  share = e / (h + e + g + 1)
+
+with d in units of the mean of |d|. At each share the restricted likelihood is at its highest over h, g and the size of the
+noise. The upper end U is the largest share at which it is within χ²₁(level) / 2 of its highest over all shares, and 1 if
+that is so at every share. The level is 95%, or the stricter one that the simulations settle. With T the share that the
+tests stand for that score (leakage's for the choice gain):
+
+- if **U ≤ T / 2 for all three**, the verdicts are as above;
+- if not, or if one of them cannot be worked out, every verdict is "not confirmed", with p = 1 in Holm, and no equivalence is
+  claimed in the cohort. So it is if the tests stand no evening effect, if no level was right often enough, or if the whole
+  procedure did not keep its errors in simulation.
+
+T, the level and how they are simulated are in [shared-tables.md](shared-tables.md) §7, "Do evenings matter?". The estimates
+and intervals are reported in every case. The code is `evenings.py`.
 
 **A second program.** R has not checked this section yet. `test_confirmatory_agreed.py` works it out again with whole
 matrices, from this page. T6.6 needs the R version, as the tests before it had.

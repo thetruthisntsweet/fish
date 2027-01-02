@@ -42,6 +42,7 @@ from typing import Final
 import numpy as np
 
 from fish_research.ss1.model import (
+    Bools,
     Floats,
     Ints,
     Players,
@@ -224,17 +225,30 @@ def _split_sizes(settings: Settings) -> tuple[int, int, int]:
     return train, validation, settings.other_games - train - validation
 
 
+def draw_pools(settings: Settings, rng: np.random.Generator) -> tuple[Bools, Floats]:
+    """Who is in the held-out cohort, and each player's standardised log activity, from a new
+    ``PARTICIPATION`` stream. For settings whose players come back."""
+    cohort = np.zeros(settings.players, dtype=np.bool_)
+    cohort[rng.permutation(settings.players)[: settings.cohort_players]] = True
+    return cohort, rng.standard_normal(settings.players)
+
+
 def generate(
     settings: Settings,
     root: int,
     k: int,
     population: dict[TestSetName, tuple[float, float]] | None = None,
+    seated: Ints | None = None,
 ) -> Corpus:
     """Corpus ``k`` of ``settings`` from ``root``. ``population`` is the setting's population
     truths (``truth.population_truths``), computed once per setting; if None, they are
-    computed here."""
+    computed here. ``seated`` gives every game's table, the cohort's games first, then the others',
+    then the thousand, in place of drawing them (``ss1x.nights``)."""
     rng = streams(root, k)
     scale = scales(settings)
+    if seated is not None and (settings.fresh_players or len(seated) != settings.cohort_games
+                               + settings.other_games + settings.thousand_games):  # fmt: skip
+        raise ValueError("the tables given are not this setting's games")
 
     # Participation: who is in which pool, and how active.
     cohort_games, other_games, thousand = (
@@ -247,16 +261,17 @@ def generate(
         n_players = SEATS * total_games
         cohort = np.zeros(n_players, dtype=np.bool_)
         cohort[: SEATS * cohort_games] = True
+        z = rng[PARTICIPATION].standard_normal(n_players)
     else:
         n_players = settings.players
-        cohort = np.zeros(n_players, dtype=np.bool_)
-        cohort[rng[PARTICIPATION].permutation(n_players)[: settings.cohort_players]] = True
-    z = rng[PARTICIPATION].standard_normal(n_players)
+        cohort, z = draw_pools(settings, rng[PARTICIPATION])
     weights = np.exp(settings.participation * z)
 
     # Matchmaking: six seats a game, then the other pool's split by game.
     if settings.fresh_players:
         tables = np.arange(n_players, dtype=np.int64).reshape(total_games, SEATS)
+    elif seated is not None:
+        tables = seated
     else:
         cohort_ids = np.flatnonzero(cohort)
         other_ids = np.flatnonzero(~cohort)

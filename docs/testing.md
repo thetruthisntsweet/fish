@@ -317,7 +317,8 @@ if its bounds are not Python's ([languages/julia](../languages/julia/README.md))
 **Who and what is counted.** `test_partition.py`, `test_splits.py` and `test_manifest.py` check the
 game sets, the locked test sets and the record of which games a model used ([corpus.md](corpus.md)
 §6). `test_left_out.py` checks that each stored game is counted once, at the step where it leaves,
-and agrees with the export; `test_selection.py` checks how far selection can move a result, and
+and agrees with the export; `test_evenings_file.py` checks the private file of which games share an
+evening (D192); `test_selection.py` checks how far selection can move a result, and
 that random play is measured on the cards RQ1 scores ([selection.md](selection.md)).
 
 **The confirmatory procedure.** `test_confirmatory_*.py` check the tests, intervals and Holm's

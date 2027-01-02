@@ -250,6 +250,9 @@ reads it back, so no writer can produce a record that does not read.
 |---|---|---|
 | seed, actions, causes, versions; seat controllers, memory settings, handovers; matchmaking, cohort table, completion; each person's cohort flag, note answer and seat consent flags (the text's version and the three confirmations); action times and server log rows as microseconds since game start | the game date, to the month | email and contact data; internal player and game ids; wall-clock times; IP addresses, user agents; consent texts and attestation times |
 
+One private file goes with the frozen export and is never released: which games share an evening, without dates or times
+(`fish_server.evenings`, D192). It is deleted by 30 June 2027.
+
 **Names in the file.** Every field, as it is written in a record. `[]` stands for the entries of a list. The file holds
 nothing else, and `languages/sql/fields.sql` lists what is there.
 

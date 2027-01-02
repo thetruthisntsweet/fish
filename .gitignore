@@ -230,3 +230,5 @@ client/dist/
 .env
 *.dump
 .import_linter_cache/
+# Which games share an evening: private (D192)
+evenings*.csv

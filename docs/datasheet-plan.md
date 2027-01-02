@@ -100,7 +100,7 @@ from the file alone ([corpus-sql.md](corpus-sql.md)).
 | Who maintains it, and how can they be contacted? | | release (§8) |
 | Is there an erratum? | Corrections are published as new versions with a changelog in the repository. | release |
 | Will it be updated? | No games are added or removed after the freeze: withdrawal closes on 14 February 2027, and the corpus is frozen and anonymised by 28 February. Recorded games are never edited; an error is corrected only in a new version with a changelog (the erratum). Cross-play games from March, if the stretch gate passes, are released apart, with the RQ3 results (Research Plan §6). Every version names its export date and checksum, and every reported result names the version it used (T1.1 §5.5). | now |
-| Limits on retention? | The released corpus is permanent. The email list, on the server and at the email provider, is deleted on 31 March 2027; the study database, withdrawn games included, and the researcher's laptop copy by 30 June 2027 (Research Plan §6). | now |
+| Limits on retention? | The released corpus is permanent. The email list, on the server and at the email provider, is deleted on 31 March 2027; the study database, withdrawn games included, and the researcher's laptop copy, with the private file that says which games share an evening (D192), by 30 June 2027 (Research Plan §6). | now |
 | Will older versions remain available? | | release (§8) |
 | Can others contribute? | Not to the corpus itself; the software accepts contributions under its licence. | release |
 

@@ -178,7 +178,7 @@ def answer(family: Family, data: dict[str, Table]) -> tuple[dict[str, object], d
         family.size_holds,
     )
     report = analyse(obs, {"H1a": obs["H1a"]}, seed=1, h2a_checks=checks, seating=None,
-                     se150=family.se150,
+                     evenings=None, se150=family.se150,
                      resamples=RESAMPLES)  # fmt: skip
     decisions, first = report.decisions, report.decisions["H1a"].companion
     here, known = report.cohort_equivalence, report.in_population_equivalence

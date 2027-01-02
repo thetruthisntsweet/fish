@@ -3033,3 +3033,20 @@ bound under its assumptions.
 Alternative: no formal confirmatory claims from the start (sound, and put to Dr. Hany as such).
 Approved by Dr. Hany on 1 January 2027, before any evening was counted, any evening effect measured in people's games or
 the tolerated size simulated. Simulated data only; no test set has been opened.
+
+**D192 · 2027-01-01 · One private file says which games share an evening.**
+D191's check needs to know which games were played on the same evening. The export keeps a game's month and nothing
+finer, and D44 keeps clock times on the server, so the check could not have been run.
+1. `fish_server.evenings` writes one line for each corpus game, straight after the frozen export: its deal seed and the
+   number of its evening. Evenings are numbered in random order. There is no date, clock time, person or internal id.
+2. It is used for D191's check alone: to count the evenings and the games on each, and to measure the evening's share in
+   the training games.
+3. It is kept on the researcher's laptop, never released, and deleted with the laptop's copy of the corpus by 30 June
+   2027.
+**Why it stays private:** the released corpus has the seeds too, so both files together say which released games share an
+evening. What is released does not change, and nothing in the consent text or the privacy policy goes against it: both
+say that the time of each action is recorded.
+**What it costs:** nobody else can run this one check again from the released corpus. The paper says so.
+Alternatives: releasing evening numbers with the corpus (finer than the month that D44 promises); leaving the check out
+(then, by D191, nothing could be confirmed).
+Approved by Dr. Hany on 1 January 2027. No amendment: the analysis does not change.

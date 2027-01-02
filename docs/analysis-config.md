@@ -142,7 +142,8 @@ handover (RQ1 only). One refits: the ten players with the most training games ar
 
 1. T5.5 fills every open row here, from training and validation games, and says where each came from.
 2. The cross-fitted numbers of §6 are computed and recorded, and H2a's checks pass or their failure is
-   recorded.
+   recorded. So is the evening's share of each main test's score in the training games, whether or not D191's
+   condition is met ([confirmatory.md](confirmatory.md) §10).
 3. A decision entry signs the page off, naming its commit, the frozen export's SHA-256 and the weights'
    hashes.
 4. Only then is the S11 script added, the one place allowed to unlock the test sets. It runs once. Any
